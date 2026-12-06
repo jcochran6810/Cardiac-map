@@ -20,16 +20,16 @@ Questions: bank items + lesson check questions (the floor counts both).
 | Module | Readiness | Atlas | Pages, all kinds (A / P / F) | Conditions (floor 25) | Dx + devices (floor 15) | Drugs | Courses (lessons) | Cases (10) | Questions (100) | Tools (3) | Flowcharts (nodes) | Clinical review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cardiovascular (CardioSim) | released | ✅ own 3D heart; 🟡 body atlas heart has no ventricular surface | ✅ CardioSim library | ✅ 43 | ✅ | ✅ medication cards with doses | ✅ 8 | ✅ 47 (simulator) | ✅ quiz + rhythm trainer | ✅ 8 | ✅ 43 | library reviewed at release; flowcharts draft |
-| Respiratory | preview | 🟡 male: airway tree only; female: lungs and airway, no lobes | 101 (13 / 14 / 15) | ✅ 27 | ✅ 18 + 8 | 6 | ✅ 6 (41) | ✅ 10 | ✅ 110 + 123 | ✅ 5 | ✅ 27 (356) | none |
-| Nervous | preview | 🟡 brain, eyes; spinal cord (female only); no peripheral nerves | 97 (14 / 14 / 15) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (341) | none |
+| Respiratory | preview | 🟡 airway tree only; no lung surface or lobes | 101 (13 / 14 / 15) | ✅ 27 | ✅ 18 + 8 | 6 | ✅ 6 (41) | ✅ 10 | ✅ 110 + 123 | ✅ 5 | ✅ 27 (356) | none |
+| Nervous | preview | 🟡 brain, eyes; no spinal cord or peripheral nerves | 97 (14 / 14 / 15) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (341) | none |
 | Renal / urinary | preview | 🟡 kidneys, ureters, bladder | 95 (14 / 13 / 14) | ✅ 28 | ✅ 17 + 1 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (379) | none |
 | Digestive | preview | 🟡 organs (liver as segments) | 96 (14 / 14 / 14) | ✅ 28 | ✅ 18 + 0 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (358) | none |
 | Muscular | preview | ✅ muscles layer | 92 (14 / 13 / 13) | ✅ 28 | ✅ 16 + 1 | 7 | ✅ 6 (36) | ✅ 10 | ✅ 79 + 108 | ✅ 3 | ✅ 28 (294) | none |
 | Skeletal | preview | ✅ skeleton layer | 93 (14 / 12 / 14) | ✅ 28 | ✅ 16 + 2 | 7 | ✅ 6 (38) | ✅ 10 | ✅ 70 + 114 | ✅ 3 | ✅ 28 (283) | none |
 | Integumentary | preview | 🟡 skin surface | 96 (13 / 13 / 15) | ✅ 28 | ✅ 17 + 1 | 9 | ✅ 6 (36) | ✅ 10 | ✅ 70 + 108 | ✅ 3 | ✅ 28 (267) | none |
 | Endocrine | preview | 🟡 adrenals, pituitary, pineal (male only); no thyroid or parathyroids | 96 (13 / 13 / 14) | ✅ 28 | ✅ 16 + 2 | 10 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (353) | none |
-| Lymphatic / immune | preview | 🟡 spleen, thymus; lymph nodes (female only) | 95 (14 / 13 / 14) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (36) | ✅ 10 | ✅ 70 + 108 | ✅ 3 | ✅ 28 (370) | none |
-| Reproductive | preview | 🟡 male organs; female atlas: uterus, ovaries, breast | 98 (14 / 14 / 14) | ✅ 28 | ✅ 18 + 0 | 10 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (302) | none |
+| Lymphatic / immune | preview | 🟡 spleen, thymus; no lymph nodes | 95 (14 / 13 / 14) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (36) | ✅ 10 | ✅ 70 + 108 | ✅ 3 | ✅ 28 (370) | none |
+| Reproductive | preview | 🟡 male organs in 3D; female organs listed with links | 98 (14 / 14 / 14) | ✅ 28 | ✅ 18 + 0 | 10 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (302) | none |
 | Hematology & Laboratory Medicine | preview | n/a (not anatomical) | 95 (12 / 13 / 14) + 93 lab tests, 10 panels | ✅ 28 | ✅ 16 + 2 | 10 | ✅ 6 (38) | ✅ 10 | ✅ 70 + 114 | ✅ 3 + Lab Explorer | ✅ 28 (330) | none |
 
 **The ten new modules together:** 953 pages (280 conditions), 280 flowcharts with 3,277 nodes (2,481 overview,
@@ -60,9 +60,9 @@ Module-specific gaps:
 | Nervous | Spinal cord on the male body and peripheral nerves outside the head in either body. |
 | Renal / urinary | Kidney interior (cortex, medulla, nephron) is not modelled; the nephron is drawn only inside the tools. |
 | Digestive | No device topics (all 18 are procedures); liver is shown as segments only. |
-| Endocrine | No thyroid or parathyroids in either body; no adrenals or pituitary in the female body. |
+| Endocrine | No thyroid or parathyroids in the model; the gonads are listed for both sexes when the system is picked. |
 | Lymphatic / immune | Lymph nodes on the male body and lymphatic vessels in either body. |
-| Reproductive | Female and male bodies come from different sources and are not matched; no pregnancy model (owner decision, `ANATOMY_ASSET_REGISTER.md` §3). |
+| Reproductive | One body (male donor): female organs are listed with links, not shown in 3D; no pregnancy model (owner decision, `ANATOMY_ASSET_REGISTER.md` §3). |
 | Hematology & Lab Medicine | Lab definitions (93 tests, 10 panels) are draft like the rest; no reference-interval review per population. |
 | Muscular, skeletal, integumentary | Atlas layers exist; no module-specific gaps beyond the shared list. |
 

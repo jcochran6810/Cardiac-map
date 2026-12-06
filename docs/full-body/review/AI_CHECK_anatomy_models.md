@@ -1,5 +1,7 @@
 # AI-assisted check — body atlas models (male and female)
 
+> **2026-12-06:** the female body was removed later the same day (the owner asked for one body, with sex differences listed where they occur). The female column below is kept as a record.
+
 **What this is:** an automated and AI-assisted sanity check of the two layered body models, done on 2026-12-06 by the
 lead agent. **What it is not:** an anatomical review. No anatomist, physician or medical illustrator has examined
 either model; both stay `draft` in `ANATOMY_ASSET_REGISTER.md`.

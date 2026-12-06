@@ -11,10 +11,11 @@ and a **case simulator** where you treat a patient and get a scored review.
 The first screen is now a 3D body: tap a labelled system, or use the **Systems list**, **Specialties** or the search.
 The heart opens CardioSim (everything below, unchanged, also at `/?system=cardiovascular`). Built so far:
 
-- **Body atlas, male and female** — a **Male / Female** switch. The male body is BodyParts3D 4.0 (CC BY 4.0) in eleven
-  layers that load on demand; the female body is the Human Reference Atlas "united-female" (Visible Human Female, HuBMAP,
-  CC BY 4.0), built by `scripts/build-female-atlas.py`. Turn / zoom / layer controls, a list for people who cannot use
-  3D, and on each body a note of what that model lacks (see `THIRD_PARTY_NOTICES.md`).
+- **Body atlas** — one body, BodyParts3D 4.0 (CC BY 4.0), in eleven layers that load on demand. No male / female
+  switch: where anatomy differs between the sexes (reproductive organs, gonads, breast, pelvis, pelvic floor, urethra,
+  sex-specific lab ranges), tapping that system lists the female and male structures with links to their pages
+  (`SEX_DIFFERENCES` in `src/platform/sexDifferences.ts`). Turn / zoom / layer controls, a list for people who cannot
+  use 3D, and a note of what the model lacks (see `THIRD_PARTY_NOTICES.md`).
 - **Eleven body-system modules besides the heart**, all previews: lungs, brain and nerves, kidneys, digestive, muscles,
   bones, skin, glands (endocrine), immune and lymphatic, reproductive, and blood and labs. Each has about 95 library
   pages (anatomy, physiology, findings, 28 conditions, procedures, drugs), 6 courses (35–41 lessons with check

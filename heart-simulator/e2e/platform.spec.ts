@@ -66,22 +66,17 @@ test('a new body-system module opens with its courses, and a condition shows its
   await noSidewaysScroll(page, 'nervous condition');
 });
 
-test('the Male / Female switch changes the body, says what it lacks, and is remembered', async ({ page }) => {
+test('one body, no Male / Female switch: a module lists female and male differences with links', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const group = page.getByRole('group', { name: 'Which body to show' });
-  test.skip(!(await group.isVisible().catch(() => false)) && !(await group.waitFor({ timeout: 8000 }).then(() => true).catch(() => false)),
-    'no WebGL in this browser: the atlas shows the systems list instead');
-  const male = group.getByRole('button', { name: 'Male', exact: true });
-  const female = group.getByRole('button', { name: 'Female', exact: true });
-  await expect(male).toHaveAttribute('aria-pressed', 'true');
-  await female.click();
-  await expect(female).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('img', { name: /3D model of the female human body/ })).toBeAttached();
-  await expect(page.getByText(/Visible Human Female/).first()).toBeAttached();
-  await expect(page.getByRole('navigation', { name: 'Body systems' }).getByRole('link')).toHaveCount(12);
-  await noSidewaysScroll(page, 'female body');
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('group', { name: 'Which body to show' }).getByRole('button', { name: 'Female', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'Explore the human body' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Which body to show' })).toHaveCount(0);
+  await page.goto('/?system=reproductive', { waitUntil: 'domcontentloaded' });
+  const note = page.getByRole('region', { name: 'Female and male differences' });
+  await expect(note).toBeVisible();
+  await expect(note.getByRole('link', { name: 'Testes and epididymis' })).toBeVisible();
+  await noSidewaysScroll(page, 'reproductive module');
+  await note.getByRole('link', { name: 'Ovaries' }).click();
+  await expect(page.getByRole('heading', { name: 'Ovaries', level: 2 })).toBeVisible();
 });
 
 test('the respiratory module: home, library, an article, its links and its flowchart', async ({ page }) => {

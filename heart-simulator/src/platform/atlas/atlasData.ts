@@ -4,7 +4,6 @@
  * public/models/body/<layer>.glb, each part a named node. manifest.json is written by the same script.
  */
 import manifest from './manifest.json';
-import manifestFemale from './manifest-female.json';
 import { LAYER_IDS, type LayerId, type SystemId } from '@/platform/registry/types';
 
 export interface AtlasPart { id: string; label: string; elements: number; triangles: number; center: number[]; min: number[]; max: number[] }
@@ -14,7 +13,10 @@ export const ATLAS = manifest as unknown as {
   layers: Record<LayerId, { file: string; parts: AtlasPart[] }>;
 };
 
-export const layerUrl = (layer: LayerId, sex: BodySex = 'male') => `${BODIES[sex].base}/${layer}.glb`;
+export const layerUrl = (layer: LayerId) => `/models/body/${layer}.glb`;
+
+/** layers the model has */
+export const BODY_LAYERS: LayerId[] = LAYER_IDS.filter((id) => !!ATLAS.layers[id]);
 
 export const LAYER_LABEL: Record<LayerId, string> = {
   integumentary: 'Skin', muscular: 'Muscles', skeletal: 'Skeleton', cardiovascular: 'Heart & vessels', nervous: 'Brain & eyes',
@@ -36,11 +38,6 @@ export const PART_COLOR: Record<string, string> = {
   'endocrine/adrenals': '#e0a23a', 'endocrine/pituitary': '#e0a23a', 'endocrine/pineal': '#e0a23a',
   'lymphatic-immune/spleen': '#6d3a5c', 'lymphatic-immune/thymus': '#9fbf7a',
   'reproductive/male-organs': '#c9879a',
-  // parts only the female model has
-  'integumentary/breast': '#e2b39a', 'respiratory/lungs': '#d9a3a8', 'digestive/tonsils': '#d98a8a',
-  'lymphatic-immune/lymph-nodes': '#8fbf8a', 'nervous/spinal-cord': '#e8cf6a', 'reproductive/uterus': '#c9879a',
-  'reproductive/ovaries': '#e0a9b6', 'skeletal/spine': '#e6dfcf', 'skeletal/pelvis': '#e6dfcf', 'skeletal/sternum': '#e6dfcf',
-  'skeletal/knees': '#e6dfcf',
 };
 
 /** Where each system's label points: a point on the model's own surface, in metres (Y up, anatomical left is +X) */
@@ -62,11 +59,6 @@ export const SYSTEM_ANCHOR: Record<SystemId, [number, number, number]> = {
 /** Which side of the picture each label sits on (the viewer's left shows the body's right), top to bottom */
 export const LABEL_COLUMNS: { left: SystemId[]; right: SystemId[] } = {
   left: ['integumentary', 'respiratory', 'endocrine', 'digestive', 'reproductive', 'skeletal'],
-  right: ['nervous', 'cardiovascular', 'lymphatic-immune', 'hematology-labs', 'renal', 'muscular'],
-};
-/** The female model's organs sit differently: its labels are ordered by where they point, top to bottom */
-const LABEL_COLUMNS_FEMALE: { left: SystemId[]; right: SystemId[] } = {
-  left: ['endocrine', 'integumentary', 'respiratory', 'digestive', 'skeletal', 'reproductive'],
   right: ['nervous', 'cardiovascular', 'lymphatic-immune', 'hematology-labs', 'renal', 'muscular'],
 };
 
@@ -100,50 +92,8 @@ export const LAYERS_OF_SYSTEM: Record<SystemId, LayerId[]> = {
  * (One adult male specimen; see ANATOMY_ASSET_REGISTER.md for the full list.)
  */
 export const ATLAS_GAPS = [
-  'One adult male body. Female anatomy, children, pregnancy and normal variation are not shown yet.',
+  'One adult body, from a male donor: female reproductive organs and the breast are not in the model. Where anatomy differs between the sexes, picking that system lists both, with links.',
+  'Children, pregnancy and normal variation are not shown yet.',
   'The lungs appear as the airway tree and its vessels (no lung surface); the liver as its segments; the heart as atria, valves and coronary arteries without the ventricular wall.',
   'Not in the model: thyroid, spinal cord, peripheral nerves, lymph nodes and lymph vessels, breast.',
 ];
-
-// ─── The two bodies ────────────────────────────────────────────────────────
-
-export type BodySex = 'male' | 'female';
-
-export interface BodyVariant {
-  id: BodySex;
-  label: string;
-  /** folder of the layer models */
-  base: string;
-  source: string;
-  attribution: string;
-  height: number;
-  /** layers this body has a model for */
-  layers: LayerId[];
-  anchors: Record<SystemId, [number, number, number]>;
-  columns: { left: SystemId[]; right: SystemId[] };
-  /** what this body does not show, said on the page */
-  gaps: string[];
-}
-
-const FEMALE = manifestFemale as unknown as {
-  source: string; attribution: string; height: number;
-  layers: Partial<Record<LayerId, { file: string; parts: AtlasPart[] }>>;
-  anchors: Record<SystemId, [number, number, number]>;
-};
-
-export const BODIES: Record<BodySex, BodyVariant> = {
-  male: {
-    id: 'male', label: 'Male', base: '/models/body', source: ATLAS.source, attribution: ATLAS.attribution, height: ATLAS.height,
-    layers: LAYER_IDS.filter((id) => !!ATLAS.layers[id]), anchors: SYSTEM_ANCHOR, columns: LABEL_COLUMNS, gaps: ATLAS_GAPS,
-  },
-  female: {
-    id: 'female', label: 'Female', base: '/models/body-female', source: FEMALE.source, attribution: FEMALE.attribution, height: FEMALE.height,
-    layers: LAYER_IDS.filter((id) => !!FEMALE.layers[id]), anchors: FEMALE.anchors, columns: LABEL_COLUMNS_FEMALE,
-    gaps: [
-      'One adult female body (the Visible Human Female), from a different source than the male body, so the two are not a matched pair.',
-      'Organs are complete, but of the skeleton only the spine, pelvis, sternum and leg bones are present, and there are no skeletal muscles: the Skeleton and Muscles layers are thin or empty.',
-      'Not in the model: stomach and esophagus, thyroid, adrenal and pituitary glands, peripheral nerves. The labels for systems without an organ here point at the skin.',
-      'Children, pregnancy and normal variation are not shown yet.',
-    ],
-  },
-};

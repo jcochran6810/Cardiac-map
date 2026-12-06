@@ -11,7 +11,8 @@ import { useGraph } from '@/platform/ui/useGraph';
 import { searchNodes } from '@/platform/search';
 import { KIND_LABEL } from '@/platform/knowledge/registry';
 import { useMediaQuery, PHONE_QUERY } from '@/lib/device';
-import { BODIES, LAYERS_OF_SYSTEM, LAYER_LABEL, LAYER_PRESETS, type BodySex, type LayerSet } from './atlasData';
+import { ATLAS, ATLAS_GAPS, BODY_LAYERS, LABEL_COLUMNS, LAYERS_OF_SYSTEM, LAYER_LABEL, LAYER_PRESETS, type LayerSet } from './atlasData';
+import SexDifferences from '@/platform/ui/SexDifferences';
 import type { AnchorScreen, AtlasView, BodySceneApi } from './BodyScene';
 
 const BodyScene = dynamic(() => import('./BodyScene'), {
@@ -102,8 +103,8 @@ function PlatformSearch() {
 
 // ─── The 3D stage with its labels ────────────────────────────────────────
 
-function Stage({ sex, layers, focus, setHover, onPick }: {
-  sex: BodySex; layers: LayerSet; focus: SystemId | null; setHover: (s: SystemId | null) => void; onPick: (s: SystemId) => void;
+function Stage({ layers, focus, setHover, onPick }: {
+  layers: LayerSet; focus: SystemId | null; setHover: (s: SystemId | null) => void; onPick: (s: SystemId) => void;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
   const stage = useRef<HTMLDivElement>(null);
@@ -169,14 +170,13 @@ function Stage({ sex, layers, focus, setHover, onPick }: {
       <div ref={stage} className="relative overflow-hidden rounded-xl border border-slate-700 bg-[#0b1220]" style={{ height: 'clamp(420px, 70dvh, 780px)' }}>
         <div className="absolute inset-0 touch-none">
           <BodyScene
-            sex={sex}
             layers={layers}
             focus={focus}
             onPick={onPick}
             api={api}
             anchors={anchors}
             onFrame={onFrame}
-            label={`3D model of the ${sex} human body. The same systems are listed as links beside it and on the Systems tab.`}
+            label="3D model of the human body. The same systems are listed as links beside it and on the Systems tab."
           />
         </div>
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
@@ -188,8 +188,8 @@ function Stage({ sex, layers, focus, setHover, onPick }: {
           ))}
         </svg>
         <nav aria-label="Body systems">
-          {column(BODIES[sex].columns.left, 'left')}
-          {column(BODIES[sex].columns.right, 'right')}
+          {column(LABEL_COLUMNS.left, 'left')}
+          {column(LABEL_COLUMNS.right, 'right')}
         </nav>
         <div className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1 rounded-lg border border-slate-700 bg-slate-900/85 p-1 backdrop-blur-sm" role="group" aria-label="View">
           {views.map(([v, label]) => (
@@ -267,8 +267,6 @@ function SpecialtyList() {
 // ─── The landing page ────────────────────────────────────────────────────
 
 type Tab = 'body' | 'systems' | 'specialties';
-/** which body the learner last looked at */
-const BODY_KEY = 'cardiosim.platform.body';
 
 export default function BodyAtlas() {
   const loc = usePlatformStore((s) => s.loc);
@@ -281,16 +279,7 @@ export default function BodyAtlas() {
   const [layers, setLayers] = useState<LayerSet>(LAYER_PRESETS[0].layers);
   const [hover, setHover] = useState<SystemId | null>(null);
   const [picked, setPicked] = useState<SystemId | null>(null);
-  const [sex, setSexState] = useState<BodySex>('male');
-  useEffect(() => {
-    setGl(webglWorks());
-    try { if (window.localStorage.getItem(BODY_KEY) === 'female') setSexState('female'); } catch { /* storage unavailable */ }
-  }, []);
-  const setSex = (next: BodySex) => {
-    setSexState(next);
-    try { window.localStorage.setItem(BODY_KEY, next); } catch { /* storage unavailable */ }
-  };
-  const body = BODIES[sex];
+  useEffect(() => { setGl(webglWorks()); }, []);
 
   const tab: Tab = wantsSpecialties ? 'specialties' : listTab || gl === false ? 'systems' : 'body';
   const setTab = (t: Tab) => {
@@ -369,19 +358,8 @@ export default function BodyAtlas() {
         <div id="atlas-panel" role="tabpanel" aria-labelledby={`atlas-tab-${tab}`} className="pt-4">
           {tab === 'body' && gl && (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-              <Stage sex={sex} layers={shown} focus={focus} setHover={setHover} onPick={setPicked} />
+              <Stage layers={shown} focus={focus} setHover={setHover} onPick={setPicked} />
               <aside className="space-y-4" aria-label="Layers and selection">
-                <section>
-                  <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Body</h3>
-                  <div className="flex gap-1.5" role="group" aria-label="Which body to show">
-                    {(['male', 'female'] as BodySex[]).map((id) => (
-                      <button key={id} type="button" aria-pressed={sex === id} onClick={() => setSex(id)} className={`ui-button ui-button--outline flex-1 px-3 text-[13px] ${sex === id ? 'ui-button--active' : ''}`}>
-                        {BODIES[id].label}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-
                 <section>
                   <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layers</h3>
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label="Layer presets">
@@ -406,12 +384,12 @@ export default function BodyAtlas() {
                           <label className="flex min-h-[40px] items-center gap-2 text-sm text-slate-200">
                             <input
                               type="checkbox"
-                              checked={layers[id] && body.layers.indexOf(id) >= 0}
-                              disabled={body.layers.indexOf(id) < 0}
+                              checked={layers[id] && BODY_LAYERS.indexOf(id) >= 0}
+                              disabled={BODY_LAYERS.indexOf(id) < 0}
                               onChange={(e) => { setPreset(''); setLayers({ ...layers, [id]: e.target.checked }); }}
                               className="h-4 w-4"
                             />
-                            {LAYER_LABEL[id]}{body.layers.indexOf(id) < 0 ? ' (not in this model)' : ''}
+                            {LAYER_LABEL[id]}{BODY_LAYERS.indexOf(id) < 0 ? ' (not in this model)' : ''}
                           </label>
                         </li>
                       ))}
@@ -435,6 +413,7 @@ export default function BodyAtlas() {
                         </a>
                         <button type="button" className="ui-button px-3 text-[13px]" onClick={() => setPicked(null)}>Clear</button>
                       </div>
+                      <SexDifferences id={pickedSys.id} className="mt-3 border-t border-slate-700 pt-3" />
                     </div>
                   ) : (
                     <p className="text-xs text-slate-400">Tap an organ on the body to see its system here, or use a label to open it straight away.</p>
@@ -444,9 +423,9 @@ export default function BodyAtlas() {
                 <details className="rounded-lg border border-slate-700 bg-cardiac-panel">
                   <summary className="min-h-[44px] cursor-pointer px-3 py-3 text-sm text-slate-200">About this model</summary>
                   <div className="space-y-2 px-3 pb-3 text-xs leading-relaxed text-slate-300">
-                    <p>Anatomy ({body.label.toLowerCase()} body): {body.source}. {body.attribution.replace('(c)', '©')}. Meshes were simplified for the web; shapes and positions are unchanged.</p>
+                    <p>Anatomy: {ATLAS.source}. {ATLAS.attribution.replace('(c)', '©')}. Meshes were simplified for the web; shapes and positions are unchanged.</p>
                     <ul className="list-disc space-y-1 pl-4">
-                      {body.gaps.map((g) => <li key={g}>{g}</li>)}
+                      {ATLAS_GAPS.map((g) => <li key={g}>{g}</li>)}
                     </ul>
                     <p>The model has not yet been checked by an anatomist for this app. It is for learning, not for clinical use.</p>
                   </div>
