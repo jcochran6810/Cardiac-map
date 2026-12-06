@@ -26,8 +26,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'nervous', label: 'Neurology / Nervous', short: 'Brain & nerves', module: 'NeuroSim',
     aliases: ['brain', 'neurology', 'nerves', 'spinal cord', 'stroke', 'seizure', 'neuro'],
     description: 'The brain, spinal cord and nerves: how signals travel, and what stroke, seizure and head injury do.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['nervous'], anchor: 'nervous/brain',
     scope: {
       anatomy: 'Cortex and lobes, deep structures, brainstem, cerebellum, spinal cord, meninges, CSF, cerebral circulation, cranial and peripheral nerves, dermatomes, the autonomic system.',
@@ -36,7 +36,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Neurological exam, pupils, Glasgow Coma Scale, stroke localization, CT / MRI reading, EEG concepts, ICP / CPP trends, reflex and dermatome lab.',
       cases: 'Stroke and its mimics, seizure, head trauma, spinal injury, altered mental status, hypoglycemia.',
     },
-    phase: 3, contentVersion: 0, accent: '#8e4ec6',
+    phase: 3, contentVersion: 1, accent: '#8e4ec6',
   },
   {
     id: 'respiratory', label: 'Respiratory / Pulmonology', short: 'Lungs & airway', module: 'RespiratorySim',
@@ -58,8 +58,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'renal', label: 'Renal / Urinary', short: 'Kidneys & bladder', module: 'RenalSim',
     aliases: ['kidney', 'kidneys', 'nephrology', 'urology', 'bladder', 'urine', 'dialysis', 'electrolytes'],
     description: 'The kidneys and urinary tract: filtering blood, balancing water, salts and acid, and what happens when they fail.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['renal'], anchor: 'renal/kidneys',
     scope: {
       anatomy: 'Kidneys, cortex and medulla, renal vessels, the nephron, glomerulus, tubules, collecting duct, ureter, bladder, urethra.',
@@ -68,7 +68,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Nephron transport animation, clearance concepts, fluid balance, urinalysis, metabolic panels, dialysis principles.',
       cases: 'Hyperkalemia with the CardioSim ECG, dehydration and AKI, obstructive uropathy, sepsis, dialysis complications.',
     },
-    phase: 3, contentVersion: 0, accent: '#d6a316',
+    phase: 3, contentVersion: 1, accent: '#d6a316',
   },
   {
     id: 'digestive', label: 'Digestive / GI', short: 'Gut & liver', module: 'DigestiveSim',
