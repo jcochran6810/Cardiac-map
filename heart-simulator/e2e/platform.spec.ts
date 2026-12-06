@@ -130,7 +130,14 @@ test('a CardioSim condition shows its multisystem flowchart and links across the
 
 test('search finds pages across modules', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('combobox', { name: /Search the whole platform/ }).fill('troponin');
-  await page.getByRole('option').first().click();
+  const box = page.getByRole('combobox', { name: /Search the whole platform/ });
+  const first = page.getByRole('listbox').getByRole('option').first();
+  // typing before the page is interactive (or before the library has loaded) shows nothing: type again until it answers
+  await expect(async () => {
+    await box.fill('');
+    await box.fill('troponin');
+    await expect(first).toContainText(/troponin/i, { timeout: 3000 });
+  }).toPass({ timeout: 60_000 });
+  await first.click();
   await expect(page.getByRole('heading', { name: /Troponin/i }).first()).toBeVisible();
 });
