@@ -36,6 +36,7 @@ const fake = vi.hoisted(() => {
 });
 
 import { currentPage, startBackNav, useBackNavStore } from '@/lib/backNav';
+import { useAppStore } from '@/store/useAppStore';
 import { closeWelcome, useWelcomeStore, welcomeSeen } from '@/lib/welcome';
 
 const history = fake.history;
@@ -47,6 +48,8 @@ beforeAll(() => {
   // a first visit: the card is on screen over the main menu when the Back-button wiring starts
   expect(welcomeSeen()).toBe(false);
   useWelcomeStore.setState({ open: true, picked: null, notice: false });
+  // these tests are about CardioSim's own main menu (the platform's first screen is the body atlas)
+  useAppStore.getState().setMode('home');
   stop = startBackNav();
 });
 afterAll(() => stop());

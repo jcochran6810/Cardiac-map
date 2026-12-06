@@ -17,6 +17,7 @@ import { findCourse } from '@/lib/courses';
 import { useDrillStore } from '@/store/useDrillStore';
 import { useECGStore } from '@/store/useECGStore';
 import { TRAINER_PAGE } from '@/lib/backNav';
+import { goBody } from '@/platform/nav';
 
 /**
  * One slim bar on every screen: Menu (everything starts from the main menu), Back, where you are,
@@ -42,7 +43,7 @@ export default function TopBar() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (useAppStore.getState().mode === 'home') return; // the main menu has its own search box
+      if (['home', 'body', 'module'].indexOf(useAppStore.getState().mode) >= 0) return; // the main menu has its own search box
       if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
         e.preventDefault();
         // Below 768 px the field is behind the search icon, so open it first
@@ -61,9 +62,12 @@ export default function TopBar() {
   const lab = useECGStore((s) => s.electrodeLab);
   const tool = ecgDrawer === 'full' ? (bottomView === 'defib' ? 'Defibrillator' : bottomView === 'wiggers' ? 'Pressure & volume' : lab ? 'Electrode lab' : '12-lead ECG')
     : heart === 'full' ? '3D heart' : null;
-  const title = mode === 'simulator' ? 'Case simulator' : mode === 'courses' ? 'Courses'
+  const platform = mode === 'body' || mode === 'module';
+  const title = platform ? '' : mode === 'simulator' ? 'Case simulator' : mode === 'courses' ? 'Courses'
     : mode === 'learn' ? (lesson ? findCourse(lesson.course, lib?.courses ?? [])?.title ?? 'Lesson' : trainer ? 'Rhythm trainer' : tool ?? CATEGORY_BY_VALUE[category].label) : '';
   const backLabel = !prev ? 'Back'
+    : prev.mode === 'body' ? 'Back to the body'
+    : prev.mode === 'module' ? 'Back to the previous page'
     : prev.mode === 'home' ? 'Back to the main menu'
       : prev.mode === 'courses' ? 'Back to the courses'
       : prev.lesson === TRAINER_PAGE ? 'Back to the rhythm trainer'
@@ -75,7 +79,24 @@ export default function TopBar() {
   return (
     <header className="workspace-header" aria-label="CardioSim">
       <div className="workspace-brand">
-        {mode === 'home' ? (
+        {mode !== 'body' && (
+          <Button onClick={() => goBody()} variant="outline" className="px-2.5 gap-1.5" aria-label="The whole body: every system" title="The whole body: every system and specialty">
+            <span className="text-[13px] font-semibold">Body</span>
+          </Button>
+        )}
+        {mode === 'body' ? (
+          <div className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.webp" alt="" width={22} height={32} className="h-8 w-auto drop-shadow-[0_2px_6px_rgba(220,38,38,0.35)]" />
+            <span className="text-sm font-semibold tracking-tight text-ui-text">CardioSim <span className="font-normal text-slate-400">· whole body</span></span>
+          </div>
+        ) : platform ? (
+          canGoBack ? (
+            <IconButton onClick={goBack} aria-label={backLabel} title={`${backLabel} (same as your phone's Back button)`}>
+              <IconBack size={18} />
+            </IconButton>
+          ) : null
+        ) : mode === 'home' ? (
           <div className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.webp" alt="" width={22} height={32} className="h-8 w-auto drop-shadow-[0_2px_6px_rgba(220,38,38,0.35)]" />
@@ -103,9 +124,9 @@ export default function TopBar() {
 
       {title && <h1 className="flex-1 min-w-0 truncate text-sm sm:text-[15px] font-semibold text-ui-text">{title}</h1>}
 
-      {mode === 'home' && <span className="flex-1" />}
+      {(mode === 'home' || platform) && <span className="flex-1" />}
 
-      {mode !== 'home' && (
+      {mode !== 'home' && !platform && (
         <>
           {/* Inline from 768 px; below that it opens over the whole bar */}
           <SearchBox
