@@ -251,7 +251,7 @@ export const IMPACT_CARDIAC_A: ConditionImpactGraph[] = [
       e('chaotic-atria', 'irregular-fast-ventricles', 'causes', 'bombards the AV node, giving'),
       e('atrial-kick-lost', 'output-reduced', 'contributes', 'reduces ventricular filling and'),
       e('irregular-fast-ventricles', 'output-reduced', 'causes', 'shortens and varies filling, giving'),
-      e('atrial-kick-lost', 'appendage-clot', 'causes', 'lets blood stagnate, leading to', { timeScale: 'days' }),
+      e('atrial-kick-lost', 'appendage-clot', 'causes', 'lets blood stagnate, which favors', { timeScale: 'days' }),
       e('appendage-clot', 'embolic-stroke', 'conditional', 'embolizes to the brain in', { qualifiers: ['not every patient', 'risk rises with the CHA2DS2-VASc score', 'higher without anticoagulation'] }),
       e('appendage-clot', 'systemic-embolism', 'conditional', 'embolizes to other arteries in', { qualifiers: ['not every patient', 'higher without anticoagulation'] }),
       e('appendage-clot', 'anticoagulation-tradeoff', 'conditional', 'is prevented with anticoagulants when', { qualifiers: ['stroke risk outweighs bleeding risk'] }),

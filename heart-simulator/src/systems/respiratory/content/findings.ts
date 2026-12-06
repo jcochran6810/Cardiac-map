@@ -1020,7 +1020,7 @@ export const RESP_FINDINGS: Article[] = [
       'respiratory-therapist': 'A high bicarbonate can depress respiratory drive during weaning; report it, and avoid over-ventilating chronic retainers to a normal PaCO2.',
     },
     relations: [
-      rel('cond.hypercapnic-respiratory-failure', 'suggests', 'post-hypercapnic alkalosis after rapid correction'),
+      rel('cond.hypercapnic-respiratory-failure', 'associated-with', 'post-hypercapnic alkalosis after rapid correction'),
       rel('cond.cystic-fibrosis', 'suggests', 'sweat salt loss with low chloride'),
       rel('find.hypercapnia', 'may-cause', 'compensatory hypoventilation, limited in size'),
       rel('find.respiratory-acidosis', 'differential-of', 'chronic compensation also gives a high bicarbonate'),

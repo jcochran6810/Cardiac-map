@@ -975,7 +975,7 @@ export const RESP_PHYSIOLOGY: Article[] = [
         'The controller is the network of [[anat.respiratory-centers|respiratory centers]] in the medulla and pons; the effectors are the [[anat.diaphragm|diaphragm]] and other [[anat.respiratory-muscles|muscles of breathing]].',
         'The most tightly regulated variable is the arterial carbon dioxide pressure ([[lab.paco2|PaCO2]]), held within a few mmHg throughout rest, sleep and moderate exercise.',
         'Oxygen is a weaker stimulus in everyday life; it becomes important when the arterial oxygen pressure falls substantially.',
-        'The system is part of the [[sys.nervous|nervous system]] and can be overridden briefly by the will, but chemical drive always wins in the end: no one can hold their breath until harm occurs.',
+        'The system is part of the [[sys.nervous|nervous system]] and can be overridden briefly by the will, but in air chemical drive normally forces a breath before harm occurs. Over-breathing first, or breath-holding underwater, can defeat this safeguard.',
       ]),
       sec('mechanism', 'Mechanism', [
         'Central chemoreceptors (near the surface of the medulla) respond to the acidity of the surrounding brain fluid. Carbon dioxide crosses the blood–brain barrier freely and forms acid there; hydrogen ions and bicarbonate in blood cross only slowly.',

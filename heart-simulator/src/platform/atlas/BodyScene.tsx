@@ -6,27 +6,26 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { LAYER_IDS, SYSTEM_IDS, type LayerId, type SystemId } from '@/platform/registry/types';
-import { ATLAS, LAYERS_OF_SYSTEM, PART_COLOR, SYSTEM_ANCHOR, layerUrl, type LayerSet } from './atlasData';
+import { BODIES, LAYERS_OF_SYSTEM, PART_COLOR, layerUrl, type BodySex, type LayerSet } from './atlasData';
 
 export type AtlasView = 'front' | 'back' | 'left' | 'right';
 export interface BodySceneApi { view: (v: AtlasView) => void; zoom: (factor: number) => void }
 /** screen position of each system's anchor, in CSS pixels inside the canvas (written every rendered frame) */
 export type AnchorScreen = Record<SystemId, { x: number; y: number }>;
 
-const TARGET = new THREE.Vector3(0, ATLAS.height / 2, 0);
 const FOV = 26;
 /** how far back the camera sits so the whole body fits between the label columns of a canvas this shape */
-function homeDistance(width: number, height: number): number {
+function homeDistance(width: number, height: number, body: number): number {
   const t = Math.tan((FOV * Math.PI) / 360);
   const aspect = width / Math.max(1, height);
   // the labels take a column on each side: the body gets the middle 40 % of a narrow canvas, more of a wide one
   const share = width < 520 ? 0.4 : 0.5;
-  return Math.max((ATLAS.height * 1.12) / (2 * t), 0.72 / share / (2 * t * aspect));
+  return Math.max((body * 1.12) / (2 * t), 0.72 / share / (2 * t * aspect));
 }
 const GREY = new THREE.Color('#3b4252');
 
-function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId | null; skinGhost: boolean; onPick: (s: SystemId) => void }) {
-  const gltf = useGLTF(layerUrl(id));
+function Layer({ id, sex, focus, skinGhost, onPick }: { id: LayerId; sex: BodySex; focus: SystemId | null; skinGhost: boolean; onPick: (s: SystemId) => void }) {
+  const gltf = useGLTF(layerUrl(id, sex));
   const invalidate = useThree((s) => s.invalidate);
   // one material per part, so a system can be lit or dimmed on its own
   const parts = useMemo(() => {
@@ -38,12 +37,13 @@ function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId 
       for (let p: THREE.Object3D | null = mesh; p && !PART_COLOR[`${id}/${name}`]; p = p.parent) name = p.name;
       const base = new THREE.Color(PART_COLOR[`${id}/${name}`] ?? '#b0b0b0');
       if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
-      const mat = new THREE.MeshStandardMaterial({ color: base.clone(), roughness: 0.62, metalness: 0.02 });
+      // the female source meshes do not have a consistent winding: draw both faces so no triangle drops out
+      const mat = new THREE.MeshStandardMaterial({ color: base.clone(), roughness: 0.62, metalness: 0.02, side: sex === 'female' ? THREE.DoubleSide : THREE.FrontSide });
       mesh.material = mat;
       out.push({ mesh, base, mat });
     });
     return out;
-  }, [gltf, id]);
+  }, [gltf, id, sex]);
 
   useEffect(() => {
     const lit = focus ? LAYERS_OF_SYSTEM[focus].indexOf(id) >= 0 : false;
@@ -74,20 +74,22 @@ function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId 
   );
 }
 
-function Rig({ api, anchors, onFrame }: { api: React.Ref<BodySceneApi>; anchors: React.MutableRefObject<AnchorScreen>; onFrame: () => void }) {
+function Rig({ sex, api, anchors, onFrame }: { sex: BodySex; api: React.Ref<BodySceneApi>; anchors: React.MutableRefObject<AnchorScreen>; onFrame: () => void }) {
+  const body = BODIES[sex];
+  const TARGET = useMemo(() => new THREE.Vector3(0, body.height / 2, 0), [body]);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
   const controls = useThree((s) => s.controls) as unknown as OrbitControlsImpl | null;
   const v = useMemo(() => new THREE.Vector3(), []);
 
-  const home = homeDistance(size.width, size.height);
+  const home = homeDistance(size.width, size.height, body.height);
   // a new canvas shape (first layout, a turned phone) frames the body again from the front
   useEffect(() => {
     camera.position.set(TARGET.x, TARGET.y, TARGET.z + home);
     if (controls) { controls.target.copy(TARGET); controls.update(); }
     invalidate();
-  }, [home, camera, controls, invalidate]);
+  }, [home, camera, controls, invalidate, TARGET]);
 
   useImperativeHandle(api, () => ({
     view: (name) => {
@@ -104,11 +106,11 @@ function Rig({ api, anchors, onFrame }: { api: React.Ref<BodySceneApi>; anchors:
       controls?.update();
       invalidate();
     },
-  }), [camera, controls, invalidate, home]);
+  }), [camera, controls, invalidate, home, TARGET]);
 
   useFrame(() => {
     SYSTEM_IDS.forEach((id) => {
-      const a = SYSTEM_ANCHOR[id];
+      const a = body.anchors[id];
       v.set(a[0], a[1], a[2]).project(camera);
       anchors.current[id] = { x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height };
     });
@@ -121,18 +123,19 @@ function Rig({ api, anchors, onFrame }: { api: React.Ref<BodySceneApi>; anchors:
  * The 3D body. Renders on demand (only when something moves), so it costs nothing while the learner reads.
  * Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move; clicking a part picks its system.
  */
-export default function BodyScene({ layers, focus, onPick, api, anchors, onFrame, label }: {
-  layers: LayerSet; focus: SystemId | null; onPick: (s: SystemId) => void;
+export default function BodyScene({ sex, layers, focus, onPick, api, anchors, onFrame, label }: {
+  sex: BodySex; layers: LayerSet; focus: SystemId | null; onPick: (s: SystemId) => void;
   api: React.Ref<BodySceneApi>; anchors: React.MutableRefObject<AnchorScreen>; onFrame: () => void; label: string;
 }) {
-  const on = LAYER_IDS.filter((id) => layers[id]);
+  const body = BODIES[sex];
+  const on = LAYER_IDS.filter((id) => layers[id] && body.layers.indexOf(id) >= 0);
   const skinGhost = on.length > 1;
   const lost = useRef(false);
   return (
     <Canvas
       frameloop="demand"
       dpr={[1, 2]}
-      camera={{ fov: FOV, near: 0.05, far: 60, position: [0, TARGET.y, 4.3] }}
+      camera={{ fov: FOV, near: 0.05, far: 60, position: [0, body.height / 2, 4.3] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-label={label}
       role="img"
@@ -146,13 +149,13 @@ export default function BodyScene({ layers, focus, onPick, api, anchors, onFrame
       <directionalLight position={[-3, 2, -3]} intensity={0.7} />
       <directionalLight position={[0, -2, 2]} intensity={0.25} />
       {on.map((id) => (
-        <Suspense key={id} fallback={null}>
-          <Layer id={id} focus={focus} skinGhost={skinGhost} onPick={onPick} />
+        <Suspense key={`${sex}-${id}`} fallback={null}>
+          <Layer id={id} sex={sex} focus={focus} skinGhost={skinGhost} onPick={onPick} />
         </Suspense>
       ))}
       <OrbitControls
         makeDefault
-        target={TARGET}
+        target={[0, body.height / 2, 0]}
         enableDamping={false}
         minDistance={0.5}
         maxDistance={12}
@@ -161,7 +164,7 @@ export default function BodyScene({ layers, focus, onPick, api, anchors, onFrame
         minPolarAngle={0.15}
         maxPolarAngle={Math.PI - 0.15}
       />
-      <Rig api={api} anchors={anchors} onFrame={onFrame} />
+      <Rig sex={sex} api={api} anchors={anchors} onFrame={onFrame} />
     </Canvas>
   );
 }

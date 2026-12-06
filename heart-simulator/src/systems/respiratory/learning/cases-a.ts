@@ -800,7 +800,7 @@ export const RESP_CASES_A: ModuleCase[] = [
           },
           {
             text: 'Give a second antihistamine and a corticosteroid and reassess in ten minutes',
-            quality: 'poor',
+            quality: 'harmful',
             feedback: 'Antihistamines such as [[diphenhydramine]] relieve itch and hives only, and corticosteroids have a slow onset and unproven benefit. Neither treats airway swelling or shock. Giving them and waiting is a common mistake, and ten minutes is a long time for a swelling airway.',
           },
           {

@@ -103,8 +103,23 @@ The 3D body models in `public/models/body/*.glb` are derived from **BodyParts3D 
 
 Details, per-part counts and known gaps: `../docs/full-body/ANATOMY_ASSET_REGISTER.md`.
 
-## Existing heart models: source not recorded
+## Female body atlas: Human Reference Atlas 3D Reference Object Library
 
-`public/models/heart_closed.glb`, `heart_open.glb` and `human-v1.glb` shipped before this file listed them. Their source
-and licence are not recorded in the repository. This is an open owner action (`fix_list.md`); until it is closed they
-are not licence-verified.
+`public/models/body-female/*.glb` are built by `scripts/build-female-atlas.py` from the "united-female" reference body
+(Visible Human Female) of the Human Reference Atlas 3D Reference Object Library, HuBMAP Consortium (funded by the US
+National Institutes of Health), downloaded 2026-12-06 from
+`https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/latest/assets/3d-vh-f-united.glb` (v1.10).
+
+- Licence: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/), as stated in
+  the dataset's own metadata.
+- Attribution shown in the app: "Human Reference Atlas 3D Reference Objects, © HuBMAP Consortium, licensed under CC
+  Attribution 4.0 International".
+- Changes made: organs grouped into layers, meshes welded and simplified, the body moved so its feet are on the floor;
+  the placenta and the adipose tissue objects were left out. No shape was altered.
+
+## Existing heart models: source stated by the owner, not yet itemised
+
+`public/models/heart_closed.glb`, `heart_open.glb` and `human-v1.glb` shipped before this file listed them. On
+2026-12-06 the owner stated that they "came from open source websites/sources and government sources". The exact
+source, author and licence of each file are still not recorded, so the attribution each licence may require cannot be
+written here yet. Open owner action (`fix_list.md`): name the page each file was downloaded from.
