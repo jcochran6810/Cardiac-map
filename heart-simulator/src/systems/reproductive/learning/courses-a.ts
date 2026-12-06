@@ -867,7 +867,7 @@ const ASSESSMENT: ModuleCourse = {
           body: [
             'A [[proc.pelvic-examination|pelvic examination]] has three parts: looking at the vulva, a speculum examination to see the vaginal walls and cervix and take swabs, and a bimanual examination (two fingers in the vagina and a hand on the abdomen) to feel the uterus and ovaries.',
             'Findings that matter include the amount and source of bleeding, discharge, an open or closed cervix in early pregnancy, pain when the cervix is moved (cervical motion tenderness, seen in [[cond.pelvic-inflammatory-disease|pelvic inflammatory disease]]) and a tender mass beside the uterus.',
-            'Safety: in bleeding after about 20 weeks of pregnancy, no digital or speculum examination is done until [[cond.placenta-previa|placenta previa]] has been excluded by ultrasound, because it can provoke heavy bleeding.',
+            'Safety: in bleeding after about 20 weeks of pregnancy, no digital examination is done until [[cond.placenta-previa|placenta previa]] has been excluded by ultrasound, because it can provoke heavy bleeding; a gentle speculum examination by an experienced clinician may be used.',
           ],
         },
         {
@@ -892,12 +892,12 @@ const ASSESSMENT: ModuleCourse = {
           'A patient at 32 weeks of pregnancy has painless bright red vaginal bleeding. Which action should be avoided until ultrasound has shown where the placenta lies?',
           [
             'Checking blood pressure and pulse',
-            'A digital or speculum vaginal examination',
+            'A digital vaginal examination',
             'Asking about fetal movements',
             'Inserting an intravenous cannula',
           ],
           1,
-          'Painless bleeding in late pregnancy suggests placenta previa, and a vaginal examination can provoke heavy bleeding. The other actions are safe and useful.',
+          'Painless bleeding in late pregnancy suggests placenta previa, and a digital examination can provoke heavy bleeding. The other actions are safe and useful.',
           ['cond.placenta-previa', 'proc.pelvic-examination', 'find.bleeding-in-pregnancy'], [WILLIAMS]),
         check(A3, 2, 'Examination', 'recall', 1,
           'Which finding on bimanual examination is linked with pelvic inflammatory disease?',

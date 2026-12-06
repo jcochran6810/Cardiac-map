@@ -323,7 +323,7 @@ export const PART: Question[] = [
   ),
   q(
     'late-decelerations-meaning', FINDINGS, 'interpretation', 3,
-    'On a fetal heart rate tracing, decelerations begin after the peak of each contraction and recover only after the contraction ends (late decelerations). What do they reflect?',
+    'On a fetal heart rate tracing, decelerations reach their lowest point after the peak of each contraction and recover only after the contraction ends (late decelerations). What do they reflect?',
     ['Compression of the fetal head during contractions', 'Normal fetal sleep cycles', 'Reduced oxygen delivery across the placenta during contractions', 'Compression of the umbilical cord'],
     2,
     'Late decelerations are a reflex and myocardial response to reduced uteroplacental oxygen transfer during contractions; early decelerations mirror head compression and variable ones usually reflect cord compression ([[find.fetal-heart-rate-patterns]], [[proc.fetal-heart-monitoring]]). Interpretation of a real tracing needs trained staff, local guidelines and the whole clinical picture; the [[tool.fetal-monitoring-trainer]] lets you practise description.',
