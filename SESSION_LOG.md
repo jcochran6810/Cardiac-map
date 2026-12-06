@@ -6,6 +6,41 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-06 — ccr-fd231482-flp86o (continued: one body, no Male / Female switch; sex differences listed where they occur)
+
+**Agent:** Claude
+
+**Asked:** "Remove the male/female filter. Just list and differentiate gender specific things when they happen. No need
+for a specific toggle"; "End session".
+
+**Branch:** started at production `main` (`cd27a5a`); production did not move (0 behind at step 2). The one commit was
+made in this session.
+
+**Shipped:**
+
+- The body atlas shows one body (BodyParts3D); the Male / Female switch, the female model (HRA united-female), its
+  manifest and build script are removed (recoverable from `cd27a5a`) (`65a05ce`).
+- New `src/platform/sexDifferences.ts` and `src/platform/ui/SexDifferences.tsx`: a "Female and male differences" note
+  with female / male / both links for reproductive, endocrine, integumentary (breast), skeletal (pelvis), muscular
+  (pelvic floor), renal (urethra) and hematology-labs (sex-specific reference intervals). Shown in the atlas's Selected
+  panel and on each module's Start tab. Draft content, not clinically reviewed (`65a05ce`).
+- Tests: the atlas test covers one body and checks every linked page exists; the e2e switch test is replaced by one
+  that checks no switch exists and follows a link from the note. Docs updated (README, fix_list, anatomy register,
+  parity matrix, test evidence, third-party notices); screenshot `docs/full-body/screenshots/module-sex-differences.png`.
+
+**Verified:** typecheck ✅ · lint ✅ · tests ✅ (6730 passed, 1 skipped) · build ✅ — after `npm ci`. e2e
+`platform.spec.ts` ✅ (40 passed). **Not verified:** on a real phone or tablet.
+
+**Files:** A: `heart-simulator/src/platform/sexDifferences.ts`, `heart-simulator/src/platform/ui/SexDifferences.tsx`,
+`docs/full-body/screenshots/module-sex-differences.png` · M: `heart-simulator/src/platform/atlas/{atlasData.ts,BodyAtlas.tsx,BodyScene.tsx}`,
+`heart-simulator/src/platform/ui/ModuleHome.tsx`, `heart-simulator/tests/atlas-anatomy.test.ts`,
+`heart-simulator/e2e/platform.spec.ts`, docs · D: `heart-simulator/public/models/body-female/*`,
+`heart-simulator/src/platform/atlas/manifest-female.json`, `heart-simulator/scripts/build-female-atlas.py`,
+`docs/full-body/screenshots/atlas-female.png`.
+
+**Follow-up:** the sex-difference notes join the clinical review queue; the Codex polish item now names the note
+instead of the switch.
+
 ### 2026-12-06 — ccr-fd231482-flp86o (continued: the heart models' licence question, a slow test's time limit)
 
 **Agent:** Claude
