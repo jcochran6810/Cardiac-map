@@ -381,7 +381,7 @@ export const PART: Article[] = [
       ],
     }),
     roleNotes: {
-      general: 'Press hard on the wound or use a tourniquet if trained, call emergency services, and keep the severed part cool and dry in a bag placed in ice water, not directly on ice.',
+      general: 'Press hard on the wound or use a tourniquet if trained, call emergency services, and wrap the severed part in a clean, damp cloth, seal it in a bag and place the bag in ice water, never directly on ice.',
       'nursing-student': 'Record the tourniquet time, monitor vital signs and the stump dressing for bleeding, and keep the patient warm.',
       'medical-student': 'Understand the physiology of hemorrhagic shock and coagulopathy, and why ischemia time and mechanism decide replantation.',
       emt: 'Control catastrophic bleeding first with pressure, packing or a tourniquet, record the time, treat for shock and package the amputated part correctly.',
