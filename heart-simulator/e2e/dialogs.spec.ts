@@ -28,7 +28,7 @@ test.afterEach(() => {
 });
 
 async function openMenu(page: Page) {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: /Learn step by step/ })).toBeVisible();
 }
 
@@ -105,7 +105,7 @@ test.describe('iPad', () => {
 
 test('the welcome note goes when a dialog opens over the menu', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'one screen is enough');
-  await page.goto('/#welcome', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular#welcome', { waitUntil: 'domcontentloaded' });
   await page.getByRole('dialog').getByRole('button', { name: 'Decide later' }).click();
   const note = page.getByText(/Change your role any time/);
   await expect(note).toBeVisible();

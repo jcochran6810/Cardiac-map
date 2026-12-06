@@ -373,3 +373,37 @@ with a gap; wheeze 440→400 Hz expiratory (polyphonic 340 / 480 / 650 Hz); rhon
 crackles ~650 Hz, 5 ms, late inspiratory; coarse ~350 Hz, 15 ms, early inspiratory and expiratory; stridor 620→580 Hz
 inspiratory; pleural rub creaks 150–650 Hz in both phases. Ten scenarios; pneumonia's bronchial breathing is at the
 posterior right base only; edema and interstitial disease differ only in how far up the crackles reach.
+
+### D2. Ventilator lab — numbers and statements for review (`lib/ventilator.ts`, `tools/VentilatorLab.tsx`)
+
+Model and constants: `SIMULATION_MODEL_REGISTER.md` §M3. Statements to confirm:
+
+- Tidal volume 6–8 mL/kg predicted body weight "usually used for lung protection"; ARDS about 6 mL/kg; range 4–8.
+- Plateau pressure above 30 cmH2O "above the limit commonly used"; driving pressure "below about 15 often quoted".
+- Three time constants ≈ 95 % emptying. Dead space 2.2 mL/kg; reference alveolar ventilation 4.2 L/min at 70 kg.
+- Predicted body weight: men 50 + 2.3 × (inches − 60); women 45.5 + 2.3 × (inches − 60).
+- Presets and fault sizes are illustrative (right main-stem "roughly half the compliance").
+- DOPE first response "ventilate by hand with 100 % oxygen"; clue "tube mark 4 cm deeper than charted".
+- Unnumbered: PEEP lowering blood pressure through venous return; auto-PEEP relieved by lower rate / shorter inspiration
+  and by disconnection; tension pneumothorax treated clinically without imaging; pink frothy fluid (edema) and a
+  saw-tooth flow curve (secretions) as clues; FiO2 lowered to the least that meets the target.
+- Default pressure support with the suggested effort gives large tidal volumes on normal lungs (flagged on screen).
+
+### D3. Spirometry lab — numbers for review (`lib/spirometry.ts`, `tools/SpirometryLab.tsx`)
+
+- Fixed ratio 0.70 post-bronchodilator and GOLD FEV1 bands 80 / 50 / 30 % (`src.gold`); bronchodilator response ≥ 12 % and
+  ≥ 200 mL (`src.gina`; the text notes newer standards use change relative to predicted — no source id yet).
+- Quality: back-extrapolated volume 5 % of FVC or 0.100 L; plateau < 0.025 L in the last second; 15 s maximum; at least
+  three acceptable blows (`src.spirometry-2019`).
+- **Predicted values are an invented illustrative table, not a reference equation, and carry no race adjustment.** Lower
+  limits are simplified. Preset values are invented teaching numbers. "Possible mixed" and "restriction not confirmed
+  without total lung capacity" are deliberate.
+
+### D4. Oxygen delivery trainer — numbers for review (`lib/oxygen.ts`, `tools/OxygenDelivery.tsx`)
+
+All cited to `src.bts-oxygen-2017`: cannula 1–6 L/min ≈ 24–44 % (US teaching; BTS quotes up to about 50 %); simple mask
+5–10 L/min ≈ 40–60 %, never below about 5; Venturi valves 24 / 28 / 31 / 35 / 40 / 60 %; non-rebreather 10–15 L/min ≈
+60–90 %; high-flow nasal about 20–60 L/min; bag-valve-mask 15 L/min. Targets 94–98 % and 88–92 % (labelled UK guideline).
+**"Saturation below 85 % → reservoir mask" is quoted as BTS and needs checking.** Critical illness gives a reservoir mask
+first even with hypercapnia risk, then titrates down. Device facts have not been reconciled line by line with the `dev.*`
+pages written in parallel.

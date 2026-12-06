@@ -27,7 +27,7 @@ async function openMenuAs(page: Page, role: number) {
       localStorage.setItem('cardiosim.level', String(r));
     } catch { /* storage unavailable */ }
   }, role);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: /Learn step by step/ })).toBeVisible();
 }
 

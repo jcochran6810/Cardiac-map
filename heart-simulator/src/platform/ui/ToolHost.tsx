@@ -10,6 +10,9 @@ import { Crumbs, DraftBanner } from './PlatformScreen';
 const loading = () => <p className="py-10 text-center text-sm text-slate-400" role="status">Loading the tool…</p>;
 const TOOL_VIEW: Record<string, React.ComponentType> = {
   'tool.abg-trainer': dynamic(() => import('@/systems/respiratory/tools/AbgTrainer'), { ssr: false, loading }),
+  'tool.ventilator-lab': dynamic(() => import('@/systems/respiratory/tools/VentilatorLab'), { ssr: false, loading }),
+  'tool.spirometry-lab': dynamic(() => import('@/systems/respiratory/tools/SpirometryLab'), { ssr: false, loading }),
+  'tool.oxygen-delivery': dynamic(() => import('@/systems/respiratory/tools/OxygenDelivery'), { ssr: false, loading }),
   'tool.lung-sounds': dynamic(() => import('@/systems/respiratory/tools/LungSounds'), { ssr: false, loading }),
 };
 

@@ -1,5 +1,5 @@
 /**
- * What the body atlas shows. The geometry is BodyParts3D 4.0 (CC BY 4.0, see THIRD_PARTY_NOTICES.md and
+ * What the body atlas shows. The geometry is BodyParts3D 4.0 (CC BY 4.0, see heart-simulator/THIRD_PARTY_NOTICES.md and
  * docs/full-body/ANATOMY_ASSET_REGISTER.md), built by scripts/build-body-atlas.py into one model per system:
  * public/models/body/<layer>.glb, each part a named node. manifest.json is written by the same script.
  */

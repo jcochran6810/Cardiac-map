@@ -6,6 +6,27 @@ P wave, atrial contraction, valve clicks, pressures and the 3D heartbeat stay in
 step — with **guided courses**, a **rhythm trainer**, **heart sounds**, a **glossary**,
 and a **case simulator** where you treat a patient and get a scored review.
 
+## Whole body (preview, draft content)
+
+The first screen is now a 3D body: tap a labelled system, or use the **Systems list**, **Specialties** or the search.
+The heart opens CardioSim (everything below, unchanged, also at `/?system=cardiovascular`). Built so far:
+
+- **Body atlas** — BodyParts3D 4.0 anatomy (CC BY 4.0, see `THIRD_PARTY_NOTICES.md`) in eleven layers that load on
+  demand, with turn / zoom / layer controls and a list for people who cannot use 3D. One adult male; what the model
+  lacks is stated on the page.
+- **Lungs & airway** — 100 library pages, 6 courses (41 lessons), 10 cases, 110 practice questions and five tools:
+  blood-gas trainer, ventilator lab, spirometry lab, oxygen delivery trainer and lung sounds (synthesized).
+- **Lab Explorer** — a shared catalog of laboratory tests with unit conversion, used by every module.
+- **Multisystem effects** — a collapsible flowchart on every condition (the 43 CardioSim conditions included) showing
+  how it affects other systems; **Across the body** chips link CardioSim pages to labs and other systems.
+- **Links everywhere** — pages link to each other like an encyclopedia; a test fails the build on any broken link.
+- The other nine systems and 34 specialty pathways have "planned" pages only.
+
+**Everything new is marked "Draft for education": written from standard references but not yet checked by a clinical
+reviewer, and the tool models are simplified and not validated.** Addresses: `/` body, `/?system=<id>`, `/?go=<page>`.
+Code: `src/platform/` (shared), `src/systems/<id>/` (one folder per system). Design, registers and the review queue:
+`../docs/full-body/`.
+
 ## Navigation: one main menu, two sliding drawers
 
 Everything starts from the **main menu**; the **Menu** button (top left) brings you back to it from anywhere.

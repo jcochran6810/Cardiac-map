@@ -10,7 +10,7 @@ import type { SourceRecord } from './types';
 const s = (id: string, kind: SourceRecord['kind'], title: string, by: string, where: string, year: number, applies: string, extra: Partial<SourceRecord> = {}): SourceRecord =>
   ({ id, kind, title, by, where, year, applies, checked: 'listed', ...extra });
 
-export const SOURCES: SourceRecord[] = [
+const LISTED: SourceRecord[] = [
   // ── Reference texts and datasets ──
   s('src.openstax-ap2e', 'textbook', 'Anatomy and Physiology 2e', 'Betts JG, Young KA, Wise JA, et al.', 'OpenStax, Rice University', 2022, 'General human anatomy and physiology', { url: 'https://openstax.org/details/books/anatomy-and-physiology-2e', license: 'CC BY 4.0' }),
   s('src.bodyparts3d', 'reference dataset', 'BodyParts3D: 3D structure database for anatomical concepts', 'Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K', 'Nucleic Acids Res 2009;37(Database issue):D782–D785', 2009, 'Adult male anatomy model', { doi: '10.1093/nar/gkn613', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html', license: 'CC BY 4.0 (BodyParts3D, © The Database Center for Life Science)' }),
@@ -62,5 +62,52 @@ export const SOURCES: SourceRecord[] = [
   s('src.who-anaemia-2024', 'guideline', 'Guideline on haemoglobin cutoffs to define anaemia in individuals and populations', 'World Health Organization', 'WHO, Geneva', 2024, 'All ages; international'),
   s('src.hyperkalemia-kdigo-2020', 'consensus', 'Potassium homeostasis and management of dyskalemia in kidney diseases: conclusions from a KDIGO Controversies Conference', 'Clase CM, Carrero JJ, Ellison DH, et al.', 'Kidney Int 2020;97:42–61', 2020, 'Adults'),
 ];
+
+
+/**
+ * PubMed ids found on 2026-12-06 by looking each citation up in PubMed by journal, year, volume, first page and first
+ * author. That confirms the citation exists as written; it does not confirm any statement that cites it.
+ */
+const PMID: Record<string, string> = {
+  'src.bodyparts3d': '18835852',
+  'src.acs-2025': '40014670',
+  'src.udmi-2018': '30571511',
+  'src.af-2023': '38033089',
+  'src.svt-2015': '26399663',
+  'src.brady-2018': '30586772',
+  'src.va-scd-2017': '29084731',
+  'src.hf-2022': '35363499',
+  'src.vhd-2020': '33332150',
+  'src.hcm-2024': '38718139',
+  'src.pericardial-2015': '26320112',
+  'src.aortic-2022': '36322642',
+  'src.achd-2018': '30586767',
+  'src.pe-esc-2019': '31504429',
+  'src.scai-shock-2022': '35115207',
+  'src.scad-2018': '29472380',
+  'src.takotsubo-2018': '29850871',
+  'src.pacing-2021': '34455430',
+  'src.cap-2019': '31573350',
+  'src.ards-berlin-2012': '22797452',
+  'src.ards-global-2024': '37487152',
+  'src.ardsnet-2000': '10793162',
+  'src.spirometry-2019': '31613151',
+  'src.bts-pleural-2023': '37433578',
+  'src.bts-oxygen-2017': '28507176',
+  'src.ssc-2021': '34605781',
+  'src.sepsis3-2016': '26903338',
+  'src.anaphylaxis-2020': '33204386',
+  'src.ph-esc-2022': '36017548',
+  'src.osa-aasm-2017': '28162150',
+  'src.ipf-2022': '35486072',
+  'src.tb-ats-2017': '27932390',
+  'src.kdigo-ckd-2024': '38490803',
+  'src.ckd-epi-2021': '34554658',
+  'src.dka-consensus-2024': '39052901',
+  'src.hyperkalemia-kdigo-2020': '31706619',
+};
+
+export const SOURCES: SourceRecord[] = LISTED.map((r) =>
+  PMID[r.id] ? { ...r, pmid: PMID[r.id], checked: 'citation-verified' as const, accessed: '2026-12-06' } : r);
 
 export const SOURCE_BY_ID: Record<string, SourceRecord> = Object.fromEntries(SOURCES.map((x) => [x.id, x]));

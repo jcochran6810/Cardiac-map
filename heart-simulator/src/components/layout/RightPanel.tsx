@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore, LEVEL_LABELS, type LearningLevel } from '@/store/useAppStore';
 import { useSceneStore } from '@/store/useSceneStore';
@@ -27,6 +28,9 @@ import { CATEGORY_BY_VALUE } from '@/lib/categories';
 import GiveMedication from '@/components/meds/GiveMedication';
 import ScopeCard from '@/components/ui/ScopeCard';
 import { SCOPES } from '@/lib/scope';
+
+const CardioLinks = dynamic(() => import('@/platform/ui/CardioLinks'), { ssr: false });
+const MultisystemEffects = dynamic(() => import('@/platform/ui/MultisystemEffects'), { ssr: false });
 
 type TabDef = { key: string; label: string; levels?: LearningLevel[] };
 
@@ -280,6 +284,7 @@ function StructureView({ s, level }: { s: StructureContent; level: LearningLevel
         <Bullets items={body} />
         {(tab === 'clinical' || tab === 'overview') && <Chips ids={s.relatedConditions} label="Related conditions" />}
         {(tab === 'procedures' || tab === 'overview') && <Chips ids={s.relatedProcedures} label="Related procedures" />}
+        <CardioLinks id={s.id} />
       </div>
     </>
   );
@@ -354,6 +359,9 @@ function ConditionView({ c, level }: { c: ConditionContent; level: LearningLevel
         {(tab === 'medications' || tab === 'overview') && <Chips ids={c.relatedMedications} label="Drug cards" />}
         {(tab === 'procedure' || tab === 'cardiologyCare' || tab === 'overview') && <Chips ids={c.relatedProcedures} label="Procedures" />}
         {(tab === 'anatomy' || tab === 'overview') && <Chips ids={c.affectedStructures} label="Anatomy involved (highlighted in 3D)" />}
+        <CardioLinks id={c.id} />
+        {/* the condition's own whole-body flowchart: collapsed until opened, on every tab so a link can always reach it */}
+        {!treating && <div className="mt-4"><MultisystemEffects conditionId={c.id} title={c.name} /></div>}
       </div>
     </>
   );
@@ -449,6 +457,7 @@ function ProcedureView({ p, level }: { p: ProcedureContent; level: LearningLevel
         )}
         {tab === 'overview' && <Chips ids={p.relatedConditions} label="Used for" />}
         {(tab === 'anatomy' || tab === 'overview') && <Chips ids={p.targetStructures} label="Target anatomy (highlighted in 3D)" />}
+        <CardioLinks id={p.id} />
       </div>
     </>
   );
@@ -487,6 +496,7 @@ function MedicationView({ m, level }: { m: MedicationContent; level: LearningLev
         )}
         <Bullets items={body} />
         {(tab === 'indications' || tab === 'teaching') && <Chips ids={m.relatedConditions} label="Related conditions" />}
+        <CardioLinks id={m.id} />
       </div>
     </>
   );
@@ -559,6 +569,7 @@ function CathLabView({ item, level }: { item: CathLabItem; level: LearningLevel 
         {item.pearls?.length ? <Section title="Pearls and pitfalls"><Bullets items={item.pearls} accent="text-amber-300" /></Section> : null}
         <PractiseLab item={item} level={level} />
         <Chips ids={item.related ?? []} label="Related" />
+        <CardioLinks id={item.id} />
       </div>
     </>
   );

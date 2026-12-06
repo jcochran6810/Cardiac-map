@@ -110,6 +110,20 @@ export function startFromUrl(search: string) {
   try { params = new URLSearchParams(search); } catch { return; }
   const go = params.get('go');
   const system = params.get('system');
-  if (go) return openLoc(go);
+  if (go) {
+    openLoc(go);
+    // On a phone the list covers the reading until the app has measured the screen, which happens after this runs:
+    // once it knows the screen is small, show the CardioSim page that the link asked for, not the list.
+    const p = parseLoc(go);
+    if (p.kind === 'node' && kindOf(p.id)) {
+      const stop = useAppStore.subscribe((app) => {
+        if (!app.compact) return;
+        stop();
+        if (app.listOpen) app.setListOpen(false);
+      });
+      setTimeout(stop, 3000);
+    }
+    return;
+  }
   if (system && kindOfId(`sys.${system}`)) return openSystem(system as SystemId);
 }

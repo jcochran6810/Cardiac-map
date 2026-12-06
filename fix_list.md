@@ -11,6 +11,24 @@ Add new items at the top of their group. Use the format:
 
 ### Owner actions (dashboard steps — code can't do these)
 
+- [ ] 2026-12-06 — **Whole-body expansion: decisions and checks only you can make** (the work is on the preview
+  branch `ccr-fd231482-flp86o`, not live; details in `docs/full-body/`):
+  1. **Look at the preview on your phone and tablet** — the 3D body landing page (turn, zoom, tap a label, layers,
+     Systems list, Specialties, search), Lungs & airway (courses, cases, questions, library), the five tools, the Lab
+     Explorer and a CardioSim condition's new "Multisystem effects". Only emulated browsers have been used.
+  2. **Listen to the Lung sounds tool** with headphones and say whether the synthesized sounds are usable; nobody has
+     heard them.
+  3. **Appoint clinical and anatomy reviewers.** Every new page, flowchart, question, case and tool is marked draft;
+     the list to review is `docs/full-body/CLINICAL_REVIEW_QUEUE.md`. Nothing may be shown as reviewed until they sign.
+  4. **Heart models' licence:** the source and licence of the existing CardioSim heart models are not recorded
+     (`heart-simulator/THIRD_PARTY_NOTICES.md`). Tell a session where they came from.
+  5. **Missing anatomy:** the free BodyParts3D set is one adult male without a lung surface, ventricular wall, thyroid,
+     spinal cord, peripheral nerves, lymph nodes or breast (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether
+     to buy or commission female and missing models; no session will purchase anything.
+  6. **Platform name:** the landing page says "CardioSim · whole body". Choose the product name.
+  7. **Say "end session"** when you want this preview merged to the live site, or ask for more modules first
+     (roadmap: `docs/full-body/FULL_BODY_ROADMAP.md` — nine systems are still "planned" pages only).
+
 - [ ] 2026-11-14 — **Try the new simulator work on your phone** (tested only in emulated phone, tablet and desktop
   browsers): Simulator → pick **ER Nurse** or **ER Doctor** and play an ED case; pick a field role and a cath lab role
   and play one of the new cases each; in a case open **What do you do next?** (now a menu), tap the monitor's
@@ -87,6 +105,16 @@ Add new items at the top of their group. Use the format:
   what it was for: GitHub → Branches. Sessions can't delete remote branches.
 
 ### For Codex (UI / graphics — set by Claude)
+
+- [ ] 2026-12-06 — **Polish the whole-body screens (keep behaviour, contracts and link markup):** the body landing
+  page (`heart-simulator/src/platform/atlas/BodyAtlas.tsx`, `BodyScene.tsx`: label columns and leader lines at 320–1920 px
+  and on a phone on its side, tissue materials and lighting, the layer and view controls, focus rings, the list
+  fallback); the module pages (`src/platform/ui/PlatformScreen.tsx`, `ModuleHome.tsx`, `CoursePlayer.tsx`,
+  `CasePlayer.tsx`, `QuizPlayer.tsx`: typography, spacing, the draft banner, the Related lists); the flowchart
+  (`MultisystemEffects.tsx`: node and edge styling, the mobile list view, the legend); the Lab Explorer
+  (`src/platform/labs/ui/*`); the five respiratory tools (`src/systems/respiratory/tools/*`: chart styling, the oxygen
+  device drawings, which are very small at 375 px). Do not change `src/platform/**/*.ts` logic, `lib/*.ts`, content
+  files or `atlasData.ts` anchors; ask under "Requests for Claude".
 
 - [ ] 2026-11-14 — **Polish the case simulator's new screens (keep their behaviour):** the "What do you do next?"
   menu (`heart-simulator/src/components/simulator/actionGroups.ts`, `ScenarioRunner.tsx`): its groups grew (Chest pain &
@@ -185,6 +213,12 @@ Add new items at the top of their group. Use the format:
   (Header controls, search and scope focus return were reviewed during the merge.)
 
 ### Code
+
+- [ ] 2026-12-06 — **Whole-body expansion, still open** (see `docs/full-body/FULL_BODY_ROADMAP.md` and
+  `SYSTEM_PARITY_MATRIX.md`): nine system modules are planned pages only; hematology has the lab catalog but no
+  courses, cases or conditions; CardioSim paragraph text is not auto-linked (only chips and the flowchart); the tutor
+  does not know the new modules; all 48 sources are `listed`, none verified against PubMed; the feedback form sends userAgent,
+  language and sentAt, which the README does not mention; the service worker never refreshes cached models.
 
 - [ ] 2026-11-14 — Check the new drug-card and Give-meds label wordings on DailyMed (this environment could not reach
   dailymed.nlm.nih.gov): the injectable fentanyl label's current contraindications, nitroglycerin's severe anemia and

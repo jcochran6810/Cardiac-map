@@ -143,11 +143,12 @@ function Sources({ ids }: { ids: string[] }) {
             <li key={sid}>
               {s.by}. <i>{s.title}</i>. {s.where}.
               {s.url ? <> · <a href={s.url} target="_blank" rel="noreferrer noopener" className="text-sky-300 underline">open</a></> : null}
+              {s.pmid ? <> · <a href={`https://pubmed.ncbi.nlm.nih.gov/${s.pmid}/`} target="_blank" rel="noreferrer noopener" className="text-sky-300 underline">PubMed {s.pmid}</a></> : null}
             </li>
           );
         })}
       </ul>
-      <p className="mt-2 text-[11px] text-slate-500">Sources are listed for a reviewer to check the page against; they have not yet been verified line by line.</p>
+      <p className="mt-2 text-[11px] text-slate-500">Sources are listed for a reviewer to check the page against. A PubMed link means the citation itself was found; the page has not yet been compared with it line by line.</p>
     </section>
   );
 }
