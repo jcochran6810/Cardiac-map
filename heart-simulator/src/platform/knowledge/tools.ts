@@ -1,18 +1,18 @@
 import type { SystemId } from '@/platform/registry/types';
-import type { ToolId } from './ids';
+import { PLANS } from '@/systems/plans';
 
 /** Interactive tools are concepts too: text links straight into them, already set up */
 export interface ToolDef {
-  id: ToolId;
+  id: string;
   title: string;
   summary: string;
   aliases: string[];
   systems: SystemId[];
   /** the module whose tool it is */
-  home: 'platform' | 'cardio' | 'respiratory' | 'labs';
+  home: 'platform' | 'cardio' | 'labs' | SystemId;
 }
 
-export const TOOLS: ToolDef[] = [
+const CORE_TOOLS: ToolDef[] = [
   { id: 'tool.body-atlas', title: 'Body atlas', summary: 'The whole body in 3D: turn it, peel its layers and open any system from its organ.', aliases: ['3d body', 'human body', 'anatomy atlas'], systems: [], home: 'platform' },
   { id: 'tool.lab-explorer', title: 'Lab Explorer', summary: 'Every lab test in one place: what it measures, how samples go wrong, units and how to read a result in context.', aliases: ['lab tests', 'labs', 'reference ranges', 'unit converter'], systems: ['hematology-labs'], home: 'labs' },
   { id: 'tool.heart-3d', title: '3D heart', summary: 'A beating heart you can turn, open and watch conduct, with coronary territories and activation maps.', aliases: ['heart model'], systems: ['cardiovascular'], home: 'cardio' },
@@ -29,6 +29,11 @@ export const TOOLS: ToolDef[] = [
   { id: 'tool.lung-sounds', title: 'Lung sounds', summary: 'Listen across the chest: normal breath sounds, wheeze, crackles, rhonchi, stridor and a pleural rub (synthesized for teaching).', aliases: ['auscultation', 'breath sounds', 'wheeze', 'crackles'], systems: ['respiratory'], home: 'respiratory' },
   { id: 'tool.oxygen-delivery', title: 'Oxygen delivery trainer', summary: 'Compare oxygen devices: what flow each needs, roughly what oxygen fraction it gives and when it stops being enough.', aliases: ['oxygen', 'nasal cannula', 'non-rebreather', 'high flow'], systems: ['respiratory'], home: 'respiratory' },
 ];
+
+/** Core tools plus the three of every planned module */
+export const TOOLS: ToolDef[] = CORE_TOOLS.concat(
+  PLANS.reduce((acc, plan) => acc.concat(plan.tools.map((t) => ({ id: t.id, title: t.title, summary: t.summary, aliases: t.aliases, systems: [plan.system], home: plan.system }))), [] as ToolDef[]),
+);
 
 export const TOOL_BY_ID: Record<string, ToolDef> = TOOLS.reduce((acc, t) => {
   acc[t.id] = t;

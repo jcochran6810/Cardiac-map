@@ -49,7 +49,7 @@ PARTS = [
     ('renal', 'bladder', 'Bladder', 8000, ['urinary_bladder'], []),
     ('lymphatic-immune', 'spleen', 'Spleen', 5000, ['VH_F_spleen'], []),
     ('lymphatic-immune', 'thymus', 'Thymus', 3000, ['VH_F_thymus'], []),
-    ('lymphatic-immune', 'lymph-nodes', 'Lymph nodes', 15000, ['lymph_node'], []),
+    ('lymphatic-immune', 'lymph-nodes', 'Lymph node (one reference node, shown in the abdomen)', 15000, ['lymph_node'], []),
     ('nervous', 'brain', 'Brain', 45000, ['Allen_brain'], []),
     ('nervous', 'eyes', 'Eyes', 12000, ['nervous_system/VH_F_eyes', 'nerves_of_eye', 'muscles_of_eye'], []),
     ('nervous', 'spinal-cord', 'Spinal cord', 25000, ['spinal_cord'], []),

@@ -431,7 +431,7 @@
     },
     {
      "id": "lymph-nodes",
-     "label": "Lymph nodes",
+     "label": "Lymph node (one reference node, shown in the abdomen)",
      "elements": 6,
      "sourceTriangles": 123178,
      "triangles": 15000,

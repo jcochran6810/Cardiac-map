@@ -9,6 +9,7 @@ import { usePlatformLibrary } from '@/platform/library';
 import type { Article } from '@/platform/content/types';
 import type { ModuleCase, ModuleCourse, Question } from '@/platform/learning/types';
 import { goBody, hrefOfNode, openNode } from '@/platform/nav';
+import { MODULES } from '@/systems/modules';
 import { CourseList } from './CoursePlayer';
 import { CaseList } from './CasePlayer';
 import QuizPlayer from './QuizPlayer';
@@ -26,6 +27,10 @@ function useLearning(id: SystemId): Learning | null {
     if (id === 'respiratory') {
       void import('@/systems/respiratory/learning').then((m) => {
         if (live) setData({ courses: m.RESPIRATORY_COURSES, cases: m.RESPIRATORY_CASES, questions: m.RESPIRATORY_QUESTIONS });
+      });
+    } else if (MODULES[id]) {
+      void MODULES[id]!.learning().then((m) => {
+        if (live) setData({ courses: m.COURSES, cases: m.CASES, questions: m.QUESTIONS });
       });
     } else setData(EMPTY);
     return () => { live = false; };

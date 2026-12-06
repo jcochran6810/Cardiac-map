@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import type { Article } from '@/platform/content/types';
 import type { LabPanelDefinition, LabTestDefinition } from '@/platform/labs/types';
 import type { ConditionImpactGraph } from '@/platform/impact/types';
+import { MODULES, type ModuleLoaders } from '@/systems/modules';
 
 /**
  * Everything the platform teaches outside CardioSim's own library: articles, the lab catalog and the multisystem
@@ -25,12 +26,19 @@ let pending: Promise<void> | null = null;
 export function loadPlatformLibrary(): Promise<void> {
   if (usePlatformLibraryStore.getState().lib) return Promise.resolve();
   if (pending) return pending;
-  pending = Promise.all([import('@/systems/respiratory/content'), import('@/platform/labs/catalog'), import('@/data/impact')])
-    .then(([resp, labs, impact]) => {
+  const mods = Object.values(MODULES).filter((m): m is ModuleLoaders => !!m);
+  pending = Promise.all([
+    import('@/systems/respiratory/content'), import('@/platform/labs/catalog'), import('@/data/impact'),
+    Promise.all(mods.map((m) => m.content())), Promise.all(mods.map((m) => m.impact())),
+  ])
+    .then(([resp, labs, impact, contents, impacts]) => {
       const articles: Record<string, Article> = {};
       resp.RESPIRATORY_ARTICLES.forEach((a) => { articles[a.id] = a; });
+      contents.forEach((c) => c.ARTICLES.forEach((a) => { articles[a.id] = a; }));
+      const graphs: Record<string, ConditionImpactGraph> = { ...impact.IMPACT_GRAPHS };
+      impacts.forEach((i) => i.GRAPHS.forEach((g) => { graphs[g.conditionId] = g; }));
       usePlatformLibraryStore.setState({
-        lib: { articles, labs: labs.LAB_TEST_BY_ID, panels: labs.LAB_PANEL_BY_ID, graphs: impact.IMPACT_GRAPHS },
+        lib: { articles, labs: labs.LAB_TEST_BY_ID, panels: labs.LAB_PANEL_BY_ID, graphs },
         error: null,
       });
     })

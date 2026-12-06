@@ -6,6 +6,7 @@
 import { CONDITION_IDS, MEDICATION_IDS, PROCEDURE_IDS, STRUCTURE_IDS } from '@/types/content';
 import { SYSTEM_IDS } from '@/platform/registry/types';
 import { LAB_PANEL_IDS, LAB_TEST_IDS, RESPIRATORY_ARTICLE_IDS, TOOL_IDS } from './ids';
+import { PLANS } from '@/systems/plans';
 import type { ConceptKind } from './types';
 
 const sets: [ConceptKind, readonly string[]][] = [
@@ -19,6 +20,11 @@ const KIND_BY_PREFIX: Record<string, ConceptKind> = {
 const STATIC = new Map<string, ConceptKind>();
 for (const [kind, ids] of sets) for (const id of ids) STATIC.set(id, kind);
 for (const id of RESPIRATORY_ARTICLE_IDS) STATIC.set(id, KIND_BY_PREFIX[id.split('.')[0]]);
+// the planned modules: their ids exist from the day they are planned, so pages can link before the target is written
+PLANS.forEach((plan) => {
+  plan.articles.forEach((a) => STATIC.set(a.id, KIND_BY_PREFIX[a.id.split('.')[0]]));
+  plan.tools.forEach((t) => STATIC.set(t.id, 'tool'));
+});
 
 /** The kind of a canonical id, or null when no such id is registered */
 export function kindOfId(id: string): ConceptKind | null {

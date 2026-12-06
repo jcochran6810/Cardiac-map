@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { TOOL_BY_ID } from '@/platform/knowledge/tools';
 import { SYSTEM_BY_ID } from '@/platform/registry/systems';
 import { goBody, hrefOf, openSystem } from '@/platform/nav';
+import { TOOL_LOADERS } from '@/systems/modules';
 import { Crumbs, DraftBanner } from './PlatformScreen';
 
 const loading = () => <p className="py-10 text-center text-sm text-slate-400" role="status">Loading the tool…</p>;
@@ -15,6 +16,7 @@ const TOOL_VIEW: Record<string, React.ComponentType> = {
   'tool.oxygen-delivery': dynamic(() => import('@/systems/respiratory/tools/OxygenDelivery'), { ssr: false, loading }),
   'tool.lung-sounds': dynamic(() => import('@/systems/respiratory/tools/LungSounds'), { ssr: false, loading }),
 };
+Object.keys(TOOL_LOADERS).forEach((id) => { TOOL_VIEW[id] = dynamic(TOOL_LOADERS[id], { ssr: false, loading }); });
 
 /** A platform tool on its own screen (CardioSim's tools open inside CardioSim) */
 export default function ToolHost({ id }: { id: string }) {
