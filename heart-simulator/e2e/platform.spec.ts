@@ -52,11 +52,36 @@ test('the heart opens CardioSim, and Body comes back to the atlas', async ({ pag
   await expect(page.getByRole('heading', { name: 'Explore the human body' })).toBeVisible();
 });
 
-test('a planned system says plainly that it is not built', async ({ page }) => {
+test('a new body-system module opens with its courses, and a condition shows its own flowchart', async ({ page }) => {
   await page.goto('/?system=nervous', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Neurology / Nervous' })).toBeVisible();
-  await expect(page.getByText(/This module is not built yet/)).toBeVisible();
-  await noSidewaysScroll(page, 'planned module');
+  await expect(page.getByText(/This module is not built yet/)).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: /Courses/ })).toBeVisible();
+  await noSidewaysScroll(page, 'nervous module');
+  await page.goto('/?go=node/cond.ischemic-stroke', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'Ischemic stroke', level: 2 })).toBeVisible();
+  await expect(page.getByText(/Draft for education/).first()).toBeVisible();
+  await page.getByRole('button', { name: /Multisystem effects/ }).first().click();
+  await expect(page.locator('#multisystem-effects svg').first()).toBeVisible();
+  await noSidewaysScroll(page, 'nervous condition');
+});
+
+test('the Male / Female switch changes the body, says what it lacks, and is remembered', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const group = page.getByRole('group', { name: 'Which body to show' });
+  test.skip(!(await group.isVisible().catch(() => false)) && !(await group.waitFor({ timeout: 8000 }).then(() => true).catch(() => false)),
+    'no WebGL in this browser: the atlas shows the systems list instead');
+  const male = group.getByRole('button', { name: 'Male' });
+  const female = group.getByRole('button', { name: 'Female' });
+  await expect(male).toHaveAttribute('aria-pressed', 'true');
+  await female.click();
+  await expect(female).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('img', { name: /3D model of the female human body/ })).toBeAttached();
+  await expect(page.getByText(/Visible Human Female/).first()).toBeAttached();
+  await expect(page.getByRole('navigation', { name: 'Body systems' }).getByRole('link')).toHaveCount(12);
+  await noSidewaysScroll(page, 'female body');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('group', { name: 'Which body to show' }).getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the respiratory module: home, library, an article, its links and its flowchart', async ({ page }) => {
