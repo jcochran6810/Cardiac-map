@@ -34,7 +34,7 @@ export const PART: ModuleCase[] = [
         id: 'scene',
         situation: [
           'He lies on his side in bed, pale and drenched in sweat. He groans to a firm shoulder squeeze but does not open his eyes or speak words.',
-          'He is breathing on his own, with no noisy breathing. His left arm seems to move less than his right when he withdraws from the squeeze.',
+          'He is breathing on his own, with no noisy breathing. His left arm seems to move less than his right when he reaches up toward the squeeze.',
           'His wife asks whether he is having a stroke.',
         ],
         vitals: { hr: 104, bp: '156/88', rr: 16, spo2: 95, on: 'room air', gcs: 8, other: ['Skin cold and clammy', 'Pupils equal and reactive'] },

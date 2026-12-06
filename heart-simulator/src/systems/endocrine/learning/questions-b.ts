@@ -320,7 +320,7 @@ export const PART: Question[] = [
     'A malnourished patient has a low total calcium but no symptoms, and their albumin is very low. What is the best next step?',
     ['Start intravenous calcium straight away', 'Repeat the total calcium every hour', 'Ignore the result, because albumin never affects calcium', 'Measure ionized calcium'],
     3,
-    'About half of blood calcium is bound to [[lab.albumin|albumin]], so low albumin lowers total [[lab.calcium]] while the active free fraction may be normal. [[lab.ionized-calcium|Ionized calcium]] answers the question directly; correction formulas are less reliable ([[cond.hypocalcemia]]).',
+    'About 40 percent of blood calcium is bound to proteins, mostly [[lab.albumin|albumin]], so low albumin lowers total [[lab.calcium]] while the active free fraction may be normal. [[lab.ionized-calcium|Ionized calcium]] answers the question directly; correction formulas are less reliable ([[cond.hypocalcemia]]).',
     ['lab.ionized-calcium', 'lab.calcium', 'lab.albumin', 'cond.hypocalcemia'], [TIETZ],
   ),
   q(

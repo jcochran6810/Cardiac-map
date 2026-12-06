@@ -64,7 +64,7 @@ export const PART: Article[] = [
       ],
       diagnostics: [
         'An early-morning [[lab.cortisol|cortisol]] that is clearly low suggests the diagnosis; a clearly high value makes it unlikely. Cut-offs depend on the assay.',
-        'The [[proc.acth-stimulation-test|ACTH stimulation test]] confirms primary disease: cortisol fails to rise after synthetic ACTH. It may be falsely reassuring in recent-onset secondary disease.',
+        'The [[proc.acth-stimulation-test|ACTH stimulation test]] confirms adrenal insufficiency, most reliably primary disease: cortisol fails to rise after synthetic ACTH. It may be falsely reassuring in recent-onset secondary disease.',
         'A plasma ACTH level separates primary (high ACTH) from secondary (low or inappropriately normal ACTH). Renin is high in primary disease.',
         'Next steps depend on the type: adrenal autoantibodies and adrenal imaging in primary disease; [[proc.pituitary-mri|pituitary MRI]] and other pituitary hormones in secondary disease.',
         'Oral contraceptives and pregnancy raise cortisol-binding globulin and total cortisol, which can mask deficiency.',
