@@ -319,7 +319,7 @@ export default function BodyAtlas() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">Explore the human body</h2>
-            <p className="mt-1 max-w-2xl text-sm text-slate-300">Pick a system from the body, the list or a specialty. The heart opens CardioSim; the other systems are being built to the same depth, one at a time.</p>
+            <p className="mt-1 max-w-2xl text-sm text-slate-300">Pick a system from the body, the list or a specialty. The heart opens CardioSim. Every other system is open as a preview: drafts written for learning and not yet checked by a clinical reviewer.</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <PlatformSearch />
