@@ -695,8 +695,8 @@ export const PART: ModuleCase[] = [
           },
           {
             text: 'Give oxygen and help him use his own [[albuterol]] inhaler, then give epinephrine once you are in the ambulance',
-            quality: 'acceptable',
-            feedback: 'Oxygen and a bronchodilator help the wheeze, so nothing here is wrong in itself. But low blood pressure and wheeze after an allergen need epinephrine first and immediately; every minute it is delayed matters.',
+            quality: 'poor',
+            feedback: 'Oxygen and a bronchodilator help the wheeze, but putting epinephrine off until the ambulance is the problem. Low blood pressure and wheeze after an allergen need epinephrine first and immediately; every minute it is delayed matters.',
           },
           {
             text: 'Give 1 mg of epinephrine as an intravenous push, because his blood pressure is low',
