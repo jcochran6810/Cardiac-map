@@ -90,8 +90,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'muscular', label: 'Muscular', short: 'Muscles', module: 'MuscleSim',
     aliases: ['muscle', 'muscles', 'tendon', 'rhabdomyolysis', 'myopathy', 'strength'],
     description: 'The skeletal muscles: how they contract and move joints, and injuries from strain to rhabdomyolysis.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['muscular'], anchor: 'muscular/muscles', layerWide: true,
     scope: {
       anatomy: 'Major skeletal muscles, tendons, fascia, motor units, the neuromuscular junction, and how smooth and cardiac muscle compare.',
@@ -100,14 +100,14 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Layered muscle explorer, joint motion with agonists and antagonists, strength testing, EMG concepts, CK and electrolyte trends.',
       cases: 'Crush injury, exertional rhabdomyolysis, neuromuscular respiratory weakness, compartment syndrome.',
     },
-    phase: 4, contentVersion: 0, accent: '#c2410c',
+    phase: 4, contentVersion: 1, accent: '#c2410c',
   },
   {
     id: 'skeletal', label: 'Skeletal', short: 'Bones & joints', module: 'SkeletalSim',
     aliases: ['bone', 'bones', 'skeleton', 'joint', 'fracture', 'orthopedics', 'spine'],
     description: 'Bones, joints and the spine: structure, remodeling and healing, fractures, dislocations and arthritis.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['skeletal'], anchor: 'skeletal/skeleton', layerWide: true,
     scope: {
       anatomy: 'Axial and appendicular skeleton, joints, cartilage, ligaments, marrow, growth plates, spine.',
@@ -116,7 +116,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: '3D bones and joints, fracture-pattern and radiograph trainer, neurovascular exam, immobilization concepts, bone remodeling model.',
       cases: 'Pelvic injury with hemorrhage, open fracture, spinal trauma, limb ischemia, pediatric injury.',
     },
-    phase: 4, contentVersion: 0, accent: '#8b8d98',
+    phase: 4, contentVersion: 1, accent: '#8b8d98',
   },
   {
     id: 'integumentary', label: 'Skin / Integumentary', short: 'Skin', module: 'SkinSim',

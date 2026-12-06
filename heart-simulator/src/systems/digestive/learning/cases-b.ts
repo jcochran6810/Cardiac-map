@@ -220,7 +220,7 @@ export const PART: ModuleCase[] = [
       },
     ],
     debrief: {
-      diagnosis: 'Acute gallstone pancreatitis with transient organ failure (lungs and kidneys), recovering with supportive care.',
+      diagnosis: 'Acute gallstone pancreatitis with organ failure (lungs and kidneys), recovering with supportive care.',
       points: [
         '[[cond.acute-pancreatitis|Acute pancreatitis]] is diagnosed by two of three: typical pain, [[lab.lipase|lipase]] more than three times the upper limit, or imaging findings. The height of the lipase does not predict severity.',
         'Fluid leaks from the circulation into the tissues around the pancreas. Early, moderate, goal-directed fluid with frequent reassessment is the core treatment; both too little and too much cause harm.',
