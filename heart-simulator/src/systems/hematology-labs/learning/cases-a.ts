@@ -97,7 +97,7 @@ export const PART: ModuleCase[] = [
             feedback: 'Urine output is a useful marker of perfusion over hours, not minutes, and stopping the ambulance adds delay for a patient who needs an operating room. Keep moving; a second line can be tried during transport if it does not distract from his airway and breathing.',
           },
         ],
-        after: 'He arrives in the trauma bay 25 minutes after injury plus transport, still speaking in short phrases. The trauma team is waiting.',
+        after: 'He arrives in the trauma bay about 40 minutes after injury, still speaking in short phrases. The trauma team is waiting.',
       },
       {
         id: 'trauma-bay',

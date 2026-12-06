@@ -926,7 +926,7 @@ export const PART: Article[] = [
       'Visible major external bleeding, or a mechanism and signs suggesting internal bleeding into the chest, abdomen, pelvis or thighs',
       'A fast heart rate, cool pale skin, slow capillary refill or anxiety and confusion, even with a normal blood pressure',
       'A falling blood pressure: a late sign meaning a large share of blood volume has been lost',
-      'A raised [[lab.lactate|lactate]] or a negative [[lab.base-excess|base deficit]] on a blood gas',
+      'A raised [[lab.lactate|lactate]] or a large [[lab.base-excess|base deficit]] (negative base excess) on a blood gas',
       'Low body temperature, acidosis or abnormal clotting: the lethal triad is developing',
     ],
     sections: sections({
@@ -1162,7 +1162,7 @@ export const PART: Article[] = [
         'Explore why the aPTT, not the PT, is prolonged in [[tool.coagulation-cascade-lab]].',
       ],
       management: [
-        'Treat early: give factor replacement ([[drug.clotting-factor-concentrates]]) at the first sign of a significant bleed, ideally within the hour, following the patient\'s own plan or hemophilia center advice; many patients carry their factor and an emergency card.',
+        'Treat early: give factor replacement ([[drug.clotting-factor-concentrates]]) at the first sign of a significant bleed, as early as possible, following the patient\'s own plan or hemophilia center advice; many patients carry their factor and an emergency card.',
         'For head injury or suspected internal bleeding, give factor first and image second.',
         'Prophylaxis prevents most bleeds: regular factor replacement or non-factor therapies such as emicizumab for hemophilia A; gene therapy is approved in some countries.',
         'Patients with inhibitors need bypassing agents or other specialist treatment.',
