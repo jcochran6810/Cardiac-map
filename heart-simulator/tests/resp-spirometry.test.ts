@@ -63,7 +63,7 @@ describe('spirometry model: volume–time curve', () => {
       expect(close(g.measured.pef, p.pef, 0.01), name).toBe(true);
     }
     expect(feasible).toBeGreaterThan(120);
-  });
+  }, 30_000); // a sweep of the slider ranges: seconds when every test file runs at once
   it('an impossible combination is reported as not feasible instead of being drawn as if it were', () => {
     // FEV1 cannot exceed what a peak flow of 2 L/s can deliver in one second
     expect(generateSpirometry({ fvc: 5, fev1: 4, pef: 2, scoop: 0.1, pif: 4, inspLimit: null }).feasible).toBe(false);

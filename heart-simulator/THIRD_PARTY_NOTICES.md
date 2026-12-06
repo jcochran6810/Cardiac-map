@@ -123,7 +123,9 @@ National Institutes of Health), downloaded 2026-12-06 from
 - `public/models/heart_closed.glb` and `heart_open.glb` were converted on 2026-03-10 (commit `fe3fe56`) from the OBJ
   models `models/heart1.obj` and `models/openheartLD1.obj` (with their textures) of the public GitHub repository
   https://github.com/MattSchroyer/heart, a three.js annotated-heart demo. Checked 2026-12-06: that repository has no
-  licence file and its page names no author, licence or upstream source for the models. The commit message called them
+  licence file in any of its 18 commits (2016–2021) and its page names no author, licence or upstream source for the
+  models. The only MIT licences in it are the headers of the bundled three.js and Tween.js libraries, which cover those
+  libraries, not the heart models. The owner recalls the repository showing an MIT licence when the models were chosen. The commit message called them
   "CC-licensed", but nothing in the repository confirms it. The owner states they "came from open source websites/sources and
   government sources" (for example, the NIH 3D Print Exchange publishes heart models), but which original model they
   derive from is not recorded.

@@ -6,6 +6,35 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-06 — ccr-fd231482-flp86o (continued: the heart models' licence question, a slow test's time limit)
+
+**Agent:** Claude
+
+**Asked:** "Is the NIH 3D Print Exchange the same or better quality than the current MattSchroyer/heart?"; "When I
+picked the MattSchroyer/heart it had a MIT license."; "End session".
+
+**Branch:** started at production `main` (`276ea7a`); production did not move (0 behind at step 2). Both commits were
+made in this session.
+
+**Shipped:**
+
+- The heart repository's full history (18 commits, 2016–2021) was searched: it never had a licence file; its only MIT
+  licences are the headers of the bundled three.js and Tween.js libraries, which do not cover the heart models.
+  Recorded in `THIRD_PARTY_NOTICES.md` with the owner's recollection (`2bb109a`). Answered: NIH 3D hearts are usually
+  scan-derived and licence-labelled but untextured; the CC BY hearts already in the body atlas are the licence-clear
+  replacement (not done; owner's choice).
+- `tests/resp-spirometry.test.ts`: the slider-range sweep took 6 s under a full parallel run and failed the 5 s
+  default at session start; given 30 s (`a5cede9`). The model is unchanged.
+
+**Verified:** typecheck ✅ · lint ✅ · tests ✅ (6733 passed, 1 skipped) · build ✅ — after `npm ci`. e2e not rerun (no
+app code changed). NIH 3D could not be opened from this environment, so its entries were not compared.
+
+**Files:** M: `heart-simulator/THIRD_PARTY_NOTICES.md`, `heart-simulator/tests/resp-spirometry.test.ts`,
+`SESSION_LOG.md` · A: none · D: none.
+
+**Follow-up:** `fix_list.md` owner action 4 (the heart models' licence) stays open: ask the repository's author, name
+the original page, or have a session swap in a CC BY heart from the atlas.
+
 ### 2026-12-06 — ccr-fd231482-flp86o (the whole body: eleven new body-system modules, 34 specialty pathways, a female body, all draft)
 
 **Agent:** Claude
