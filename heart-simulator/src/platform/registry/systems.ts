@@ -170,8 +170,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'reproductive', label: 'Reproductive', short: 'Reproductive', module: 'ReproductiveSim',
     aliases: ['reproductive', 'obstetrics', 'gynecology', 'pregnancy', 'ob/gyn', 'andrology', 'uterus', 'ovary', 'testis', 'prostate'],
     description: 'Female and male reproductive anatomy, hormonal cycles, pregnancy and birth, and reproductive emergencies.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['reproductive'], anchor: 'reproductive/male-organs',
     scope: {
       anatomy: 'Male and female internal and external structures, gonads, the reproductive tract, pelvic support, the placenta and fetal circulation in pregnancy.',
@@ -180,7 +180,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Pelvic atlas, menstrual feedback model, fetal and maternal circulation, pregnancy and labor timeline, fetal monitoring teaching.',
       cases: 'Ectopic pregnancy, preeclampsia and eclampsia, postpartum hemorrhage, delivery complications, testicular torsion.',
     },
-    phase: 5, contentVersion: 0, accent: '#d6409f',
+    phase: 5, contentVersion: 1, accent: '#d6409f',
   },
   {
     id: 'hematology-labs', label: 'Hematology & Laboratory Medicine', short: 'Blood & labs', module: 'Hematology & Labs',
