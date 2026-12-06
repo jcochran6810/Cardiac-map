@@ -16,10 +16,10 @@ releases by saying "end session" (CLAUDE.md).
 
 What the tests now cover for the whole-body work:
 
-- **Module floor** (`tests/modules.test.ts`, every module in `src/platform/modules/complete.ts`, all twelve systems):
-  ids match the plan, every planned page exists, at least 25 conditions, 15 procedures / devices, 6 courses of 4–8
-  lessons, 10 cases, 70 questions (100+ assessment items with the lesson checks) and 3 tools; courses, cases and
-  questions valid and unique; every flowchart passes `validateGraph`.
+- **Module floor** (`tests/modules.test.ts`, the ten modules in `src/platform/modules/complete.ts`; respiratory has its
+  own tests): every plan has at least 25 conditions, 15 procedures / devices, 6 courses of 4–8 lessons, 10 cases and
+  3 tools; every planned page, flowchart, course and case exists; at least 100 assessment items (bank questions plus
+  lesson checks); courses, cases and questions valid and unique; flowcharts valid, one per condition.
 - **Links** (`tests/platform-links.test.ts`): about 1,540 pages; every inline link, anchor and relation lands, no
   orphans, every condition (350) has its own multisystem flowchart, specialty pathways curate only existing pages.
 - **Flowchart layout** (`tests/impact-layout.test.ts`): all 350 flowcharts (was 70) laid out at five widths, two tiers
