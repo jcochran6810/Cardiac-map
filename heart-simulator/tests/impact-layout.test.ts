@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { IMPACT_GRAPH_LIST } from '@/data/impact';
+import { IMPACT_GRAPH_LIST as CORE_GRAPHS } from '@/data/impact';
+import { BUILT } from '@/systems/all';
 import {
   describeGraph, layoutGraph, visibleGraph, wrapText, NODE_METRICS,
   type GraphLayout, type ImpactOrientation, type ImpactTier,
 } from '@/platform/impact/layout';
 import type { ConditionImpactGraph, ImpactEdge, ImpactNode } from '@/platform/impact/types';
+
+/** CardioSim's and respiratory's flowcharts plus every body-system module's */
+const IMPACT_GRAPH_LIST: ConditionImpactGraph[] = CORE_GRAPHS.concat(...BUILT.map((m) => m.graphs));
 
 const TIERS: ImpactTier[] = ['overview', 'advanced'];
 const ORIENTATIONS: ImpactOrientation[] = ['vertical', 'horizontal'];

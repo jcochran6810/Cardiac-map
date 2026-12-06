@@ -71,8 +71,8 @@ test('the Male / Female switch changes the body, says what it lacks, and is reme
   const group = page.getByRole('group', { name: 'Which body to show' });
   test.skip(!(await group.isVisible().catch(() => false)) && !(await group.waitFor({ timeout: 8000 }).then(() => true).catch(() => false)),
     'no WebGL in this browser: the atlas shows the systems list instead');
-  const male = group.getByRole('button', { name: 'Male' });
-  const female = group.getByRole('button', { name: 'Female' });
+  const male = group.getByRole('button', { name: 'Male', exact: true });
+  const female = group.getByRole('button', { name: 'Female', exact: true });
   await expect(male).toHaveAttribute('aria-pressed', 'true');
   await female.click();
   await expect(female).toHaveAttribute('aria-pressed', 'true');
@@ -81,7 +81,7 @@ test('the Male / Female switch changes the body, says what it lacks, and is reme
   await expect(page.getByRole('navigation', { name: 'Body systems' }).getByRole('link')).toHaveCount(12);
   await noSidewaysScroll(page, 'female body');
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('group', { name: 'Which body to show' }).getByRole('button', { name: 'Female' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Which body to show' }).getByRole('button', { name: 'Female', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the respiratory module: home, library, an article, its links and its flowchart', async ({ page }) => {
