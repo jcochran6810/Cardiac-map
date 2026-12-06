@@ -29,8 +29,15 @@ export type Capability =
   | 'atlas' | 'physiology' | 'library' | 'courses' | 'diagnostics' | 'treatment' | 'cases'
   | 'drills' | 'procedures' | 'audio' | 'labs' | 'flowcharts' | 'tutor' | 'quiz';
 
-/** Anatomical layers of the body atlas (each a lazily loaded model) */
-export const LAYER_IDS = ['skin', 'muscles', 'skeleton', 'nervous', 'vessels', 'viscera', 'lymphatic', 'endocrine', 'reproductive'] as const;
+/**
+ * Layers of the body atlas: one lazily loaded model per anatomical system (public/models/body/<layer>.glb), so a
+ * tissue layer and the system it teaches share one id. Skin = 'integumentary', muscles = 'muscular',
+ * skeleton = 'skeletal', vessels = 'cardiovascular', viscera = 'respiratory' + 'digestive' + 'renal'.
+ */
+export const LAYER_IDS = [
+  'integumentary', 'muscular', 'skeletal', 'cardiovascular', 'nervous', 'respiratory', 'digestive', 'renal',
+  'endocrine', 'lymphatic-immune', 'reproductive',
+] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
 
 export interface SystemManifest {
@@ -51,7 +58,7 @@ export interface SystemManifest {
   capabilities: Capability[];
   /** atlas layers that show this system, most representative first */
   layers: LayerId[];
-  /** atlas structure the landing label points at (an AtlasStructure id) */
+  /** atlas part the landing label points at: '<layer>/<part id>' from the atlas manifest */
   anchor: string;
   /** for distributed systems (skin, skeleton, nerves): select the whole layer as well as the anchor */
   layerWide?: boolean;
