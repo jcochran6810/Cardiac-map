@@ -20,8 +20,11 @@ Add new items at the top of their group. Use the format:
      heard them.
   3. **Appoint clinical and anatomy reviewers.** Every new page, flowchart, question, case and tool is marked draft;
      the list to review is `docs/full-body/CLINICAL_REVIEW_QUEUE.md`. Nothing may be shown as reviewed until they sign.
-  4. **Heart models' licence:** the source and licence of the existing CardioSim heart models are not recorded
-     (`heart-simulator/THIRD_PARTY_NOTICES.md`). Tell a session where they came from.
+  4. **Heart models' licence:** traced 2026-12-06: `heart_closed.glb` / `heart_open.glb` were converted from
+     https://github.com/MattSchroyer/heart (`models/heart1.obj`, `models/openheartLD1.obj`), which states no licence or
+     original source. You said they came from open-source and government sources: name the original page (for example
+     an NIH 3D Print Exchange entry) so the licence can be recorded in `heart-simulator/THIRD_PARTY_NOTICES.md`, or ask a
+     session to swap in a heart of known licence. (`human-v1.glb` is MakeHuman, CC0, already recorded.)
   5. **Missing anatomy:** the free BodyParts3D set is one adult male without a lung surface, ventricular wall, thyroid,
      spinal cord, peripheral nerves, lymph nodes or breast (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether
      to buy or commission female and missing models; no session will purchase anything.

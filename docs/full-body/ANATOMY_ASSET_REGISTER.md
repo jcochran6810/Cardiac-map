@@ -71,9 +71,13 @@ BodyParts3D male has the complete skeleton and muscles.
 ## 2. CardioSim heart (existing)
 
 `heart-simulator/public/models/heart_closed.glb`, `heart_open.glb`, `human-v1.glb` shipped with CardioSim before this
-expansion and were not changed. **Their source and licence are not recorded anywhere in this repository.** That is an
-open item for the owner (see `fix_list.md` → Owner actions): until it is recorded, these three files cannot be counted
-as licence-verified.
+expansion and were not changed.
+
+- `human-v1.glb`: MakeHuman, CC0 1.0 (`scripts/build-human-model.py`; see `heart-simulator/THIRD_PARTY_NOTICES.md`).
+- `heart_closed.glb`, `heart_open.glb`: converted (commit `fe3fe56`) from `heart1.obj` and `openheartLD1.obj` of
+  https://github.com/MattSchroyer/heart. That repository states no licence, author or upstream source (checked
+  2026-12-06). The owner states the models came from open-source and government sources. **Not licence-verified** until
+  the original source is confirmed (owner action in `fix_list.md`).
 
 ## 3. Assets wanted (owner decision or purchase needed — nothing was bought)
 
