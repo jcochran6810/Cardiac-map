@@ -1105,7 +1105,7 @@ export const PART: Article[] = [
         'Pain control is a priority: simple analgesics, and drugs for nerve pain when needed, per local guidance.',
         'Keep lesions clean, dry and covered; avoid contact with pregnant people, newborns and immunosuppressed people who are not immune until lesions crust.',
         'Intravenous antivirals and admission for disseminated disease, severe immune suppression, central nervous system involvement or severe eye disease.',
-        'Hospital infection control: contact precautions, and airborne precautions for disseminated disease or immunosuppressed patients ([[proc.isolation-precautions]]).',
+        'Hospital infection control: standard precautions with the lesions covered for localized shingles in an immunocompetent patient; airborne plus contact precautions for disseminated disease, or for any shingles in an immunocompromised patient, until disseminated infection is ruled out ([[proc.isolation-precautions]]).',
       ],
       complications: [
         'Postherpetic neuralgia: pain lasting months or longer after the rash heals.',

@@ -8,7 +8,6 @@ import type { PlatformRole } from '@/platform/registry/types';
  */
 
 /** Typical scope groups (typical; varies by jurisdiction and protocol) */
-const ADVANCED: PlatformRole[] = ['paramedic', 'er-doctor'];
 const PRESCRIBER: PlatformRole[] = ['er-doctor'];
 const IV_TREATMENT: PlatformRole[] = ['paramedic', 'er-nurse', 'er-doctor'];
 
@@ -435,7 +434,6 @@ export const PART: ModuleCase[] = [
           {
             text: 'Add active external warming to the trunk only (wrapped chemical heat packs or a heating blanket on chest, armpits and back, never directly on skin), keep the cab warm, keep handling gentle and alert the receiving hospital',
             quality: 'best',
-            scope: ADVANCED,
             feedback: 'Heat applied to the trunk warms the core where it matters while limbs stay vasoconstricted. Heat sources placed directly on cold, poorly perfused skin can burn it. A perfusing rhythm in moderate hypothermia means transport to an appropriate emergency department with an early call; the choice of a center that can offer extracorporeal rewarming depends mostly on cardiac instability or arrest and local systems. Warmed intravenous fluids, if given, follow protocol.',
           },
           {
