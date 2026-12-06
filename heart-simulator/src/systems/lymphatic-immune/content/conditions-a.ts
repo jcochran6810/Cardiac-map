@@ -1149,7 +1149,7 @@ export const PART: Article[] = [
         'Serum tryptase taken soon after a reaction can support anaphylaxis but a normal level does not exclude it.',
       ],
       management: [
-        'Anaphylaxis: intramuscular [[epinephrine]] into the outer thigh at once, repeated after about 5 minutes if needed; the usual adult dose is 0.5 mg (0.5 mL of 1 mg/mL). Lie the patient flat (or sitting if breathing is hard) and call for help.',
+        'Anaphylaxis: intramuscular [[epinephrine]] into the outer thigh at once, repeated after about 5 minutes if needed; the adult dose is 0.01 mg per kg of the 1 mg/mL solution up to 0.5 mg, or a 0.3 mg adult autoinjector. Lie the patient flat (or sitting if breathing is hard) and call for help.',
         'Then oxygen, intravenous fluids and further care per protocol; [[drug.antihistamines|antihistamines]] treat skin symptoms only and never replace epinephrine.',
         'Observe after anaphylaxis because symptoms can return (biphasic reaction); the length of observation varies.',
         'Long term: strict avoidance, label reading, a written action plan, and an [[dev.epinephrine-autoinjector|epinephrine autoinjector]] (usually two) for people at risk, with training.',

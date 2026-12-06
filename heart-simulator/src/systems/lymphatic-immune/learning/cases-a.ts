@@ -689,7 +689,7 @@ export const PART: ModuleCase[] = [
             feedback: '[[drug.antihistamines|Antihistamines]] help itch and hives but do not treat airway swelling, wheeze or low blood pressure, and they work too slowly. Using them first delays the drug that does.',
           },
           {
-            text: 'Lay him flat with his legs raised (or let him sit up if breathing is worse lying down), and give intramuscular [[epinephrine]] into the outer thigh right away: 0.5 mg of the 1 mg/mL solution for an adult, or an adult autoinjector, per protocol',
+            text: 'Lay him flat with his legs raised (or let him sit up if breathing is worse lying down), and give intramuscular [[epinephrine]] into the outer thigh right away: 0.01 mg per kg of the 1 mg/mL solution up to 0.5 mg for an adult, or a 0.3 mg adult autoinjector, per protocol',
             quality: 'best',
             feedback: 'Skin signs with breathing difficulty and low blood pressure after a likely allergen is [[cond.anaphylaxis|anaphylaxis]]. Intramuscular epinephrine is the first and most important treatment: it constricts leaky blood vessels, opens the airways and reduces swelling. Lying down keeps blood in the heart; sitting or standing suddenly can cause collapse.',
           },
@@ -842,7 +842,7 @@ export const PART: ModuleCase[] = [
       diagnosis: '[[cond.anaphylaxis|Anaphylaxis]] from [[cond.food-allergy|peanut allergy]], with hypotension and wheeze, followed by a biphasic reaction.',
       points: [
         'Anaphylaxis is likely when skin or mucosal signs appear suddenly with breathing difficulty or low blood pressure after a likely trigger; skin signs may be absent.',
-        'Intramuscular [[epinephrine]] into the outer thigh is the first treatment (adult 0.5 mg of 1 mg/mL, or an adult autoinjector); repeat after about five minutes if there is no improvement.',
+        'Intramuscular [[epinephrine]] into the outer thigh is the first treatment (adult 0.01 mg per kg of 1 mg/mL up to 0.5 mg, or a 0.3 mg adult autoinjector); repeat after about five minutes if there is no improvement.',
         'Keep the patient lying down (or sitting if breathing is easier) and never stand them up suddenly.',
         '[[drug.antihistamines|Antihistamines]] and [[drug.systemic-corticosteroids|corticosteroids]] are add-ons, never replacements for epinephrine.',
         'Observe after the reaction for a biphasic phase, longer after a severe reaction or more than one dose; treat a second phase with epinephrine again.',

@@ -283,7 +283,7 @@ const emergencies: ModuleCourse = {
           title: 'Epinephrine first',
           body: [
             'Intramuscular [[epinephrine]] is the first and most important drug. It constricts leaky vessels, opens the airways and reduces further mediator release.',
-            'The usual adult dose is 0.5 mg (0.5 mL of a 1 mg/mL solution) into the outer thigh, repeated after about 5 minutes if there is no improvement; some protocols and autoinjectors use 0.3 mg. Follow local protocol.',
+            'The adult dose is 0.01 mg per kg of the 1 mg/mL solution up to 0.5 mg into the outer thigh (adult autoinjectors give 0.3 mg), repeated after about 5 minutes if there is no improvement. Follow local protocol.',
             'An [[dev.epinephrine-autoinjector|epinephrine autoinjector]] lets patients and bystanders give it. Lay the person flat with legs raised (or sitting up if breathing is worse lying down), give oxygen and IV fluid as scope allows.',
             '[[drug.antihistamines|Antihistamines]] such as [[diphenhydramine]] relieve itch and hives but do not reverse airway swelling or shock; they must never delay epinephrine. Corticosteroids are not a first-line emergency treatment.',
           ],
