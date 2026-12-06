@@ -53,7 +53,7 @@ synthesized lung sounds by ear.
 
 **Files:** A: 483 files, among them `heart-simulator/src/platform/**`, `src/systems/<11 systems>/**`,
 `public/models/body/*.glb`, `public/models/body-female/*.glb`, `scripts/build-body-atlas.py`,
-`scripts/build-female-atlas.py`, about 60 test files and `docs/full-body/**` · M: 16 files (`fix_list.md`, `README.md`,
+`scripts/build-female-atlas.py`, 49 test files and `docs/full-body/**` · M: 16 files (`fix_list.md`, `README.md`,
 `THIRD_PARTY_NOTICES.md`, the e2e start addresses, `AppShell.tsx`, `TopBar.tsx`, `RightPanel.tsx`, `HelpOverlay.tsx`,
 `backNav.ts`, `useAppStore.ts` and two tests) · D: none.
 
