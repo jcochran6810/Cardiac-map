@@ -6,6 +6,63 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-06 — ccr-fd231482-flp86o (the whole body: eleven new body-system modules, 34 specialty pathways, a female body, all draft)
+
+**Agent:** Claude
+
+**Asked:** build the full-body expansion from `CARDIAC_MAP_FULL_BODY_EXPANSION.md` (Rev 3) under CLAUDE.md, AGENTS.md
+and the fix-list protocols, keeping everything existing working and every new page draft, with real references only;
+"The existing heart models came from open source websites/sources and government sources"; "perform the clinical and
+anatomy reviewers with what you can do on your end"; "Finish building the other 9 systems and 34 specialties"; "Provide
+both male and female anatomy models"; "/goal continue building and do not stop until all task lists and plans are
+completed. When every item is done then ask for the approvals and database permissions." At the end: go live (end
+session) — yes; a database for progress sync — not now.
+
+**Branch:** started level with production `main`; production did not move during the session (0 behind at step 2).
+All 153 commits (`90a10f6` … `01dd14d`) were made in this session.
+
+**Shipped:**
+
+- The platform: a 3D body atlas as the first screen (BodyParts3D male, CC BY 4.0) with system labels, layers, a list
+  fallback, search and the Systems list and Specialties tabs; contracts for systems, knowledge ids, inline links,
+  multisystem flowcharts, labs and sources; a shared Lab Explorer; CardioSim unchanged at `/?system=cardiovascular`,
+  with a flowchart on all 43 of its conditions (`90a10f6`, `59cb5b0` and the early commits).
+- Lungs and airway, then ten more modules — nervous, renal, digestive, muscular, skeletal, integumentary, endocrine,
+  lymphatic-immune, reproductive, hematology-labs — each about 95 library pages, 28 conditions each with its own
+  multisystem flowchart, 6 courses (36–41 lessons with checks), 10 branching cases, 70+ bank questions and 3 tested
+  tools (35 tools in all); each promoted to preview once complete (`117967d`, `d7c6095`, `71011bc`, `0ca1cc1`,
+  `32a88dd`, `cca7be7`, `cf9ddb8` and the content commits before each).
+- About 1,540 pages linked like an encyclopedia (nearly half of the new modules' links cross to another system); tests
+  fail on a broken link, missing anchor, orphan page, missing flowchart or a module under its floor.
+- 34 specialty pathways, each gathering 25–50 pages in learning order (`cfdcf1a`).
+- A female body (Human Reference Atlas "united-female", CC BY 4.0) with a Male / Female switch that is remembered.
+- AI accuracy checks of every module (`docs/full-body/review/AI_CHECK_*.md`): clear errors fixed (e.g. an anaphylaxis
+  answer key, late-deceleration wording, placenta previa exam, shingles precautions, a GCS total), the rest flagged;
+  one adult IM epinephrine dose taught everywhere (`01dd14d`).
+- The heart models traced: `heart_closed/open.glb` come from the MattSchroyer/heart repository, which states no
+  licence or original source (`ff4607b`).
+- Search ranks a page named for a term above an alias-only match; the layout test now covers all 350 flowcharts
+  (`37653f8`); the atlas intro text, README, fix list and every register in `docs/full-body/` updated, with the
+  clinical review queue (124 priority items) and the sources wanted (`a7d4eea`).
+
+**Verified:** typecheck ✅ · lint ✅ · tests ✅ (6733 passed, 1 skipped, 141 files) · build ✅ · e2e ✅ (124 passed, 21
+skipped by design, five screen sizes) · hook test ✅ (92) — after `npm ci`, on the branch tip. The preview and the
+production deploy are reported in the step-9 reply. **Not verified:** a real phone or tablet; any clinician or anatomist
+review (everything new is draft, AI-written and AI-checked only; the checks opened no source documents); the
+synthesized lung sounds by ear.
+
+**Files:** A: 483 files, among them `heart-simulator/src/platform/**`, `src/systems/<11 systems>/**`,
+`public/models/body/*.glb`, `public/models/body-female/*.glb`, `scripts/build-body-atlas.py`,
+`scripts/build-female-atlas.py`, about 60 test files and `docs/full-body/**` · M: 16 files (`fix_list.md`, `README.md`,
+`THIRD_PARTY_NOTICES.md`, the e2e start addresses, `AppShell.tsx`, `TopBar.tsx`, `RightPanel.tsx`, `HelpOverlay.tsx`,
+`backNav.ts`, `useAppStore.ts` and two tests) · D: none.
+
+**Follow-up:** in `fix_list.md` — owner decisions (look at it on a phone, appoint clinical and anatomy reviewers, the
+heart models' original source, missing anatomy, the product name, a database later); For Codex: polish the 30 new tools
+(several repeat the host's title and banner), the pathway page and the Male / Female switch; Code: sources wanted,
+about 40 concepts with no page (hypertension among them), respiratory not yet linking into the newer modules, the
+tutor not knowing the new modules.
+
 ### 2026-11-14 — claude/vigilant-goodall-e7bs4b (continued: 30 new cases, ER nurse and ER doctor roles, monitor keys, every treatment and drug checked against its contraindications)
 
 **Agent:** Claude
