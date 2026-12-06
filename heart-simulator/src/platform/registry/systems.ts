@@ -74,8 +74,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'digestive', label: 'Digestive / GI', short: 'Gut & liver', module: 'DigestiveSim',
     aliases: ['stomach', 'gut', 'bowel', 'intestine', 'liver', 'gastroenterology', 'hepatology', 'pancreas', 'gallbladder', 'gi'],
     description: 'From mouth to bowel, with the liver, gallbladder and pancreas: digestion, absorption, metabolism and bleeding.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['digestive'], anchor: 'digestive/liver',
     scope: {
       anatomy: 'Oral cavity, esophagus, stomach, small and large bowel, liver lobules and the portal system, gallbladder, pancreas, peritoneum.',
@@ -84,7 +84,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Digestion transit, liver and biliary flow, abdominal exam, liver-test interpretation, imaging and endoscopy concepts, bleeding and fluid-loss simulation.',
       cases: 'Hemorrhagic shock, variceal bleed, acute abdomen, hepatic encephalopathy, pancreatitis, biliary sepsis.',
     },
-    phase: 4, contentVersion: 0, accent: '#bd6b2c',
+    phase: 4, contentVersion: 1, accent: '#bd6b2c',
   },
   {
     id: 'muscular', label: 'Muscular', short: 'Muscles', module: 'MuscleSim',
