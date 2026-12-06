@@ -32,7 +32,7 @@ async function noSidewaysScroll(page: Page, where: string) {
 }
 
 async function openMenu(page: Page) {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('button', { name: /Learn step by step/ })).toBeVisible();
 }
 
@@ -45,7 +45,7 @@ test('main menu', async ({ page }) => {
 });
 
 test('first visit: the welcome card asks for a role', async ({ page }) => {
-  await page.goto('/#welcome', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular#welcome', { waitUntil: 'domcontentloaded' });
   const welcome = page.getByRole('dialog');
   await expect(welcome).toBeVisible();
   await noSidewaysScroll(page, 'welcome card');
@@ -54,7 +54,7 @@ test('first visit: the welcome card asks for a role', async ({ page }) => {
 });
 
 test('first visit: the welcome card offers the ER roles too', async ({ page }) => {
-  await page.goto('/#welcome', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular#welcome', { waitUntil: 'domcontentloaded' });
   const welcome = page.getByRole('dialog');
   await expect(welcome).toBeVisible();
   await welcome.getByRole('button', { name: /^ER Doctor/ }).click();

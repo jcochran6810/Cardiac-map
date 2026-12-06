@@ -19,8 +19,12 @@ export type ViewMode = 'external' | 'sectioned' | 'xray' | 'conduction' | 'terri
 
 export type PanelCategory = 'anatomy' | 'coronary' | 'conduction' | 'conditions' | 'procedures' | 'medications' | 'cathlab' | 'cases';
 
-/** Top-level screens: the main menu, the course list, the learning workspace (library or a lesson, 3D heart, ECG) and the case simulator */
-export type AppMode = 'home' | 'courses' | 'learn' | 'simulator';
+/**
+ * Top-level screens. CardioSim's own: its main menu ('home'), the course list, the learning workspace (library or a
+ * lesson, 3D heart, ECG) and the case simulator. The platform's: the full-body atlas ('body', where the app starts)
+ * and every other module's pages ('module'; which page is in usePlatformStore).
+ */
+export type AppMode = 'home' | 'courses' | 'learn' | 'simulator' | 'body' | 'module';
 
 /**
  * The 3D heart slides down from the top of the learning screen and the ECG slides up from the bottom.
@@ -119,7 +123,8 @@ function loadLevel(): LearningLevel {
 let turned = { heart: false, ecg: false };
 
 export const useAppStore = create<AppState>((set) => ({
-  mode: 'home',
+  // the app opens on the full-body atlas; a link (/?go=…, /?system=…) is applied by AppShell before the first paint
+  mode: typeof window === 'undefined' ? 'home' : 'body',
   learningLevel: loadLevel(),
   viewMode: 'external',
   labelsVisible: true,

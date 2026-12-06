@@ -31,7 +31,7 @@ async function openLesson(page: Page, course: string, lesson: RegExp, step: stri
       localStorage.setItem('cardiosim.level', '2');
     } catch { /* storage unavailable */ }
   });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'All courses →' }).first().click();
   // The course's card may already be open (the list opens the first one): a click on it would close it. Wait for the
   // card, which comes with the library, and open it only if it is folded.

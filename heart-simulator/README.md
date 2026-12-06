@@ -6,6 +6,36 @@ P wave, atrial contraction, valve clicks, pressures and the 3D heartbeat stay in
 step — with **guided courses**, a **rhythm trainer**, **heart sounds**, a **glossary**,
 and a **case simulator** where you treat a patient and get a scored review.
 
+## Whole body (preview, draft content)
+
+The first screen is now a 3D body: tap a labelled system, or use the **Systems list**, **Specialties** or the search.
+The heart opens CardioSim (everything below, unchanged, also at `/?system=cardiovascular`). Built so far:
+
+- **Body atlas, male and female** — a **Male / Female** switch. The male body is BodyParts3D 4.0 (CC BY 4.0) in eleven
+  layers that load on demand; the female body is the Human Reference Atlas "united-female" (Visible Human Female, HuBMAP,
+  CC BY 4.0), built by `scripts/build-female-atlas.py`. Turn / zoom / layer controls, a list for people who cannot use
+  3D, and on each body a note of what that model lacks (see `THIRD_PARTY_NOTICES.md`).
+- **Eleven body-system modules besides the heart**, all previews: lungs, brain and nerves, kidneys, digestive, muscles,
+  bones, skin, glands (endocrine), immune and lymphatic, reproductive, and blood and labs. Each has about 95 library
+  pages (anatomy, physiology, findings, 28 conditions, procedures, drugs), 6 courses (35–41 lessons with check
+  questions), 10 branching cases, 70+ practice questions and 3 interactive tools (35 tools in all, e.g. GCS trainer,
+  urinalysis, fluid and sodium lab, bone remodeling, wound staging, glucose–insulin lab, sepsis screening, menstrual
+  cycle lab, fetal monitoring, blood typing, coagulation cascade, CBC trainer).
+- **34 specialty pathways** (emergency medicine, ICU, nursing, obstetrics, hematology …), each gathering 25–50 pages from
+  the systems in learning order; they link to the pages, never copy them.
+- **Lab Explorer** — a shared catalog of laboratory tests with unit conversion, used by every module.
+- **Multisystem effects** — a collapsible flowchart on every condition (350 in all, the 43 CardioSim conditions
+  included) showing how it affects other systems; **Across the body** chips link CardioSim pages to labs and other systems.
+- **Links everywhere** — about 1,500 pages link to each other like an encyclopedia (nearly half of the new modules'
+  links go to another system); a test fails the build on any broken link, missing anchor or orphan page, and on any
+  module below its floor (`src/platform/modules/complete.ts`).
+
+**Everything new is marked "Draft for education": AI-written from standard references, checked by an AI accuracy pass
+(`docs/full-body/review/AI_CHECK_*.md`) but not yet by a clinical reviewer, and the tool models are simplified and not
+validated.** Addresses: `/` body, `/?system=<id>`, `/?go=<page>`.
+Code: `src/platform/` (shared), `src/systems/<id>/` (one folder per system). Design, registers and the review queue:
+`../docs/full-body/`.
+
 ## Navigation: one main menu, two sliding drawers
 
 Everything starts from the **main menu**; the **Menu** button (top left) brings you back to it from anywhere.

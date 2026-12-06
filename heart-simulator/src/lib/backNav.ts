@@ -33,6 +33,8 @@ import { exitLesson, startLesson } from '@/lib/courses';
 import { useDrillStore } from '@/store/useDrillStore';
 import { closeTrainer, showTrainerPage } from '@/lib/drillRun';
 import { closeWelcome, useWelcomeStore } from '@/lib/welcome';
+import { usePlatformStore } from '@/store/usePlatformStore';
+import { hrefOf, openLoc } from '@/platform/nav';
 
 /** the rhythm trainer's page (in `Page.lesson`) */
 export const TRAINER_PAGE = 'tool/rhythm-trainer';
@@ -68,6 +70,8 @@ export interface Page {
   lesson: string | null;
   /** Rhythm trainer: the set in play (null: the list of sets). Each set is a page; its tracings are not */
   drill?: string | null;
+  /** The platform's screens (the body atlas and the other modules): the location, see usePlatformStore */
+  plat?: string | null;
 }
 
 interface Entry { cardiosim: number; page: Page }
@@ -143,13 +147,14 @@ export function currentPage(): Page {
     run: app.mode === 'simulator' && s ? sim.run : 0,
     lesson,
     drill: lesson === TRAINER_PAGE ? useDrillStore.getState().setId : null,
+    plat: app.mode === 'body' || app.mode === 'module' ? usePlatformStore.getState().loc : null,
   };
 }
 
 const same = (a: Page | undefined, b: Page | undefined) =>
   !!a && !!b && a.mode === b.mode && a.cat === b.cat && a.item === b.item && a.list === b.list
   && a.heart === b.heart && a.ecg === b.ecg && a.lab === b.lab && a.overlay === b.overlay && a.sim === b.sim && a.run === b.run
-  && (a.lesson ?? null) === (b.lesson ?? null) && (a.drill ?? null) === (b.drill ?? null);
+  && (a.lesson ?? null) === (b.lesson ?? null) && (a.drill ?? null) === (b.drill ?? null) && (a.plat ?? null) === (b.plat ?? null);
 
 /** A simulator page can only come back while its case is still the one loaded */
 function restorable(page: Page): boolean {
@@ -207,6 +212,8 @@ function apply(page: Page, from: Page) {
       sim.setReviewOpen(page.sim === 'review');
       sim.setSheetOpen(page.sim === 'actions');
     }
+  } else if (page.mode === 'body' || page.mode === 'module') {
+    openLoc(page.plat ?? 'body');
   } else {
     app.setMode(page.mode === 'courses' ? 'courses' : 'home');
   }
@@ -230,8 +237,10 @@ let exitTimer = 0;
 
 function write(kind: 'push' | 'replace', page: Page) {
   const entry: Entry = { cardiosim: idx, page };
-  if (kind === 'push') window.history.pushState(entry, '');
-  else window.history.replaceState(entry, '');
+  // platform pages and CardioSim's menu have an address that can be shared; CardioSim's inner screens keep its menu's
+  const url = page.plat ? hrefOf(page.plat) : hrefOf('cardio');
+  if (kind === 'push') window.history.pushState(entry, '', url);
+  else window.history.replaceState(entry, '', url);
 }
 
 function publish() {
@@ -295,7 +304,7 @@ function onPop(e: PopStateEvent) {
     return;
   }
   // the first-visit welcome card is not a page of its own: Back puts it off (like "Decide later") and stays put
-  if (useWelcomeStore.getState().open) {
+  if (useWelcomeStore.getState().open && useAppStore.getState().mode === 'home') {
     closeWelcome();
     consuming = true;
     window.history.go(shown - target);
@@ -363,7 +372,7 @@ export function startBackNav(): () => void {
   stack = [currentPage()];
   write('replace', stack[0]);
   publish();
-  const stores = [useAppStore, useSimStore, useECGStore, useTutorStore, useSceneStore, useConditionStore, useProcedureStore, usePharmacologyStore, useCaseStore, useCathLabStore, useFeedbackStore, useCourseStore, useDrillStore];
+  const stores = [usePlatformStore, useAppStore, useSimStore, useECGStore, useTutorStore, useSceneStore, useConditionStore, useProcedureStore, usePharmacologyStore, useCaseStore, useCathLabStore, useFeedbackStore, useCourseStore, useDrillStore];
   const unsubscribe = stores.map((st) => st.subscribe(schedule));
   // After the first tap or key press, a second main-menu entry lets the first Back on it ask before leaving.
   // (Added on a user gesture so browsers keep it in the Back list.)

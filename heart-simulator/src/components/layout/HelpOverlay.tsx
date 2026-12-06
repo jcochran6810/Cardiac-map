@@ -9,6 +9,7 @@ import { InstallButton } from '@/components/ui/InstallApp';
 import { useFeedbackStore } from '@/store/useFeedbackStore';
 import { useCourseStore } from '@/store/useCourseStore';
 import { useDrillStore } from '@/store/useDrillStore';
+import { useProgressStore } from '@/platform/learning/progress';
 import { useSimStore } from '@/store/useSimStore';
 import { useQuizStore } from '@/store/useQuizStore';
 
@@ -61,6 +62,9 @@ export default function HelpOverlay() {
     useQuizStore.getState().end();
     try { window.localStorage.removeItem('cardiosim.sim.best'); } catch { /* storage unavailable */ }
     useSimStore.setState({ best: {} });
+    // the whole-body modules: lessons, cases and questions, and the two tools that keep a tally
+    useProgressStore.getState().resetProgress();
+    try { ['cardiosim.resp.abg', 'cardiosim.resp.lungsounds'].forEach((k) => window.localStorage.removeItem(k)); } catch { /* storage unavailable */ }
     setCleared(true);
   };
   if (!helpOpen) return null;

@@ -61,7 +61,7 @@ async function giveRead(page: Page, label: string) {
 }
 
 test('a case: the 12-lead read, the next action, and the end', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: /Treat a patient/ }).first().click();
   await page.getByRole('radiogroup', { name: 'Your role' }).getByRole('radio', { name: 'Paramedic', exact: true }).click();
   const card = page.locator('#sim-case-beta-blocker-overdose-field');
@@ -93,7 +93,7 @@ test('a case: the 12-lead read, the next action, and the end', async ({ page }) 
 });
 
 test('the action menu: categories first, one category at a time, and search finds any action', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?system=cardiovascular');
   await page.getByRole('button', { name: /Treat a patient/ }).first().click();
   const card = page.getByRole('group', { name: 'Weak, dizzy and fainting' });
   await card.getByRole('button', { name: /Start case/ }).click();
@@ -142,7 +142,7 @@ async function checkMonitorLayout(page: Page, where: string, minHeight = 100) {
 }
 
 test('the monitor keys: a blood pressure and a 12-lead in one tap, without the menu', async ({ page }, info) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('/?system=cardiovascular', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: /Treat a patient/ }).first().click();
   await page.getByRole('radiogroup', { name: 'Your role' }).getByRole('radio', { name: 'Paramedic', exact: true }).click();
   const card = page.locator('#sim-case-stemi-anterior-field');

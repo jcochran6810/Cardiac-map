@@ -60,7 +60,11 @@ const settle = async () => {
 };
 
 let stop: () => void;
-beforeAll(() => { stop = startBackNav(); });
+beforeAll(() => {
+  // these tests are about CardioSim's own screens: start on its main menu (the platform's first screen is the body atlas)
+  useAppStore.getState().setMode('home');
+  stop = startBackNav();
+});
 afterAll(() => stop());
 
 const back = async () => { history.back(); await settle(); };

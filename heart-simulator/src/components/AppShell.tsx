@@ -38,7 +38,21 @@ import { showQuestion } from '@/lib/drillRun';
 import { sim, scrubTo } from '@/lib/sim/simulation';
 import { loadContent } from '@/lib/content';
 import { showEcg, showHeart } from '@/lib/actions';
+import { startFromUrl } from '@/platform/nav';
 import { COMPACT_QUERY, LANDSCAPE_PHONE_QUERY, PHONE_QUERY, useMediaQuery } from '@/lib/device';
+
+const PlatformScreen = dynamic(() => import('@/platform/ui/PlatformScreen'), {
+  ssr: false,
+  loading: () => <div className="flex-1 flex items-center justify-center text-xs text-slate-400">Loading…</div>,
+});
+
+// What the address asks for (`/?go=…`, `/?system=…`) is opened before the first screen is drawn
+let urlRead = false;
+function readUrlOnce() {
+  if (urlRead || typeof window === 'undefined') return;
+  urlRead = true;
+  startFromUrl(window.location.search);
+}
 
 const HeartScene = dynamic(() => import('@/components/scene/HeartScene'), {
   ssr: false,
@@ -74,6 +88,7 @@ function useLingering(on: boolean, ms = SLIDE_MS + 40): boolean {
 }
 
 export default function AppShell() {
+  readUrlOnce();
   const mode = useAppStore((s) => s.mode);
   // a guided lesson or the rhythm trainer takes over the learning screen: its panel replaces the library's list and reading
   const lessonOn = useCourseStore((s) => !!s.active) && mode === 'learn';
@@ -339,6 +354,7 @@ export default function AppShell() {
       <HeartSoundDriver />
       <BackNav />
       <TopBar />
+      {(mode === 'body' || mode === 'module') && <PlatformScreen />}
       {mode === 'home' && <HomeScreen />}
       {mode === 'courses' && <CoursesScreen />}
       {mode === 'simulator' && <SimulatorScreen />}
