@@ -154,8 +154,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'lymphatic-immune', label: 'Lymphatic / Immune', short: 'Immune system', module: 'ImmuneSim',
     aliases: ['immune', 'immunology', 'lymph', 'lymph nodes', 'spleen', 'infection', 'sepsis', 'allergy', 'infectious disease'],
     description: 'Lymph vessels and nodes, spleen, thymus and the immune cells: defense, inflammation, infection and allergy.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['lymphatic-immune'], anchor: 'lymphatic-immune/spleen',
     scope: {
       anatomy: 'Lymphatic vessels and nodes, spleen, thymus, marrow, mucosal barriers, immune-cell lineages.',
@@ -164,7 +164,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Cellular immune animation, lymph-flow model, CBC and differential, culture and PCR concepts, inflammatory trends, isolation decisions.',
       cases: 'Sepsis, anaphylaxis, neutropenic fever, meningitis, the immunocompromised patient.',
     },
-    phase: 5, contentVersion: 0, accent: '#46a758',
+    phase: 5, contentVersion: 1, accent: '#46a758',
   },
   {
     id: 'reproductive', label: 'Reproductive', short: 'Reproductive', module: 'ReproductiveSim',
