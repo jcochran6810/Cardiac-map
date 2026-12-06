@@ -5,4 +5,4 @@ import type { SystemId } from '@/platform/registry/types';
  * course and case exists, the content floors are met and every link lands. A module still being written is checked
  * for validity only, and links into it are tolerated until it is listed here.
  */
-export const COMPLETE_MODULES: SystemId[] = ['nervous', 'renal', 'digestive', 'muscular', 'skeletal', 'integumentary'];
+export const COMPLETE_MODULES: SystemId[] = ['nervous', 'renal', 'digestive', 'muscular', 'skeletal', 'integumentary', 'endocrine'];

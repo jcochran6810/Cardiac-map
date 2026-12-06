@@ -138,8 +138,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'endocrine', label: 'Endocrine', short: 'Hormones', module: 'EndocrineSim',
     aliases: ['hormones', 'endocrinology', 'diabetes', 'thyroid', 'adrenal', 'pituitary', 'insulin', 'glucose'],
     description: 'The hormone glands: feedback loops that control sugar, stress, metabolism, calcium and water.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['endocrine'], anchor: 'endocrine/adrenals',
     scope: {
       anatomy: 'Hypothalamus and pituitary, thyroid and parathyroids, adrenals, pancreatic islets, gonads.',
@@ -148,7 +148,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Feedback-loop simulator, glucose and insulin time series, electrolyte, osmolality and acid–base lab, thyroid and adrenal test interpretation.',
       cases: 'DKA, hypoglycemia, adrenal crisis, thyroid emergency.',
     },
-    phase: 3, contentVersion: 0, accent: '#12a594',
+    phase: 3, contentVersion: 1, accent: '#12a594',
   },
   {
     id: 'lymphatic-immune', label: 'Lymphatic / Immune', short: 'Immune system', module: 'ImmuneSim',
