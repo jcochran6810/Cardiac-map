@@ -122,8 +122,8 @@ export const SYSTEMS: SystemManifest[] = [
     id: 'integumentary', label: 'Skin / Integumentary', short: 'Skin', module: 'SkinSim',
     aliases: ['skin', 'dermatology', 'burn', 'burns', 'wound', 'rash', 'hair', 'nails'],
     description: 'Skin, hair and nails: the barrier, temperature control and healing, burns, wounds, rashes and infection.',
-    readiness: 'planned', anatomical: true,
-    capabilities: ['atlas'],
+    readiness: 'preview', anatomical: true,
+    capabilities: ['atlas', 'physiology', 'library', 'courses', 'diagnostics', 'treatment', 'cases', 'drills', 'procedures', 'labs', 'flowcharts', 'quiz'],
     layers: ['integumentary'], anchor: 'integumentary/skin', layerWide: true,
     scope: {
       anatomy: 'Epidermis, dermis, subcutaneous tissue, glands, hair, nails, vessels and receptors.',
@@ -132,7 +132,7 @@ export const SYSTEMS: SystemManifest[] = [
       tools: 'Layered skin cross-section, lesion atlas across skin tones, burn depth and surface-area teaching, wound healing and fluid-loss trends.',
       cases: 'Thermal burn, inhalation injury, cellulitis, anaphylaxis, recognizing necrotizing infection.',
     },
-    phase: 5, contentVersion: 0, accent: '#d4a373',
+    phase: 5, contentVersion: 1, accent: '#d4a373',
   },
   {
     id: 'endocrine', label: 'Endocrine', short: 'Hormones', module: 'EndocrineSim',
