@@ -1,4 +1,5 @@
 import type { SpecialtyManifest, SystemId } from './types';
+import { SPECIALTY_CURATED } from './specialtyCurated';
 
 /**
  * Specialty pathways: curated routes across the organ-system modules (never copies of their content).
@@ -177,10 +178,14 @@ const ROWS: Row[] = [
 ];
 
 export const SPECIALTIES: SpecialtyManifest[] = ROWS.map(
-  ([slug, name, group, discipline, systems, description, objectives, aliases, limits, curated]) => ({
-    id: `spec.${slug}`, name, group, discipline, systems, description, objectives, aliases, limits,
-    curated: curated ?? [], readiness: curated && curated.length >= 3 ? 'preview' : 'planned',
-  }),
+  ([slug, name, group, discipline, systems, description, objectives, aliases, limits, curated]) => {
+    const all = (curated ?? []).slice();
+    (SPECIALTY_CURATED[slug] ?? []).forEach((id) => { if (all.indexOf(id) < 0) all.push(id); });
+    return {
+      id: `spec.${slug}`, name, group, discipline, systems, description, objectives, aliases, limits,
+      curated: all, readiness: all.length >= 3 ? 'preview' : 'planned',
+    };
+  },
 );
 
 export const SPECIALTY_BY_ID: Record<string, SpecialtyManifest> = SPECIALTIES.reduce((acc, s) => {
