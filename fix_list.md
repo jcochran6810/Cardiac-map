@@ -14,8 +14,9 @@ Add new items at the top of their group. Use the format:
 - [ ] 2026-12-06 — **Whole-body expansion: decisions and checks only you can make** (the work is on the preview
   branch `ccr-fd231482-flp86o`, not live; details in `docs/full-body/`):
   1. **Look at the preview on your phone and tablet** — the 3D body landing page (turn, zoom, tap a label, layers,
-     Systems list, Specialties, search), Lungs & airway (courses, cases, questions, library), the five tools, the Lab
-     Explorer and a CardioSim condition's new "Multisystem effects". Only emulated browsers have been used.
+     the **Male / Female** switch, Systems list, Specialties, search), any of the eleven modules (courses, cases,
+     questions, library, the three tools each), a specialty pathway, the Lab Explorer and a condition's "Multisystem
+     effects". Only emulated browsers have been used. Screenshots: `docs/full-body/screenshots/`.
   2. **Listen to the Lung sounds tool** with headphones and say whether the synthesized sounds are usable; nobody has
      heard them.
   3. **Appoint clinical and anatomy reviewers.** Every new page, flowchart, question, case and tool is marked draft;
@@ -25,12 +26,18 @@ Add new items at the top of their group. Use the format:
      original source. You said they came from open-source and government sources: name the original page (for example
      an NIH 3D Print Exchange entry) so the licence can be recorded in `heart-simulator/THIRD_PARTY_NOTICES.md`, or ask a
      session to swap in a heart of known licence. (`human-v1.glb` is MakeHuman, CC0, already recorded.)
-  5. **Missing anatomy:** the free BodyParts3D set is one adult male without a lung surface, ventricular wall, thyroid,
-     spinal cord, peripheral nerves, lymph nodes or breast (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether
-     to buy or commission female and missing models; no session will purchase anything.
+  5. **Missing anatomy:** a female body is now in (Human Reference Atlas, CC BY 4.0), but it has no skeletal muscles,
+     no skeleton beyond the spine, pelvis, sternum and leg bones, and no stomach, thyroid, adrenal or pituitary; the
+     male BodyParts3D body lacks a lung surface, ventricular wall, thyroid, spinal cord, peripheral nerves, lymph nodes
+     and breast. Children, pregnancy and variation are not shown (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide
+     whether to buy or commission models; no session will purchase anything.
   6. **Platform name:** the landing page says "CardioSim · whole body". Choose the product name.
-  7. **Say "end session"** when you want this preview merged to the live site, or ask for more modules first
-     (roadmap: `docs/full-body/FULL_BODY_ROADMAP.md` — nine systems are still "planned" pages only).
+  7. **Say "end session"** when you want this preview merged to the live site. All eleven new modules and the 34
+     specialty pathways are built as drafts (roadmap: `docs/full-body/FULL_BODY_ROADMAP.md`).
+  8. **Database and accounts (decision):** learner progress is kept on the device only. Syncing progress across
+     devices, class or cohort tracking, or reviewer sign-off inside the app needs a database and sign-in (ADR-006 in
+     `docs/full-body/FULL_BODY_ARCHITECTURE.md`); say whether you want it and which provider (the feedback admin already
+     uses one), and give a session permission to create it.
 
 - [ ] 2026-11-14 — **Try the new simulator work on your phone** (tested only in emulated phone, tablet and desktop
   browsers): Simulator → pick **ER Nurse** or **ER Doctor** and play an ED case; pick a field role and a cath lab role
@@ -108,6 +115,15 @@ Add new items at the top of their group. Use the format:
   what it was for: GitHub → Branches. Sessions can't delete remote branches.
 
 ### For Codex (UI / graphics — set by Claude)
+
+- [ ] 2026-12-06 — **Polish the ten new modules' screens and their 30 tools (keep behaviour and contracts):** every
+  tool under `heart-simulator/src/systems/<system>/tools/*.tsx` (nervous, renal, digestive, muscular, skeletal,
+  integumentary, endocrine, lymphatic-immune, reproductive, hematology-labs): several repeat the host's title and draft
+  banner inside the tool (`src/platform/ui/ToolHost.tsx` already shows both) — remove the duplicate from the tool, not
+  the host; chart and diagram styling at 320–1920 px; the specialty pathway page (`PlatformScreen.tsx`, 25–50 cards).
+  The **Male / Female** switch in `BodyAtlas.tsx` (a segmented control) and, on the female body on a phone, the label
+  column spacing (`LABEL_COLUMNS_FEMALE` in `atlasData.ts` is a data contract — ask before changing anchors). Do not
+  change `lib/*.ts`, content or plan files.
 
 - [ ] 2026-12-06 — **Polish the whole-body screens (keep behaviour, contracts and link markup):** the body landing
   page (`heart-simulator/src/platform/atlas/BodyAtlas.tsx`, `BodyScene.tsx`: label columns and leader lines at 320–1920 px
@@ -217,11 +233,15 @@ Add new items at the top of their group. Use the format:
 
 ### Code
 
-- [ ] 2026-12-06 — **Whole-body expansion, still open** (see `docs/full-body/FULL_BODY_ROADMAP.md` and
-  `SYSTEM_PARITY_MATRIX.md`): nine system modules are planned pages only; hematology has the lab catalog but no
-  courses, cases or conditions; CardioSim paragraph text is not auto-linked (only chips and the flowchart); the tutor
-  does not know the new modules; all 48 sources are `listed`, none verified against PubMed; the feedback form sends userAgent,
-  language and sentAt, which the README does not mention; the service worker never refreshes cached models.
+- [ ] 2026-12-06 — **Whole-body expansion, still open** (see `docs/full-body/FULL_BODY_ROADMAP.md`,
+  `SYSTEM_PARITY_MATRIX.md`, `CLINICAL_REVIEW_QUEUE.md`): all content is draft (AI-written, AI-checked; no clinician);
+  sources wanted but not in the register are listed in `CLINICAL_SOURCE_REGISTER.md` (pages that needed them use
+  general sources and cautious wording); ten tool models cite no source and the SIRS / NEWS2 and fetal heart rate
+  tables were written from memory (`SIMULATION_MODEL_REGISTER.md`); about 40 concepts have no page yet, e.g.
+  hypertension, uric acid, reversal agents, TACO / TRALI (`CONTENT_LINK_REGISTER.md`); respiratory pages do not link
+  into the ten newer modules and CardioSim paragraph text is not auto-linked; the tutor does not know the new modules;
+  case ids cannot be linked inline (`knownId`); the feedback form sends userAgent, language and sentAt, which the
+  README does not mention; the service worker never refreshes cached models.
 
 - [ ] 2026-11-14 — Check the new drug-card and Give-meds label wordings on DailyMed (this environment could not reach
   dailymed.nlm.nih.gov): the injectable fentanyl label's current contraindications, nitroglycerin's severe anemia and
@@ -269,6 +289,13 @@ Add new items at the top of their group. Use the format:
   Remove it, or keep it deliberately and say so in the README.
 
 ## Done
+
+- [x] 2026-12-06 — **Whole body: all eleven modules, 34 specialty pathways, female body** (session
+  `ccr-fd231482-flp86o`, see SESSION_LOG.md): nervous, renal, digestive, muscular, skeletal, integumentary, endocrine,
+  lymphatic-immune, reproductive and hematology-labs built to the module floor (about 95 pages, 28 conditions each with
+  its flowchart, 6 courses, 10 cases, 70 questions, 3 tools each) and promoted to preview; an AI accuracy check of each
+  (`docs/full-body/review/`); the specialty pathways curated; the female body atlas with a Male / Female switch; the
+  heart models traced; search ranking fixed; flowchart layout tested for all 350 graphs; docs and registers updated.
 
 - [x] 2026-11-14 — **30 new cases, ER roles and every contraindication** (session `claude/vigilant-goodall-e7bs4b`,
   continued, see SESSION_LOG.md): ER Nurse and ER Doctor roles with an emergency-department setting and notes on every
