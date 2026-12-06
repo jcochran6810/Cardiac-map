@@ -224,7 +224,7 @@ export const PART: Question[] = [
     'Which urine output in an adult is commonly used as the threshold for oliguria on a ward chart?',
     ['Less than 5 mL/kg per hour', 'Less than 0.5 mL/kg per hour', 'Less than 2 liters per day', 'No urine at all for one hour'],
     1,
-    'Less than 0.5 mL/kg per hour (roughly under 400–500 mL per day) is the usual working threshold, and the same figure sustained for six hours is part of the KDIGO definition of [[cond.acute-kidney-injury|acute kidney injury]]. See [[find.oliguria]].',
+    'Less than 0.5 mL/kg per hour is the usual working threshold on an hourly chart (a daily total under about 400–500 mL is the other common definition), and the same figure sustained for six hours is part of the KDIGO definition of [[cond.acute-kidney-injury|acute kidney injury]]. See [[find.oliguria]].',
     ['find.oliguria', 'cond.acute-kidney-injury', 'proc.fluid-balance-monitoring'], [KDIGO_AKI],
   ),
   q(
