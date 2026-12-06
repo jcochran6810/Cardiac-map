@@ -355,7 +355,7 @@ export const PART: Question[] = [
     ['Bed rest until strength returns by itself', 'Early, progressive mobilization and resistance exercise with adequate nutrition', 'Sedatives to improve sleep', 'A wheelchair for all movement'],
     1,
     'Muscle is lost quickly with bed rest, more so in older adults ([[cond.sarcopenia|sarcopenia]]); progressive, supervised exercise is the main treatment and is started as soon as it is safe ([[proc.physical-therapy|physical therapy]]).',
-    ['proc.physical-therapy', 'cond.sarcopenia', 'phys.muscle-hypertrophy-and-atrophy', 'cond.muscle-contusion'], [SARCOPENIA],
+    ['proc.physical-therapy', 'cond.sarcopenia', 'phys.muscle-hypertrophy-and-atrophy'], [SARCOPENIA],
   ),
 
   // ─── Drugs (7) ────────────────────────────────────────────────────────────

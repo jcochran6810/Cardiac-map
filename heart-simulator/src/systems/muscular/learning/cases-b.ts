@@ -750,7 +750,7 @@ export const PART: ModuleCase[] = [
           'She is awake and talking but slow to answer and unsure of the day. The room is cold and her skin feels cold to touch.',
           'She has a small bruise on the right side of her forehead. She says nothing hurts much and asks to be helped back into bed.',
         ],
-        vitals: { hr: 112, bp: '104/62', rr: 20, spo2: 95, on: 'room air', temp: 35.2, gcs: 14, other: ['Pulse irregularly irregular', 'Capillary glucose 6.8 mmol/L (122 mg/dL)'] },
+        vitals: { hr: 112, bp: '104/62', rr: 20, spo2: 95, on: 'room air', temp: 34.8, gcs: 14, other: ['Pulse irregularly irregular', 'Capillary glucose 6.8 mmol/L (122 mg/dL)'] },
         question: 'How do you approach her before she is moved?',
         options: [
           {
@@ -761,7 +761,7 @@ export const PART: ModuleCase[] = [
           {
             text: 'Take a detailed history of why she fell and go through her medicine list first, and cover her once the history is complete',
             quality: 'poor',
-            feedback: 'The cause of the fall matters and will be needed later, but she has been on a cold floor for about eleven hours, has a temperature of 35.2 °C and is confused. Protection from further cooling and the primary survey come first; the history can be taken while that happens.',
+            feedback: 'The cause of the fall matters and will be needed later, but she has been on a cold floor for about eleven hours, has a temperature of 34.8 °C and is confused. Protection from further cooling and the primary survey come first; the history can be taken while that happens.',
           },
           {
             text: 'Lift her by the arms into the bedside chair, and since she wants to stay home, leave her with her carer and advice to call if she feels worse',
