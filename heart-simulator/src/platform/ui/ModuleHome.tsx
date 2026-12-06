@@ -13,6 +13,7 @@ import { MODULES } from '@/systems/modules';
 import { CourseList } from './CoursePlayer';
 import { CaseList } from './CasePlayer';
 import QuizPlayer from './QuizPlayer';
+import SexDifferences from './SexDifferences';
 import { Crumbs, DraftBanner, Page, READY_TEXT } from './PlatformScreen';
 
 interface Learning { courses: ModuleCourse[]; cases: ModuleCase[]; questions: Question[] }
@@ -124,6 +125,7 @@ export default function ModuleHome({ id }: { id: SystemId }) {
       <div className="pt-4" role="tabpanel">
         {tab === 'start' && (
           <div className="space-y-6">
+            <SexDifferences id={id} className="max-w-3xl rounded-xl border border-slate-700 bg-cardiac-panel p-3" />
             <section aria-label="Interactive tools">
               <h3 className="mb-2 text-base font-semibold text-white">Interactive tools</h3>
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

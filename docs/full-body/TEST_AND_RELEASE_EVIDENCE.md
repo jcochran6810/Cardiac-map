@@ -26,8 +26,9 @@ What the tests now cover for the whole-body work:
   and two orientations: one box per node, no overlap, nothing outside, titles whole, every edge drawn.
 - **Search** (`tests/platform-search.test.ts`, new): a page named for the term ranks above an alias-only match.
 - **Models**: one test file per tool (35 tools; `SIMULATION_MODEL_REGISTER.md` M1–M39).
-- **Browser** (`e2e/platform.spec.ts`): adds a newly built module with a condition's flowchart, and the Male / Female
-  switch (pressed state, the female model's label, labels, no sideways scroll, remembered after reload).
+- **Browser** (`e2e/platform.spec.ts`): adds a newly built module with a condition's flowchart, and the atlas's
+  "Female and male differences" note (tap Reproductive: both sexes listed, a link opens the Ovaries page). The Male /
+  Female switch was removed on 2026-12-06.
 
 Screenshots of the finished screens (emulated Chromium): `docs/full-body/screenshots/`.
 

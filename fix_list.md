@@ -14,7 +14,7 @@ Add new items at the top of their group. Use the format:
 - [ ] 2026-12-06 — **Whole-body expansion: decisions and checks only you can make** (the work is on the preview
   branch `ccr-fd231482-flp86o`, not live; details in `docs/full-body/`):
   1. **Look at the preview on your phone and tablet** — the 3D body landing page (turn, zoom, tap a label, layers,
-     the **Male / Female** switch, Systems list, Specialties, search), any of the eleven modules (courses, cases,
+     the "Female and male differences" note when you tap a system, Systems list, Specialties, search), any of the eleven modules (courses, cases,
      questions, library, the three tools each), a specialty pathway, the Lab Explorer and a condition's "Multisystem
      effects". Only emulated browsers have been used. Screenshots: `docs/full-body/screenshots/`.
   2. **Listen to the Lung sounds tool** with headphones and say whether the synthesized sounds are usable; nobody has
@@ -26,11 +26,12 @@ Add new items at the top of their group. Use the format:
      original source. You said they came from open-source and government sources: name the original page (for example
      an NIH 3D Print Exchange entry) so the licence can be recorded in `heart-simulator/THIRD_PARTY_NOTICES.md`, or ask a
      session to swap in a heart of known licence. (`human-v1.glb` is MakeHuman, CC0, already recorded.)
-  5. **Missing anatomy:** a female body is now in (Human Reference Atlas, CC BY 4.0), but it has no skeletal muscles,
-     no skeleton beyond the spine, pelvis, sternum and leg bones, and no stomach, thyroid, adrenal or pituitary; the
-     male BodyParts3D body lacks a lung surface, ventricular wall, thyroid, spinal cord, peripheral nerves, lymph nodes
-     and breast. Children, pregnancy and variation are not shown (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide
-     whether to buy or commission models; no session will purchase anything.
+  5. **Missing anatomy:** the atlas shows one body (BodyParts3D, from a male donor; the Male / Female switch was
+     removed on 2026-12-06 at your request). Female reproductive organs and the breast are not in the 3D model: where
+     the sexes differ, the atlas lists both and links to the pages. The model also lacks a lung surface, ventricular
+     wall, thyroid, spinal cord, peripheral nerves and lymph nodes; children, pregnancy and variation are not shown
+     (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether to buy or commission models; no session will purchase
+     anything.
   6. **Platform name:** the landing page says "CardioSim · whole body". Choose the product name.
   7. **Say "end session"** when you want this preview merged to the live site. All eleven new modules and the 34
      specialty pathways are built as drafts (roadmap: `docs/full-body/FULL_BODY_ROADMAP.md`).
@@ -121,9 +122,8 @@ Add new items at the top of their group. Use the format:
   integumentary, endocrine, lymphatic-immune, reproductive, hematology-labs): several repeat the host's title and draft
   banner inside the tool (`src/platform/ui/ToolHost.tsx` already shows both) — remove the duplicate from the tool, not
   the host; chart and diagram styling at 320–1920 px; the specialty pathway page (`PlatformScreen.tsx`, 25–50 cards).
-  The **Male / Female** switch in `BodyAtlas.tsx` (a segmented control) and, on the female body on a phone, the label
-  column spacing (`LABEL_COLUMNS_FEMALE` in `atlasData.ts` is a data contract — ask before changing anchors). Do not
-  change `lib/*.ts`, content or plan files.
+  The "Female and male differences" note in the atlas's Selected panel (`src/platform/ui/SexDifferences.tsx`, also on each module's Start tab; its text and
+  links are data in `src/platform/sexDifferences.ts` — Claude's). Do not change `lib/*.ts`, content or plan files.
 
 - [ ] 2026-12-06 — **Polish the whole-body screens (keep behaviour, contracts and link markup):** the body landing
   page (`heart-simulator/src/platform/atlas/BodyAtlas.tsx`, `BodyScene.tsx`: label columns and leader lines at 320–1920 px
@@ -289,6 +289,10 @@ Add new items at the top of their group. Use the format:
   Remove it, or keep it deliberately and say so in the README.
 
 ## Done
+
+- [x] 2026-12-06 — **One body, no Male / Female switch; female and male differences listed where they occur**
+  (`65a05ce`, session `ccr-fd231482-flp86o`): notes with links in the atlas and on each module's Start tab; the female
+  model removed (in git history at `cd27a5a`).
 
 - [x] 2026-12-06 — **Whole body: all eleven modules, 34 specialty pathways, female body** (session
   `ccr-fd231482-flp86o`, see SESSION_LOG.md): nervous, renal, digestive, muscular, skeletal, integumentary, endocrine,

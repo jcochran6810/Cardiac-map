@@ -37,7 +37,9 @@ aryepiglottic muscles, the interventricular foramen, the xiphoid process).
 
 ### Known gaps (also shown in the app under "About this model")
 
-- **One adult male.** No female anatomy (breast, uterus, ovaries), no child, no pregnancy, no normal variation.
+- **One adult body, from a male donor.** No female reproductive organs or breast, no child, no pregnancy, no normal
+  variation. There is no male / female switch (removed 2026-12-06 at the owner's request): where the sexes differ, the
+  atlas lists both when that system is picked, with links (`SEX_DIFFERENCES` in `src/platform/sexDifferences.ts`).
 - **Lungs:** only the airway tree and the pulmonary vessels; there is no lung surface or lobes.
 - **Liver:** present as its hepatovenous segments and caudate lobe, not as one surface.
 - **Heart:** atrial walls and cavities, valves, papillary muscles and coronary arteries; no ventricular wall surface.
@@ -48,25 +50,12 @@ aryepiglottic muscles, the interventricular foramen, the xiphoid process).
 These gaps mean the atlas is a **navigation and orientation model**. It is not yet the atlas-quality, per-structure
 teaching model the specification asks for each module; that work is tracked in `GRAPHICS_PARITY_MATRIX.md`.
 
-## 1b. Female body atlas — Human Reference Atlas (HuBMAP, NIH), united-female v1.10
+## 1b. Female body atlas (removed 2026-12-06)
 
-| | |
-| --- | --- |
-| Files | `heart-simulator/public/models/body-female/<layer>.glb` (9 layers, 1.8 MB), manifest `src/platform/atlas/manifest-female.json` |
-| Source | https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/latest/assets/3d-vh-f-united.glb (374 MB, 956 objects, 7.76 M triangles), downloaded 2026-12-06 |
-| Licence | CC BY 4.0 (dataset metadata) |
-| Specimen | Visible Human Female: one adult; not matched to the male body, which comes from BodyParts3D |
-| Build | `scripts/build-female-atlas.py` (weld, quadric simplification to 0.55 M triangles, feet on the floor, facing +Z; anatomical left checked: heart at +X), then meshopt compression |
-| Review | Not reviewed by an anatomist. Label anchors are computed points on each system's main organ |
-
-Parts: skin, breast; heart, arteries, veins; lungs, airway; mouth, tonsils, liver, biliary, pancreas, small and large
-intestine; kidneys with ureters, bladder; spleen, thymus, lymph nodes; brain, eyes, spinal cord; uterus with vagina and
-ligaments, ovaries with fallopian tubes; vertebral column, pelvis, sternum, leg bones and knee joints.
-
-**Gaps (shown in the app):** no skull, ribs or arm bones; no skeletal muscles; no stomach or esophagus; no thyroid,
-adrenal or pituitary; no peripheral nerves. The source's placenta (a pregnancy reference organ) and adipose objects are
-left out. The matching male HRA body (`united-male`, 242 MB) was downloaded and inspected but is not used: the
-BodyParts3D male has the complete skeleton and muscles.
+A second body, the Human Reference Atlas "united-female" (Visible Human Female, HuBMAP, CC BY 4.0), was added with a
+Male / Female switch and removed the same day at the owner's request ("Remove the male/female filter… differentiate
+gender specific things when they happen"). Its models, manifest and build script are in git history (commit `cd27a5a`)
+if a female body is ever wanted again.
 
 ## 2. CardioSim heart (existing)
 
