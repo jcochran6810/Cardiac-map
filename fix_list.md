@@ -290,6 +290,9 @@ Add new items at the top of their group. Use the format:
 
 ## Done
 
+- [x] 2026-12-10 — **Vercel Web Analytics** (`fadd5c6`, session `claude/trusting-fermat-652vz1`): page views on
+  the live site; switched on in the Vercel dashboard by the owner.
+
 - [x] 2026-12-06 — **One body, no Male / Female switch; female and male differences listed where they occur**
   (`65a05ce`, session `ccr-fd231482-flp86o`): notes with links in the atlas and on each module's Start tab; the female
   model removed (in git history at `cd27a5a`).

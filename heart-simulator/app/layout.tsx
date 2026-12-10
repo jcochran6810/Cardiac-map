@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { Analytics } from '@vercel/analytics/next';
 import { PwaInit } from '@/components/ui/InstallApp';
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="h-screen overflow-hidden bg-cardiac-dark text-slate-200 antialiased">
         <PwaInit />
         {children}
+        <Analytics />
       </body>
     </html>
   );
