@@ -6,6 +6,27 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-10 — claude/trusting-fermat-652vz1 (Vercel Web Analytics)
+
+**Agent:** Claude
+
+**Asked:** "Enable the web analytics for each of the repositories in this session"; "End session".
+
+**Branch:** started level with production at `2497deb`; production did not move.
+
+**Shipped:**
+
+- `@vercel/analytics` added (npm 11, lockfile adds only that package) and `<Analytics />` rendered in the root layout
+  (`heart-simulator/app/layout.tsx`) (`fadd5c6`). Script and page-view data go through the site's own address
+  (`/_vercel/insights`), no cookies. The owner switched Web Analytics on for project `cardiac-map` in the Vercel dashboard.
+
+**Verified:** typecheck ✅ · lint ✅ · tests ✅ (6,730) · build ✅. **Not verified:** page views arriving in the Vercel
+dashboard (they start after the production deploy).
+
+**Files:** M: `heart-simulator/app/layout.tsx` · `heart-simulator/package.json` · `heart-simulator/package-lock.json`
+
+**Follow-up:** none.
+
 ### 2026-12-06 — ccr-fd231482-flp86o (continued: one body, no Male / Female switch; sex differences listed where they occur)
 
 **Agent:** Claude
