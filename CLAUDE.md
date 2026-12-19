@@ -2,7 +2,7 @@
 
 Project instructions for Claude Code in this repository (CardioSim — the cardiac map).
 
-**Standard:** development-standards v1.0.0. Procedures: `.claude/commands/` (load when used). Reference
+**Standard:** development-standards v1.0.2. Procedures: `.claude/commands/` (load when used). Reference
 material: `docs/claude/` (read on demand). Keep this file ≤ 12 KB.
 
 **Two agents work here.** Claude Code is the **lead** — in charge of everything, with the final say.
@@ -20,7 +20,7 @@ See "Working with Codex" below.
 | --- | --- |
 | Tier / class | T1 (provisional — medical teaching content) · FF |
 | Production branch | `main` (named in `.claude/production-branch`) |
-| Gate workflow | `.github/workflows/ci.yml`: `gh api -X POST repos/jcochran6810/cardiac-map/actions/workflows/ci.yml/dispatches -f ref=<branch>` (no `scope` input — omit `inputs[scope]`) |
+| Gate workflow | `.github/workflows/ci.yml`: `gh api -X POST repos/jcochran6810/cardiac-map/actions/workflows/ci.yml/dispatches -f ref=<branch>` (the gate takes no inputs) |
 | Required gate jobs | `typecheck · lint · test · build` · `browser smoke test (phones, tablet, desktop)` · `session-start hook test` |
 | Verify gate | `bash scripts/ci/verify-gate.sh jcochran6810/cardiac-map <sha> "typecheck · lint · test · build" "browser smoke test (phones, tablet, desktop)" "session-start hook test"` |
 | Fast checks (checkpoint) | in `heart-simulator/`: `npm run typecheck`, `npm run lint`, `npm test` (or `npx vitest run <file>`); after a hook change `bash .claude/hooks/session-start.test.sh` |

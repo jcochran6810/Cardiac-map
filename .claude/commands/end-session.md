@@ -8,8 +8,9 @@ Follow `docs/session-protocol.md` §4 of the development standard exactly. Value
 3. Validate locally: full local check set + security review loop (if the project defines one). Fix what this session broke; document pre-existing failures.
 4. Record: update `docs/claude/CURRENT_STATE.md` (dated entry, keep newest 3, archive the rest). Commit.
 5. Push the session branch, then run ONE gate on the exact SHA:
-   - Gate mode FF: `gh api -X POST repos/<owner>/<repo>/actions/workflows/<gate file>/dispatches -f ref=<session branch> -f inputs[scope]=full`
+   - Gate mode FF: `gh api -X POST repos/<owner>/<repo>/actions/workflows/<gate file>/dispatches -f ref=<session branch>` (the gate takes no inputs; GitHub rejects undefined ones with HTTP 422).
    - Gate mode PR: open the PR ready-for-review (or mark draft ready).
+   - Gate mode MIN (no CI workflow): steps 5–6 are the full local checks from step 3, run on the exact candidate SHA; push the branch and go to step 7.
 6. Wait until EVERY required job (names in Project facts) is `success` on that SHA:
    `gh api repos/<owner>/<repo>/commits/<sha>/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@tsv'`
    Red → fix on the branch, re-run the gate. Never bypass. Never call a skipped or failed check green.
