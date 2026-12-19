@@ -6,6 +6,35 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-19 — claude/standard-v1 (development-standards v1: gate on request, previews on request, compact CLAUDE.md)
+
+**Agent:** Claude
+
+**Asked:** the owner approved wave 1 of the development-standards rollout ("Start wave 1").
+
+**Branch:** started level with production at `951c690`; production did not move. `main` was red at the start: since
+`fadd5c6` every browser test failed its "no page errors" check on the 404 for `/_vercel/insights/script.js`.
+
+**Shipped:**
+
+- CI runs on request (`workflow_dispatch`), on ready PRs into `main` and on push to `main`; pushes to `claude/**` and
+  `codex/**` no longer run it; drafts skip; `main` runs are never cancelled; time limits; actions pinned by SHA; same
+  jobs and steps (`c329b5e`).
+- Vercel previews build only on request (`heart-simulator/vercel.json` + ignore step); production always builds (`c329b5e`).
+- CLAUDE.md 24.4 KB → 11.9 KB; procedures in `.claude/commands/` and `docs/claude/` (`c329b5e`, `5748eea`).
+- e2e: the Vercel-only analytics script is served empty under `next start`, routed on the browser context because the
+  service worker fetches it after the first load; every other page error still fails (`5ea6d56`, `7186e86`).
+
+**Verified:** gate dispatched on `5748eea` (no e2e fix): smoke test 124 failed → landing refused; gate on `7186e86`:
+all three jobs green → landing allowed. Checkpoint pushes ran no CI and Vercel skipped the preview. **Not verified:**
+analytics page views (Vercel dashboard).
+
+**Files:** A: `.claude/commands/*` · `docs/claude/*` · `heart-simulator/scripts/vercel-ignore-build.sh` ·
+`heart-simulator/vercel.json` · `scripts/ci/verify-gate.sh` · M: `.github/workflows/ci.yml` · `CLAUDE.md` ·
+`heart-simulator/e2e/*.spec.ts` (6) · `SESSION_LOG.md` · `fix_list.md`
+
+**Follow-up:** owner items added to fix_list.md (reuse variable; AGENTS.md and README wording).
+
 ### 2026-12-10 — claude/trusting-fermat-652vz1 (Vercel Web Analytics)
 
 **Agent:** Claude

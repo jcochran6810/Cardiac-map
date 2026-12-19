@@ -11,6 +11,12 @@ Add new items at the top of their group. Use the format:
 
 ### Owner actions (dashboard steps — code can't do these)
 
+- [ ] 2026-12-19 — **development-standards v1 follow-ups** (owner):
+  1. Optional: set repo variable `CI_REUSE_GATE_RESULT` = `true` (Settings → Secrets and variables → Actions →
+     Variables) so the push-to-main record run reuses the green gate on the identical commit.
+  2. Approve a short edit of `AGENTS.md` (Codex) and the root `README.md` CI sentence: both still describe the old flow
+     (push = preview; local `--no-ff` merge into main). CLAUDE.md and `.claude/commands/` describe the new one.
+
 - [ ] 2026-12-06 — **Whole-body expansion: decisions and checks only you can make** (the work is on the preview
   branch `ccr-fd231482-flp86o`, not live; details in `docs/full-body/`):
   1. **Look at the preview on your phone and tablet** — the 3D body landing page (turn, zoom, tap a label, layers,
