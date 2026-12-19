@@ -1,32 +1,77 @@
-# Same checks as CLAUDE.md "Local checks", on every push to production and session branches and on
-# pull requests into production (Codex PRs arrive with their results attached).
+# Same checks as CLAUDE.md "Local checks". Release gate — development-standards v1.
+# ONE authoritative full run per candidate:
+#   * `end session` dispatches this workflow on the session branch (workflow_dispatch) and
+#     fast-forwards main only to a commit on which all three jobs below are green;
+#   * pull requests into production run it when they are not drafts (Codex PRs arrive with
+#     their results attached; marking a draft ready runs it).
+# Checkpoint pushes to claude/**, ccr-** or codex/** trigger nothing (they used to run the whole suite).
+# A push to main records the released commit. With repo variable CI_REUSE_GATE_RESULT=true it
+# reuses a green dispatch gate on the IDENTICAL commit instead of re-running the jobs.
+# Job names are unchanged so any required-check configuration keeps working.
 name: CI
 
+run-name: "CI · ${{ github.event_name == 'workflow_dispatch' && 'gate' || github.event_name }} · ${{ github.head_ref || github.ref_name }}"
+
 on:
-  push:
-    branches: [main, 'claude/**', 'codex/**']
+  workflow_dispatch: {}
   pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A newer candidate supersedes an older one; a run on main is never cancelled.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
+  reuse:
+    name: Reuse identical-SHA gate result
+    if: github.event_name == 'push' && vars.CI_REUSE_GATE_RESULT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      reused: ${{ steps.find.outputs.reused }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          url=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=workflow_dispatch&status=success&per_page=20" \
+                --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0].html_url // empty')
+          if [ -n "$url" ]; then
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+            echo "Commit \`$SHA\` passed the full gate in $url (identical SHA); jobs not re-run." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+            echo "No green gate on $SHA — running the full suite." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   app:
     name: typecheck · lint · test · build
+    needs: reuse
+    if: >-
+      ${{ !cancelled() && needs.reuse.outputs.reused != 'true' &&
+          (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: heart-simulator
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -39,6 +84,10 @@ jobs:
 
   e2e:
     name: browser smoke test (phones, tablet, desktop)
+    needs: reuse
+    if: >-
+      ${{ !cancelled() && needs.reuse.outputs.reused != 'true' &&
+          (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -47,8 +96,8 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -60,10 +109,15 @@ jobs:
 
   session-hook:
     name: session-start hook test
+    needs: reuse
+    if: >-
+      ${{ !cancelled() && needs.reuse.outputs.reused != 'true' &&
+          (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
       - run: bash .claude/hooks/session-start.test.sh
