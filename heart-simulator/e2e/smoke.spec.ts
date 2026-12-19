@@ -12,6 +12,9 @@ test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  // Vercel Web Analytics loads /_vercel/insights/script.js, which exists only on Vercel; under
+  // `next start` it 404s and the browser logs an error. Serve it empty so every other error still fails the test.
+  await page.route('**/_vercel/insights/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   // skip the first-visit welcome card and first-time tips (one test opens the welcome card on purpose)
   await page.addInitScript(() => {
     try {
