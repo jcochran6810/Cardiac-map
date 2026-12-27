@@ -331,4 +331,42 @@ describe('map and diagram helpers', () => {
     const words = [0.01, 0.3, 1, 3, 30].map(strengthWord);
     expect(words).toEqual(['almost absent', 'weak', 'about normal', 'strong', 'very strong']);
   });
+
+  // The map draws `trophicFor(level, DEFAULT_PARAMS)` as the healthy pituitary's response line. These pin what its
+  // caption says about that line.
+  it('the healthy pituitary response is log-linear between its ceiling and the floor of the map', () => {
+    const logAt = (level: number) => Math.log(trophicFor(level, DEFAULT_PARAMS));
+    // equal steps of hormone change the log of the trophic hormone by equal amounts (a straight line on the map)
+    const steps = [0.6, 0.8, 1, 1.2, 1.4].map((level) => logAt(level + 0.2) - logAt(level));
+    for (const step of steps) expect(step).toBeCloseTo(-FEEDBACK_STEEPNESS * 0.2, 9);
+    // it passes through the healthy point and is flat only where the central drive is at its limit
+    expect(trophicFor(1, DEFAULT_PARAMS)).toBeCloseTo(1, 9);
+    expect(trophicFor(0, DEFAULT_PARAMS)).toBe(MAX_CENTRAL_DRIVE);
+    expect(trophicFor(0.3, DEFAULT_PARAMS)).toBe(MAX_CENTRAL_DRIVE);
+    expect(MAX_CENTRAL_DRIVE).toBeLessThan(MAP_LIMITS.trophicMax);
+  });
+
+  it('gland faults and measured outside hormone lie on the response line; other faults lie off it', () => {
+    const offLine = (id: string) => {
+      const r = solveState(STATE_BY_ID[id]);
+      return Math.abs(Math.log(r.trophic) - Math.log(trophicFor(r.measured, DEFAULT_PARAMS)));
+    };
+    const onTheLine = [
+      'thyroid.normal', 'thyroid.primary-hypothyroidism', 'thyroid.subclinical-hypothyroidism', 'thyroid.primary-hyperthyroidism',
+      'thyroid.subclinical-hyperthyroidism', 'thyroid.levothyroxine-excess',
+      'cortisol.normal', 'cortisol.primary-adrenal-insufficiency', 'cortisol.adrenal-tumor',
+    ];
+    for (const id of onTheLine) expect(offLine(id), id).toBeLessThan(1e-6);
+    // pituitary faults, a reset set point, and an outside hormone the blood test does not measure
+    const offTheLine = AXIS_STATES.map((s) => s.id).filter((id) => onTheLine.indexOf(id) < 0);
+    expect(offTheLine.sort()).toEqual([
+      'cortisol.acth-adenoma', 'cortisol.glucocorticoid-treatment', 'cortisol.pituitary-failure',
+      'thyroid.non-thyroidal-illness', 'thyroid.pituitary-failure', 'thyroid.tsh-adenoma',
+    ]);
+    for (const id of offTheLine) expect(offLine(id), id).toBeGreaterThan(0.5);
+    // the pituitary-fault points sit on the expected side: failure below the line, an adenoma above it
+    const side = (id: string) => { const r = solveState(STATE_BY_ID[id]); return Math.sign(r.trophic - trophicFor(r.measured, DEFAULT_PARAMS)); };
+    expect(['thyroid.pituitary-failure', 'cortisol.pituitary-failure', 'thyroid.non-thyroidal-illness'].map(side)).toEqual([-1, -1, -1]);
+    expect(['thyroid.tsh-adenoma', 'cortisol.acth-adenoma'].map(side)).toEqual([1, 1]);
+  });
 });

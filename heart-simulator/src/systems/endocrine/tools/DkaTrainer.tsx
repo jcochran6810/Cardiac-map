@@ -63,34 +63,70 @@ function Tile({ label, value, unit, note, tone }: { label: React.ReactNode; valu
   );
 }
 
-interface Series { title: string; unit: string; min: number; max: number; band: [number, number]; bandLabel: string; points: { hour: number; value: number }[]; digits: number; hidden?: string }
+interface Series {
+  title: string; unit: string; min: number; max: number;
+  /** values labelled on the vertical axis, and how many decimals the labels take */
+  ticks: number[]; tickDigits: number;
+  band: [number, number]; bandLabel: string;
+  /** thresholds drawn as dashed lines (the model's constants) */
+  lines: number[];
+  points: { hour: number; value: number }[]; digits: number; hidden?: string;
+}
 
-/** One measure over time: a single line, its target band, the latest value as text. The table below carries every number. */
+const HOUR_TICKS = Array.from({ length: C.maxHours / 2 + 1 }, (_, i) => i * 2);
+const HOUR_LABELS = [0, 4, 8, 12];
+
+/** One measure over time, with real axes: value up, hours across, the model's thresholds dashed and its target band shaded. The table below carries every number. */
 function Trend({ s }: { s: Series }) {
-  const W = 160, H = 56, PAD = 5;
-  const x = (h: number) => PAD + (h / C.maxHours) * (W - 2 * PAD);
-  const y = (v: number) => H - PAD - ((Math.min(s.max, Math.max(s.min, v)) - s.min) / (s.max - s.min)) * (H - 2 * PAD);
+  const W = 150, H = 90, L = 27, R = 6, T = 7, B = 17;
+  const x = (h: number) => L + (h / C.maxHours) * (W - L - R);
+  const y = (v: number) => H - B - ((Math.min(s.max, Math.max(s.min, v)) - s.min) / (s.max - s.min)) * (H - T - B);
   const first = s.points[0];
   const last = s.points[s.points.length - 1];
+  const unit = s.unit ? ` ${s.unit}` : '';
   const summary = s.hidden || !first || !last
     ? `${s.title}: ${s.hidden || 'no values yet'}.`
-    : `${s.title}: ${first.value.toFixed(s.digits)} ${s.unit} at presentation, ${last.value.toFixed(s.digits)} ${s.unit} at hour ${last.hour}. Shaded band: ${s.bandLabel}.`;
+    : `${s.title}: ${first.value.toFixed(s.digits)}${unit} at presentation, ${last.value.toFixed(s.digits)}${unit} at hour ${last.hour}. Shaded band: ${s.bandLabel}. Vertical axis ${s.min.toFixed(s.tickDigits)} to ${s.max.toFixed(s.tickDigits)}${unit}; horizontal axis hour 0 to ${C.maxHours}.`;
+  const axisText = { fontSize: 9, fill: '#94a3b8' } as const;
+  // label the ticks from the top down, leaving out a label that would touch the one above it (its tick mark stays)
+  const labelled: number[] = [];
+  s.ticks.slice().sort((a, b) => b - a).forEach((v) => {
+    if (!labelled.length || y(v) - y(labelled[labelled.length - 1]) >= 9.5) labelled.push(v);
+  });
   return (
     <figure className="min-w-0 rounded-lg border border-slate-700 bg-slate-950/50 p-2">
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-xs text-slate-300">{s.title}</span>
-        <span className="text-sm font-semibold tabular-nums text-white">{s.hidden || !last ? '—' : last.value.toFixed(s.digits)}<span className="ml-1 text-[10px] font-normal text-slate-400">{s.unit}</span></span>
+        <span className="text-sm font-semibold tabular-nums text-white">{s.hidden || !last ? '—' : last.value.toFixed(s.digits)}{s.unit && <span className="ml-1 text-[10px] font-normal text-slate-400">{s.unit}</span>}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-auto w-full" role="img" aria-label={summary}>
-        <rect x={PAD} y={y(s.band[1])} width={W - 2 * PAD} height={Math.max(1, y(s.band[0]) - y(s.band[1]))} fill={C_BAND} />
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke={C_BAND} strokeWidth={1} />
+        <rect x={L} y={y(s.band[1])} width={W - L - R} height={Math.max(1, y(s.band[0]) - y(s.band[1]))} fill={C_BAND} />
+        {s.lines.filter((v) => v > s.min && v < s.max).map((v) => (
+          <g key={v}>
+            <line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke="#94a3b8" strokeWidth={0.8} strokeDasharray="3 3" />
+            {s.ticks.indexOf(v) < 0 && <text x={W - R - 1} y={y(v) - 2} textAnchor="end" {...axisText}>{v}</text>}
+          </g>
+        ))}
+        {/* axes */}
+        <path d={`M${L} ${T}V${H - B}H${W - R}`} fill="none" stroke="#64748b" strokeWidth={1} />
+        {s.ticks.map((v) => (
+          <g key={v}>
+            <path d={`M${L - 3} ${y(v)}H${L}`} stroke="#64748b" strokeWidth={1} />
+            {labelled.indexOf(v) >= 0 && <text x={L - 5} y={y(v) + 3} textAnchor="end" {...axisText}>{v.toFixed(s.tickDigits)}</text>}
+          </g>
+        ))}
+        {HOUR_TICKS.map((h) => <path key={h} d={`M${x(h)} ${H - B}v${h % 4 === 0 ? 4 : 2}`} stroke="#64748b" strokeWidth={1} />)}
+        {HOUR_LABELS.map((h) => <text key={h} x={x(h)} y={H - 3} textAnchor="middle" {...axisText}>{h}{h === 12 ? ' h' : ''}</text>)}
         {!s.hidden && s.points.length > 1 && (
           <polyline fill="none" stroke={C_LINE} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" points={s.points.map((p) => `${x(p.hour).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ')} />
         )}
         {!s.hidden && s.points.map((p) => (
-          <circle key={p.hour} cx={x(p.hour)} cy={y(p.value)} r={p === last ? 3.5 : 6} fill={p === last ? C_LINE : 'transparent'} stroke={p === last ? C_SURFACE : 'none'} strokeWidth={p === last ? 1.5 : 0}>
-            <title>{`Hour ${p.hour}: ${p.value.toFixed(s.digits)} ${s.unit}`}</title>
-          </circle>
+          <g key={p.hour}>
+            <circle cx={x(p.hour)} cy={y(p.value)} r={p === last ? 3.5 : 1.7} fill={C_LINE} stroke={p === last ? C_SURFACE : 'none'} strokeWidth={p === last ? 1.5 : 0} />
+            <circle cx={x(p.hour)} cy={y(p.value)} r={6} fill="transparent">
+              <title>{`Hour ${p.hour}: ${p.value.toFixed(s.digits)}${unit}`}</title>
+            </circle>
+          </g>
         ))}
       </svg>
       <p className="text-[10px] leading-snug text-slate-500">{s.hidden ? s.hidden : `Band: ${s.bandLabel}`}</p>
@@ -216,11 +252,18 @@ export default function DkaTrainer() {
   const kLow = run.potassiumKnown && measured.state.potassium < C.potassiumInsulinFloor;
 
   const labRecords = run.records.filter((r) => r.labsMeasured);
+  // axes stretch if a run leaves the usual range, so a line is never flattened against the edge of its chart
+  const glucoseTop = Math.max(600, Math.ceil(Math.max(...run.records.map((r) => r.state.glucose)) / 100) * 100);
+  const potassiumValues = labRecords.map((r) => r.state.potassium);
+  const potassiumLow = Math.min(2, Math.floor(Math.min(...potassiumValues) * 2) / 2);
+  const potassiumTop = Math.max(6.5, Math.ceil(Math.max(...potassiumValues) * 2) / 2);
   const series: Series[] = [
-    { title: 'Glucose (bedside)', unit: 'mg/dL', min: 0, max: 600, band: [C.glucoseHold, C.glucoseAddThreshold], bandLabel: `${C.glucoseHold} to ${C.glucoseAddThreshold}, where glucose is held while insulin continues`, digits: 0, points: run.records.map((r) => ({ hour: r.hour, value: r.state.glucose })) },
-    { title: 'Ketones (bedside)', unit: 'mmol/L', min: 0, max: C.ketoneMax, band: [0, C.resolvedKetones], bandLabel: `below ${C.resolvedKetones}, cleared`, digits: 1, points: run.records.map((r) => ({ hour: r.hour, value: r.state.ketones })) },
-    { title: 'Potassium', unit: 'mEq/L', min: 2, max: 6.5, band: [C.potassiumInsulinFloor, C.potassiumReplaceCeiling], bandLabel: `${C.potassiumInsulinFloor} to ${C.potassiumReplaceCeiling.toFixed(1)}`, digits: 1, hidden: run.potassiumKnown ? undefined : 'not looked at yet', points: labRecords.map((r) => ({ hour: r.hour, value: r.state.potassium })) },
-    { title: 'Bicarbonate', unit: 'mEq/L', min: 0, max: 28, band: [C.resolvedHco3, C.normalHco3 + 2], bandLabel: `${C.resolvedHco3} and above`, digits: 1, points: labRecords.map((r) => ({ hour: r.hour, value: r.values.hco3 })) },
+    { title: 'Glucose (bedside)', unit: 'mg/dL', min: 0, max: glucoseTop, ticks: [0, C.glucoseHold, C.glucoseAddThreshold, glucoseTop], tickDigits: 0, band: [C.glucoseHold, C.glucoseAddThreshold], lines: [C.glucoseHold, C.glucoseAddThreshold], bandLabel: `${C.glucoseHold} to ${C.glucoseAddThreshold}, where glucose is held while insulin continues`, digits: 0, points: run.records.map((r) => ({ hour: r.hour, value: r.state.glucose })) },
+    { title: 'Ketones (bedside)', unit: 'mmol/L', min: 0, max: C.ketoneMax, ticks: [0, 3, 6, 9], tickDigits: 0, band: [0, C.resolvedKetones], lines: [C.resolvedKetones], bandLabel: `below ${C.resolvedKetones}, cleared`, digits: 1, points: run.records.map((r) => ({ hour: r.hour, value: r.state.ketones })) },
+    { title: 'Potassium', unit: 'mEq/L', min: potassiumLow, max: potassiumTop, ticks: [potassiumLow, C.potassiumInsulinFloor, C.potassiumReplaceCeiling, potassiumTop], tickDigits: 1, band: [C.potassiumInsulinFloor, C.potassiumReplaceCeiling], lines: [C.potassiumInsulinFloor, C.potassiumReplaceCeiling], bandLabel: `${C.potassiumInsulinFloor} to ${C.potassiumReplaceCeiling.toFixed(1)}`, digits: 1, hidden: run.potassiumKnown ? undefined : 'not looked at yet', points: labRecords.map((r) => ({ hour: r.hour, value: r.state.potassium })) },
+    { title: 'pH (blood gas)', unit: '', min: 6.9, max: 7.5, ticks: [7.0, 7.1, 7.2, 7.3, 7.4, 7.5], tickDigits: 1, band: [C.resolvedPh, 7.45], lines: [C.resolvedPh], bandLabel: `${C.resolvedPh.toFixed(1)} and above`, digits: 2, points: labRecords.map((r) => ({ hour: r.hour, value: r.values.ph })) },
+    { title: 'Bicarbonate', unit: 'mEq/L', min: 0, max: 28, ticks: [0, 6, 12, C.resolvedHco3, C.normalHco3], tickDigits: 0, band: [C.resolvedHco3, C.normalHco3 + 2], lines: [C.resolvedHco3], bandLabel: `${C.resolvedHco3} and above`, digits: 1, points: labRecords.map((r) => ({ hour: r.hour, value: r.values.hco3 })) },
+    { title: 'Anion gap', unit: 'mEq/L', min: 0, max: 36, ticks: [0, C.gapBaseline, 24, 36], tickDigits: 0, band: [0, C.gapBaseline], lines: [C.gapBaseline], bandLabel: `${C.gapBaseline} or below: the gap has closed`, digits: 0, points: labRecords.map((r) => ({ hour: r.hour, value: r.values.anionGap })) },
   ];
 
   return (
@@ -319,10 +362,10 @@ export default function DkaTrainer() {
 
             <section className={PANEL} aria-label="Trends">
               <h2 className="text-sm font-semibold text-white">Trends</h2>
-              <div className="mt-2 grid grid-cols-2 gap-2 xl:grid-cols-4">
+              <div className="mt-2 grid grid-cols-2 gap-2 xl:grid-cols-3">
                 {series.map((s) => <Trend key={s.title} s={s} />)}
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">Each chart runs from presentation to hour {C.maxHours}. The table below has every number.</p>
+              <p className="mt-1 text-[11px] text-slate-500">Each chart runs from presentation to hour {C.maxHours}. Dots are measured values; dashed lines are the thresholds this model uses. The table below has every number.</p>
               <details className="mt-2">
                 <summary className="cursor-pointer rounded text-sm text-sky-300 touch:min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">Table of every hour</summary>
                 <div className="mt-2"><History records={run.records} potassiumKnown={run.potassiumKnown} /></div>

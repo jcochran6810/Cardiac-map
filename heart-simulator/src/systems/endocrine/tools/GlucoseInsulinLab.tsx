@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { LinkedText } from '@/platform/ui/LinkedText';
 import { useGraph } from '@/platform/ui/useGraph';
 import {
-  EXERCISE_DURATIONS, HIGH_AFTER_MEAL, LOW_ALERT, LOW_SIGNIFICANT, MAX_EVENTS, MINUTES_PER_DAY, MODEL_LIMITS, PHYSIOLOGIES, PRESETS,
-  SAMPLE_MIN, STRESS_DURATIONS, TIME_GRID_MIN,
+  EXERCISE_DURATIONS, HIGH_AFTER_MEAL, LONG_RAMP_MIN, LOW_ALERT, LOW_SIGNIFICANT, MAX_EVENTS, MINUTES_PER_DAY, MODEL_LIMITS, PHYSIOLOGIES, PRESETS,
+  RAPID_DURATION_MIN, RAPID_PEAK_HEIGHT, RAPID_PEAK_MIN, SAMPLE_MIN, STRESS_DURATIONS, TIME_GRID_MIN,
   formatTime, insulinShapeAction, normalizeSchedule, sampleAt, simulateDay, toMmol,
   type Annotation, type DayResult, type InsulinShape, type MealSize, type Physiology, type Sample, type ScheduleEvent,
 } from '../lib/glucoseInsulin';
@@ -123,6 +123,7 @@ function Charts({ result, events, cursor, onCursor }: { result: DayResult; event
         <line x1={left} x2={left + plotW} y1={gy(LOW_ALERT)} y2={gy(LOW_ALERT)} stroke={C_AXIS} strokeWidth={1} strokeDasharray="3 3" />
         <text x={left - 5} y={gy(LOW_ALERT) + 3.5} fontSize={10} fill={C_AXIS} textAnchor="end">{LOW_ALERT}</text>
         <line x1={left} x2={left + plotW} y1={gy(LOW_SIGNIFICANT)} y2={gy(LOW_SIGNIFICANT)} stroke={C_AXIS} strokeWidth={1} strokeDasharray="1 3" />
+        {gy(LOW_SIGNIFICANT) - gy(LOW_ALERT) >= 10 && <text x={left - 5} y={gy(LOW_SIGNIFICANT) + 3.5} fontSize={10} fill={C_AXIS} textAnchor="end">{LOW_SIGNIFICANT}</text>}
         <text x={left + plotW - 2} y={gy(HIGH_AFTER_MEAL) + 11} fontSize={9.5} fill={C_AXIS} textAnchor="end">{LOW_ALERT}–{HIGH_AFTER_MEAL} shaded</text>
         <line x1={left} x2={left + plotW} y1={gBottom} y2={gBottom} stroke={C_AXIS} strokeWidth={1} />
         {xAxis(gBottom)}
@@ -206,29 +207,51 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
   );
 }
 
-/** The two teaching insulin shapes, drawn to the same scale: shape only, no units */
+/**
+ * The two teaching insulin shapes on one time axis: shape only, no units. The times are the model's constants; they sit
+ * inside the ranges usually quoted for a rapid-acting analogue (starts in minutes, peaks at about 1 to 2 hours, lasts
+ * about 4 to 6 hours) and a peakless long-acting analogue (builds over a few hours, then flat for about a day).
+ */
 function ShapeKey() {
-  const w = 300, hgt = 70, left = 4, top = 6, plotH = 46;
-  const x = (min: number) => left + (min / MINUTES_PER_DAY) * (w - left * 2);
+  const w = 300, hgt = 88, left = 22, right = 6, top = 8, plotH = 50;
+  const x = (min: number) => left + (min / MINUTES_PER_DAY) * (w - left - right);
   const y = (v: number) => top + plotH - (v / 3) * plotH;
   const path = (shape: InsulinShape) => {
     let d = '';
     for (let m = 0; m <= MINUTES_PER_DAY; m += 10) d += `${m ? 'L' : 'M'}${x(m).toFixed(1)} ${y(insulinShapeAction(shape, m)).toFixed(1)}`;
     return d;
   };
+  const hours: number[] = [];
+  for (let hr = 0; hr <= 24; hr += 2) hours.push(hr);
+  const hoursWord = (min: number) => `${min / 60} hour${min === 60 ? '' : 's'}`;
   return (
     <figure className="mt-2">
       <svg viewBox={`0 0 ${w} ${hgt}`} className="h-auto w-full max-w-sm" role="img" aria-label="The two teaching insulin shapes over 24 hours after placing. Mealtime (rapid): rises within minutes, peaks at about one hour and is gone by about six hours. Background (long-acting): rises over two hours, then stays flat at the fasting level for the rest of the day.">
-        <line x1={left} x2={w - left} y1={y(0)} y2={y(0)} stroke={C_AXIS} strokeWidth={1} />
+        {[1, 2].map((v) => (
+          <g key={v}>
+            <line x1={left} x2={w - right} y1={y(v)} y2={y(v)} stroke={C_GRID} strokeWidth={1} />
+            <text x={left - 4} y={y(v) + 3} fontSize={9} fill={C_AXIS} textAnchor="end">{v}×</text>
+          </g>
+        ))}
+        <path d={`M${left} ${top}V${y(0)}H${w - right}`} fill="none" stroke={C_AXIS} strokeWidth={1} />
+        {hours.map((hr) => <line key={hr} x1={x(hr * 60)} x2={x(hr * 60)} y1={y(0)} y2={y(0) + (hr % 6 === 0 ? 5 : 3)} stroke={C_AXIS} strokeWidth={1} />)}
+        {/* where the mealtime shape peaks and where it ends */}
+        <line x1={x(RAPID_PEAK_MIN)} x2={x(RAPID_PEAK_MIN)} y1={y(RAPID_PEAK_HEIGHT)} y2={y(0)} stroke={C_MARK} strokeWidth={1} strokeDasharray="2 3" opacity={0.7} />
         <path d={path('long')} fill="none" stroke={C_MARK} strokeWidth={2} strokeDasharray="5 3" />
         <path d={path('rapid')} fill="none" stroke={C_MARK} strokeWidth={2} />
-        <text x={x(110)} y={y(2.6) + 2} fontSize={9.5} fill={C_MARK}>mealtime (rapid)</text>
+        <circle cx={x(RAPID_PEAK_MIN)} cy={y(RAPID_PEAK_HEIGHT)} r={2.6} fill={C_MARK} />
+        <circle cx={x(RAPID_DURATION_MIN)} cy={y(0)} r={2.6} fill={C_MARK} />
+        <text x={x(RAPID_PEAK_MIN) + 8} y={y(RAPID_PEAK_HEIGHT) + 4} fontSize={9.5} fill={C_MARK}>mealtime (rapid)</text>
         <text x={x(700)} y={y(1) - 5} fontSize={9.5} fill={C_MARK}>background (long-acting)</text>
-        <text x={left} y={hgt - 2} fontSize={9} fill={C_AXIS}>placed</text>
-        <text x={x(720)} y={hgt - 2} fontSize={9} fill={C_AXIS} textAnchor="middle">+12 h</text>
-        <text x={w - left} y={hgt - 2} fontSize={9} fill={C_AXIS} textAnchor="end">+24 h</text>
+        <text x={left} y={y(0) + 15} fontSize={9} fill={C_AXIS}>placed</text>
+        {[6, 12, 18].map((hr) => <text key={hr} x={x(hr * 60)} y={y(0) + 15} fontSize={9} fill={C_AXIS} textAnchor="middle">+{hr} h</text>)}
+        <text x={w - right} y={y(0) + 15} fontSize={9} fill={C_AXIS} textAnchor="end">+24 h</text>
+        <text x={w - right} y={hgt - 2} fontSize={9} fill={C_AXIS} textAnchor="end">time after placing; height in multiples of the fasting level</text>
       </svg>
-      <figcaption className="text-[11px] leading-snug text-slate-400">Shapes only. They have one fixed size and no units, so nothing here can be read as a dose.</figcaption>
+      <figcaption className="text-[11px] leading-snug text-slate-400">
+        Mealtime shape: starts within minutes, peaks about {hoursWord(RAPID_PEAK_MIN)} after it is placed (first dot) and is gone by about {hoursWord(RAPID_DURATION_MIN)} (second dot). Background shape: builds over {hoursWord(LONG_RAMP_MIN)}, then stays flat for a day.
+        {' '}Shapes only. They have one fixed size and no units, so nothing here can be read as a dose.
+      </figcaption>
     </figure>
   );
 }
