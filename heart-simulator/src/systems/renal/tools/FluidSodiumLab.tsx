@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { LinkedText, NodeChips } from '@/platform/ui/LinkedText';
 import { useGraph } from '@/platform/ui/useGraph';
 import {
-  BASELINE_TOTAL_WATER_L, CELL_FINDINGS, EVENT_BY_ID, FLUID_EVENTS, HYPONATREMIA_SCENARIOS, MAX_WATER_FRACTION, MODEL_LIMITS,
+  BASELINE_OSMOLALITY, BASELINE_TOTAL_WATER_L, CELL_FINDINGS, EVENT_BY_ID, FLUID_EVENTS, HYPONATREMIA_SCENARIOS, MAX_WATER_FRACTION, MODEL_LIMITS,
   OSMOLALITY_HIGH, OSMOLALITY_LOW, PLASMA_FRACTION_OF_ECF, RELATED_PAGES, SODIUM_HIGH, SODIUM_LABEL, SODIUM_LOW, TONICITY_LABEL, TONICITY_OPTIONS, VOLUME_FINDINGS,
   VOLUME_LABEL, VOLUME_OPTIONS,
   applyEvents, baselineState, canApply, gradeScenario, readout, stepEffect,
@@ -22,39 +22,97 @@ const PANEL = 'rounded-xl border border-slate-600 bg-cardiac-panel p-3';
 
 const signed = (v: number, digits = 1) => (Math.abs(v) < 0.5 * Math.pow(10, -digits) ? 'no change' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(digits)} L`);
 
-/** Proportional boxes: cells | interstitial fluid | plasma, with the baseline sizes as dashed outlines */
-function CompartmentDrawing({ r, shift }: { r: FluidReadout; shift: ShiftDirection | null }) {
-  const W = 320, H = 96, top = 20, boxH = 56;
-  const scale = W / (BASELINE_TOTAL_WATER_L * MAX_WATER_FRACTION);
-  const base = useMemo(() => readout(baselineState()), []);
+/**
+ * The compartments as a Darrow–Yannet diagram, the standard textbook picture for this topic (Guyton & Hall, Textbook of
+ * Medical Physiology, ch. 25, "effect of adding saline solutions to the extracellular fluid"; Costanzo, Physiology, ch. 6):
+ * width = volume, height = osmolality, cells on the left, extracellular fluid on the right, the starting state dashed.
+ * Because the model lets water move until both sides have the same osmolality, both boxes always have the same height.
+ */
+function CompartmentDrawing({ r, shift, shiftL }: { r: FluidReadout; shift: ShiftDirection | null; shiftL: number }) {
+  const W = 330, H = 154, left = 30, base = 108;
+  const scale = (W - left - 4) / (BASELINE_TOTAL_WATER_L * MAX_WATER_FRACTION); // pixels per litre
+  const osmScale = 76 / BASELINE_OSMOLALITY; // pixels per mOsm/kg, from zero so that area = amount of solute
+  const start = useMemo(() => readout(baselineState()), []);
+  const x = (litres: number) => left + litres * scale;
+  const boxH = r.osmolality * osmScale, top = base - boxH;
   const icfW = r.icfL * scale, intW = r.interstitialL * scale, plW = r.plasmaL * scale;
-  const membraneX = icfW;
+  const membraneX = x(r.icfL), wallX = membraneX + intW, endX = wallX + plW;
+  const moved = shift && shift !== 'none' ? Math.abs(shiftL) : 0;
+  const arrow = Math.max(7, Math.min(30, moved * 34)); // half-length grows with the amount moved
+  const head = Math.min(6, arrow * 0.7);
+  const arrowY = base - 22;
+  // text rows inside the boxes sit at fixed heights, clear of the box tops and of the dashed starting outline
+  const nameY = base - 52, valueY = base - 41;
   const description =
-    `Body water drawn as three boxes in proportion to their volume. Cells: ${r.icfL.toFixed(1)} litres (${signed(r.icfChangeL)} from the start). `
+    `Body water drawn as three boxes: width in proportion to volume, height in proportion to osmolality. Cells: ${r.icfL.toFixed(1)} litres (${signed(r.icfChangeL)} from the start). `
     + `Interstitial fluid: ${r.interstitialL.toFixed(1)} litres. Plasma: ${r.plasmaL.toFixed(1)} litres. `
-    + `Extracellular fluid in total: ${r.ecfL.toFixed(1)} litres (${signed(r.ecfChangeL)} from the start).`
-    + (shift === 'into-cells' ? ' The last step moved water into the cells.' : shift === 'out-of-cells' ? ' The last step moved water out of the cells.' : '');
+    + `Extracellular fluid in total: ${r.ecfL.toFixed(1)} litres (${signed(r.ecfChangeL)} from the start). `
+    + `Osmolality: ${r.osmolality.toFixed(0)} mOsm/kg on both sides of the cell membrane (${BASELINE_OSMOLALITY} at the start).`
+    + (shift === 'into-cells' ? ` The last step moved ${moved.toFixed(2)} litres of water into the cells.` : shift === 'out-of-cells' ? ` The last step moved ${moved.toFixed(2)} litres of water out of the cells.` : '');
+  const inBox = { fontSize: 9, fontWeight: 600, fill: '#ffffff', stroke: '#0f172a', strokeOpacity: 0.55, strokeWidth: 2, paintOrder: 'stroke', textAnchor: 'middle' } as const;
+  const axis = { fontSize: 8.5, fill: '#94a3b8' } as const;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={description}>
-      <rect x={0} y={top} width={icfW} height={boxH} fill={C_ICF} opacity={0.85} />
-      <rect x={icfW} y={top} width={intW} height={boxH} fill={C_INTERSTITIAL} opacity={0.85} />
-      <rect x={icfW + intW} y={top} width={plW} height={boxH} fill={C_PLASMA} opacity={0.9} />
-      {/* baseline outlines */}
+      {/* axes: osmolality up, volume across */}
+      <text x={2} y={10} {...axis}>osmolality, mOsm/kg</text>
+      <path d={`M${left} 18V${base}H${W - 2}`} fill="none" stroke="#64748b" strokeWidth={1} />
+      {[0, 100, 200, 300].map((v) => (
+        <g key={v}>
+          <path d={`M${left - 3} ${base - v * osmScale}H${left}`} stroke="#64748b" strokeWidth={1} />
+          <text x={left - 5} y={base - v * osmScale + 3} textAnchor="end" {...axis}>{v}</text>
+        </g>
+      ))}
+      {[0, 10, 20, 30, 40, 50].map((v) => (
+        <g key={v}>
+          <path d={`M${x(v)} ${base}v3`} stroke="#64748b" strokeWidth={1} />
+          <text x={x(v)} y={base + 12} textAnchor="middle" {...axis}>{v}{v === 50 ? ' L' : ''}</text>
+        </g>
+      ))}
+
+      <rect x={left} y={top} width={icfW} height={boxH} fill={C_ICF} opacity={0.85} />
+      <rect x={membraneX} y={top} width={intW} height={boxH} fill={C_INTERSTITIAL} opacity={0.85} />
+      <rect x={wallX} y={top} width={plW} height={boxH} fill={C_PLASMA} opacity={0.9} />
+      {/* capillary wall: salt and water cross it, so plasma and interstitial fluid change together */}
+      <line x1={wallX} y1={top} x2={wallX} y2={base} stroke="#f8fafc" strokeWidth={1} strokeDasharray="2 2" />
+      {/* the starting state */}
       <g fill="none" stroke="#e2e8f0" strokeWidth={1} strokeDasharray="3 3">
-        <rect x={0.5} y={top - 3} width={base.icfL * scale} height={boxH + 6} />
-        <rect x={base.icfL * scale} y={top - 3} width={base.ecfL * scale} height={boxH + 6} />
+        <rect x={left + 0.5} y={base - BASELINE_OSMOLALITY * osmScale} width={start.icfL * scale} height={BASELINE_OSMOLALITY * osmScale} />
+        <rect x={x(start.icfL)} y={base - BASELINE_OSMOLALITY * osmScale} width={start.ecfL * scale} height={BASELINE_OSMOLALITY * osmScale} />
       </g>
       {/* cell membrane */}
-      <line x1={membraneX} y1={top - 8} x2={membraneX} y2={top + boxH + 8} stroke="#f8fafc" strokeWidth={2} />
-      <text x={Math.min(Math.max(membraneX, 44), W - 44)} y={10} fontSize={9} fill="#cbd5e1" textAnchor="middle">cell membrane</text>
-      {shift && shift !== 'none' && (
-        <g stroke="#f8fafc" strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {shift === 'into-cells'
-            ? <path d={`M${membraneX + 22} ${top + boxH / 2}H${membraneX - 22}m8 -7l-8 7l8 7`} />
-            : <path d={`M${membraneX - 22} ${top + boxH / 2}H${membraneX + 22}m-8 -7l8 7l-8 7`} />}
+      <line x1={membraneX} y1={16} x2={membraneX} y2={base} stroke="#f8fafc" strokeWidth={2} />
+      <text x={membraneX} y={10} fontSize={9} fill="#cbd5e1" textAnchor="middle">cell membrane</text>
+      <text x={W - 3} y={10} fontSize={9} fill="#f8fafc" textAnchor="end">now {r.osmolality.toFixed(0)} mOsm/kg</text>
+
+      {/* names and volumes inside the boxes */}
+      <text x={left + icfW / 2} y={nameY} {...inBox}>Inside cells</text>
+      <text x={left + icfW / 2} y={valueY} {...inBox}>{r.icfL.toFixed(1)} L</text>
+      {/* a name or a number is left out when its box is too narrow to hold it; the table below always has both */}
+      {intW >= 52 && <text x={membraneX + intW / 2} y={nameY} {...inBox}>Interstitial</text>}
+      {intW >= 28 && <text x={membraneX + intW / 2} y={valueY} {...inBox}>{r.interstitialL.toFixed(1)} L</text>}
+      {plW >= 11 && <text transform={`translate(${wallX + plW / 2 + 3} ${top + boxH / 2}) rotate(-90)`} {...inBox}>Plasma {r.plasmaL.toFixed(1)} L</text>}
+
+      {/* water crossing the cell membrane in the last step; the arrow grows with the amount */}
+      {moved > 0 && (
+        <g>
+          <path
+            d={shift === 'into-cells'
+              ? `M${membraneX + arrow} ${arrowY}H${membraneX - arrow}m${head} ${-head}l${-head} ${head}l${head} ${head}`
+              : `M${membraneX - arrow} ${arrowY}H${membraneX + arrow}m${-head} ${-head}l${head} ${head}l${-head} ${head}`}
+            stroke="#f8fafc" strokeWidth={moved < 0.1 ? 1.8 : 2.5} fill="none" strokeLinecap="round" strokeLinejoin="round"
+          />
+          <text x={membraneX} y={base - 6} {...inBox} fontSize={9}>{moved.toFixed(2)} L of water</text>
         </g>
       )}
-      <text x={2} y={H - 4} fontSize={9} fill="#94a3b8">dashed lines: starting sizes</text>
+
+      {/* the two main compartments */}
+      <g fill="none" stroke="#94a3b8" strokeWidth={1}>
+        <path d={`M${left + 1} ${base + 17}v4H${membraneX - 2}v-4`} />
+        <path d={`M${membraneX + 2} ${base + 17}v4H${endX - 1}v-4`} />
+      </g>
+      <text x={left + icfW / 2} y={base + 32} fontSize={9} fill="#cbd5e1" textAnchor="middle">intracellular fluid</text>
+      <text x={Math.max(membraneX + (intW + plW) / 2, membraneX + 58)} y={base + 32} fontSize={9} fill="#cbd5e1" textAnchor="middle">extracellular fluid {r.ecfL.toFixed(1)} L</text>
+      <text x={2} y={H - 3} {...axis}>dashed outline: the starting state</text>
     </svg>
   );
 }
@@ -154,14 +212,17 @@ function Lab({ history, setHistory }: { history: FluidEventId[]; setHistory: (h:
       <div className="min-w-0 space-y-4">
         <section className={PANEL} aria-label="Body water compartments">
           <h2 className="text-sm font-semibold text-white">Where the water is</h2>
-          <div className="mt-2"><CompartmentDrawing r={r} shift={last ? last.shift : null} /></div>
+          <div className="mt-2"><CompartmentDrawing r={r} shift={last ? last.shift : null} shiftL={last ? last.icfDeltaL : 0} /></div>
+          <p className="mt-1 text-[11px] leading-snug text-slate-400">
+            Width is volume and height is osmolality, so the area of a box is the amount of dissolved solute in it. Water crosses the cell membrane until both sides have the same osmolality; the salt stays outside the cells. Salt and water both cross the capillary wall, so plasma (a quarter of the extracellular fluid here) and interstitial fluid change together.
+          </p>
           <table className="mt-2 w-full text-left text-sm">
             <caption className="sr-only">Compartment volumes in the model and their change from the start</caption>
             <thead>
               <tr className="text-xs uppercase tracking-wider text-slate-400">
                 <th scope="col" className="py-1 font-normal">Compartment</th>
-                <th scope="col" className="py-1 text-right font-normal">Volume</th>
-                <th scope="col" className="py-1 text-right font-normal">Change</th>
+                <th scope="col" className="py-1 pl-3 text-right font-normal">Volume</th>
+                <th scope="col" className="py-1 pl-3 text-right font-normal">Change</th>
               </tr>
             </thead>
             <tbody className="tabular-nums text-slate-200">
@@ -172,14 +233,14 @@ function Lab({ history, setHistory }: { history: FluidEventId[]; setHistory: (h:
               ].map((row) => (
                 <tr key={row.name} className="border-t border-slate-700">
                   <th scope="row" className="py-1 font-normal"><span className="mr-1.5 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: row.color }} aria-hidden />{row.name}</th>
-                  <td className="py-1 text-right">{row.v.toFixed(1)} L</td>
-                  <td className="py-1 text-right">{signed(row.d, 2)}</td>
+                  <td className="whitespace-nowrap py-1 pl-3 text-right">{row.v.toFixed(1)} L</td>
+                  <td className="whitespace-nowrap py-1 pl-3 text-right">{signed(row.d, 2)}</td>
                 </tr>
               ))}
               <tr className="border-t border-slate-600 text-slate-100">
                 <th scope="row" className="py-1 font-normal">Extracellular (interstitial + plasma)</th>
-                <td className="py-1 text-right">{r.ecfL.toFixed(1)} L</td>
-                <td className="py-1 text-right">{signed(r.ecfChangeL, 2)}</td>
+                <td className="whitespace-nowrap py-1 pl-3 text-right">{r.ecfL.toFixed(1)} L</td>
+                <td className="whitespace-nowrap py-1 pl-3 text-right">{signed(r.ecfChangeL, 2)}</td>
               </tr>
             </tbody>
           </table>

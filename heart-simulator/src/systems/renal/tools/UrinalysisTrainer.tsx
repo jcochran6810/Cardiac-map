@@ -6,9 +6,9 @@ import { LinkedBullets, LinkedText, NodeChips } from '@/platform/ui/LinkedText';
 import { useGraph } from '@/platform/ui/useGraph';
 import type { KnowledgeGraph } from '@/platform/knowledge/registry';
 import {
-  CAST_MEANING, PADS, PAD_BY_ID, PATTERN_BY_ID, RBC_UPPER_NORMAL_PER_HPF, STORAGE_KEY, TEACHING_BANNER, URINE_CASES, WBC_UPPER_NORMAL_PER_HPF,
+  CAST_LABEL, CAST_MEANING, CRYSTAL_LABEL, PADS, PAD_BY_ID, PATTERN_BY_ID, RBC_UPPER_NORMAL_PER_HPF, STORAGE_KEY, TEACHING_BANNER, URINE_CASES, WBC_UPPER_NORMAL_PER_HPF,
   isAbnormal, markAttempt, microscopyLines, padLabel, parseRecord, patternOptions, reasoning, recordSummary, stripSummary,
-  type AttemptMark, type Pad, type PadId, type PatternId, type PracticeRecord, type UrineCase,
+  type AttemptMark, type CastType, type CrystalType, type Dipstick, type Microscopy, type Pad, type PadId, type PatternId, type PracticeRecord, type UrineCase,
 } from '../lib/urinalysis';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400';
@@ -36,6 +36,206 @@ function PadSwatch({ color, size = 36 }: { color: string; size?: number }) {
     <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="shrink-0">
       <rect x="1" y="1" width="34" height="34" rx="4" fill={color} stroke="#0f172a" strokeWidth="1" />
     </svg>
+  );
+}
+
+/** The abbreviations printed beside the pads on strip charts and analyzer print-outs */
+const PAD_ABBREVIATION: Record<PadId, string> = {
+  leukocytes: 'LEU', nitrite: 'NIT', urobilinogen: 'URO', protein: 'PRO', ph: 'pH', blood: 'BLO', 'specific-gravity': 'SG', ketones: 'KET', bilirubin: 'BIL', glucose: 'GLU',
+};
+
+/**
+ * The ten pads together, as they sit on one strip. Only the pad-bearing part is drawn: which end is held differs by
+ * product, and so does the order of the pads, so neither is claimed here. Every reading is given in words in the cards.
+ */
+function StripDrawing({ dipstick }: { dipstick: Dipstick }) {
+  const padW = 24, gap = 9, x0 = 9.5;
+  return (
+    <svg
+      viewBox="0 0 340 50" className="h-auto w-full max-w-xl" role="img"
+      aria-label="The whole strip: the ten pads in a row, each in the color it shows on this strip. The readings follow in words."
+    >
+      <rect x="0.5" y="6" width="339" height="26" rx="3" fill="#f1f5f9" stroke="#94a3b8" strokeWidth="1" />
+      {PADS.map((pad, i) => {
+        const x = x0 + i * (padW + gap);
+        return (
+          <g key={pad.id}>
+            <rect x={x} y={8} width={padW} height={22} rx={2} fill={pad.levels[dipstick[pad.id]].color} stroke="#0f172a" strokeWidth={0.75} />
+            <text x={x + padW / 2} y={45} textAnchor="middle" fontSize={10} fill="#cbd5e1">{PAD_ABBREVIATION[pad.id]}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ sediment sketches */
+
+// Schematic shapes of what a microscopy report names, after the standard atlases (Strasinger & Di Lorenzo, Urinalysis and
+// Body Fluids; Fogazzi, The Urinary Sediment). Not to scale; colors are added to tell the sketches apart (unstained
+// sediment is nearly colorless). The sketches are decoration beside the words: every finding is named in text.
+const CAST_OUTLINE = 'M11 8H45a6 6 0 0 1 0 12H11a6 6 0 0 1 0 -12Z';
+const RED = '#f87171';
+const PALE = '#e2e8f0';
+
+type SketchId = 'rbc' | 'rbc-dysmorphic' | 'wbc' | 'squamous' | 'bacteria' | CastType | CrystalType;
+
+const SKETCH_LOOK: Record<SketchId, string> = {
+  rbc: 'small round discs with a paler center and no nucleus',
+  'rbc-dysmorphic': 'red cells with blebs or an uneven outline',
+  wbc: 'larger than red cells, granular, with a lobed nucleus',
+  squamous: 'large, flat, irregular cells with one small central nucleus',
+  bacteria: 'tiny rods or dots between the cells',
+  hyaline: 'a faint, clear cylinder with parallel sides and rounded ends',
+  'red-cell': 'a cylinder packed with red cells',
+  'white-cell': 'a cylinder packed with white cells',
+  granular: 'a cylinder filled with coarse, dark granules',
+  'tubular-cell': 'a cylinder holding larger cells, each with one round nucleus',
+  fatty: 'a cylinder, or a single oval cell, filled with bright fat droplets',
+  'calcium-oxalate': 'small squares crossed corner to corner, like the back of an envelope',
+  'uric-acid': 'yellow-brown diamonds and barrels',
+  struvite: 'colorless prisms shaped like a coffin lid',
+};
+
+function Sketch({ id }: { id: SketchId }) {
+  const cells = (pts: [number, number][], r: number, color: string, inner?: number) => (
+    <>
+      <g fill={color} fillOpacity={0.25} stroke={color} strokeWidth={1.2}>{pts.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}</g>
+      {inner !== undefined && <g fill="none" stroke={color} strokeOpacity={0.6} strokeWidth={0.9}>{pts.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={inner} />)}</g>}
+    </>
+  );
+  const lobes = (pts: [number, number][]) => (
+    <g fill="#94a3b8">{pts.map(([x, y]) => [<circle key={`a${x}-${y}`} cx={x - 1.6} cy={y - 0.6} r={1.5} />, <circle key={`b${x}-${y}`} cx={x + 0.6} cy={y - 1.6} r={1.5} />, <circle key={`c${x}-${y}`} cx={x + 1.5} cy={y + 1} r={1.5} />])}</g>
+  );
+  let body: React.ReactNode = null;
+  if (id === 'rbc') body = cells([[13, 10], [28, 18], [43, 10]], 5.2, RED, 2.1);
+  else if (id === 'rbc-dysmorphic') {
+    body = (
+      <>
+        {cells([[13, 12], [43, 15]], 5, RED, 2)}
+        <g fill={RED} fillOpacity={0.25} stroke={RED} strokeWidth={1.1}>
+          <circle cx="17.6" cy="7.6" r="2" /><circle cx="7.4" cy="9" r="1.8" /><circle cx="48.6" cy="12.6" r="2" /><circle cx="40.4" cy="20.4" r="1.7" />
+          <path d="M24 12q3 -6 8 -2q5 1 2 6q1 5 -5 4q-7 1 -5 -8Z" />
+        </g>
+      </>
+    );
+  } else if (id === 'wbc') {
+    body = (
+      <>
+        {cells([[17, 14], [40, 14]], 8, PALE)}
+        {lobes([[17, 14], [40, 14]])}
+        <g fill={PALE} fillOpacity={0.7}>{[[12, 17], [21, 18], [22, 10], [35, 18], [45, 17], [36, 10]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={0.6} />)}</g>
+      </>
+    );
+  } else if (id === 'squamous') {
+    body = (
+      <>
+        <path d="M5 10L17 4L32 6L46 4L52 13L46 23L30 22L15 26L4 18Z" fill={PALE} fillOpacity={0.1} stroke={PALE} strokeWidth={1.2} strokeLinejoin="round" />
+        <path d="M46 4L41 10L46 23" fill="none" stroke={PALE} strokeOpacity={0.5} strokeWidth={1} strokeLinejoin="round" />
+        <circle cx="26" cy="14" r="2.8" fill="#94a3b8" />
+      </>
+    );
+  } else if (id === 'bacteria') {
+    body = (
+      <g stroke={PALE} strokeWidth={1.7} strokeLinecap="round">
+        <path d="M8 9l4 2M19 18l4 -2M27 8l1 4M35 17l4 1M44 9l3 -3M13 20l1 -4M46 20l-4 -1" fill="none" />
+        <path d="M22 11h0.01M32 22h0.01M39 10h0.01M7 16h0.01M30 15h0.01" fill="none" />
+      </g>
+    );
+  } else if (id === 'hyaline') body = <path d={CAST_OUTLINE} fill={PALE} fillOpacity={0.06} stroke={PALE} strokeOpacity={0.65} strokeWidth={1.2} />;
+  else if (id === 'red-cell') {
+    body = (
+      <>
+        <path d={CAST_OUTLINE} fill={RED} fillOpacity={0.08} stroke={PALE} strokeWidth={1.2} />
+        {cells([[12, 12], [18, 16], [24, 12], [30, 16], [36, 12], [42, 16], [14, 17], [45, 11]], 2.5, RED)}
+      </>
+    );
+  } else if (id === 'white-cell') {
+    body = (
+      <>
+        <path d={CAST_OUTLINE} fill={PALE} fillOpacity={0.05} stroke={PALE} strokeWidth={1.2} />
+        {cells([[13, 14], [23, 14], [33, 14], [43, 14]], 4.2, PALE)}
+        <g fill="#94a3b8">{[13, 23, 33, 43].map((x) => [<circle key={`a${x}`} cx={x - 1} cy={13.4} r={1.1} />, <circle key={`b${x}`} cx={x + 1} cy={14.8} r={1.1} />])}</g>
+      </>
+    );
+  } else if (id === 'granular') {
+    body = (
+      <>
+        <path d={CAST_OUTLINE} fill="#a16207" fillOpacity={0.85} stroke="#d6a45c" strokeWidth={1.2} />
+        <g fill="#2a1503">{[[10, 12], [13, 16], [16, 11], [19, 15], [22, 12], [25, 17], [28, 11], [31, 15], [34, 12], [37, 17], [40, 11], [43, 15], [46, 13], [15, 18], [29, 18], [41, 18], [21, 9.6], [35, 9.6]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.25} />)}</g>
+      </>
+    );
+  } else if (id === 'tubular-cell') {
+    body = (
+      <>
+        <path d={CAST_OUTLINE} fill={PALE} fillOpacity={0.05} stroke={PALE} strokeWidth={1.2} />
+        {cells([[14, 14], [28, 14], [42, 14]], 4.8, PALE)}
+        <g fill="#94a3b8">{[14, 28, 42].map((x) => <circle key={x} cx={x} cy={14} r={1.9} />)}</g>
+      </>
+    );
+  } else if (id === 'fatty') {
+    body = (
+      <>
+        <path d="M9 8H31a6 6 0 0 1 0 12H9a6 6 0 0 1 0 -12Z" fill={PALE} fillOpacity={0.05} stroke={PALE} strokeWidth={1.2} />
+        <ellipse cx="47" cy="14" rx="6" ry="8" fill={PALE} fillOpacity={0.05} stroke={PALE} strokeWidth={1.2} />
+        <g fill="#fde68a" fillOpacity={0.45} stroke="#fde68a" strokeWidth={0.9}>
+          {[[10, 13, 2.6], [16, 16, 1.6], [20, 12, 2.9], [26, 16, 1.8], [30, 12, 2.2], [14, 10.6, 1.2], [46, 10.5, 2.4], [48.5, 16, 2.6], [44.6, 17.4, 1.3]].map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}
+        </g>
+      </>
+    );
+  } else if (id === 'calcium-oxalate') {
+    body = (
+      <g fill={PALE} fillOpacity={0.08} stroke={PALE} strokeWidth={1.2} strokeLinejoin="round">
+        <path d="M8 6H24V22H8ZM8 6L24 22M24 6L8 22" />
+        <path d="M34 9H46V21H34ZM34 9L46 21M46 9L34 21" />
+      </g>
+    );
+  } else if (id === 'uric-acid') {
+    body = (
+      <g fill="#d97706" fillOpacity={0.55} stroke="#fbbf24" strokeWidth={1.2} strokeLinejoin="round">
+        <path d="M5 14L16 7L27 14L16 21Z" />
+        <path d="M34 8q7 -3 14 0V20q-7 3 -14 0Z" />
+      </g>
+    );
+  } else if (id === 'struvite') {
+    body = (
+      <g fill={PALE} fillOpacity={0.08} stroke={PALE} strokeWidth={1.2} strokeLinejoin="round">
+        <path d="M7 5H49V23H7Z" />
+        <path d="M16 11H40V17H16ZM7 5L16 11M49 5L40 11M7 23L16 17M49 23L40 17" fill="none" />
+      </g>
+    );
+  }
+  return <svg width="64" height="32" viewBox="0 0 56 28" aria-hidden="true" focusable="false" className="shrink-0">{body}</svg>;
+}
+
+/** Sketches of what this report names, each with its name and a line on what it looks like */
+function SedimentKey({ m }: { m: Microscopy }) {
+  const items: { id: SketchId; name: string }[] = [];
+  if (m.rbcPerHpf > 0) items.push(m.dysmorphicRbc ? { id: 'rbc-dysmorphic', name: 'Distorted (dysmorphic) red cells' } : { id: 'rbc', name: 'Red blood cells' });
+  if (m.wbcPerHpf > 0) items.push({ id: 'wbc', name: 'White blood cells' });
+  if (m.squamous !== 'none') items.push({ id: 'squamous', name: 'Squamous epithelial cells' });
+  if (m.bacteria !== 'none') items.push({ id: 'bacteria', name: 'Bacteria' });
+  m.casts.forEach((k) => items.push({ id: k, name: CAST_LABEL[k] }));
+  m.crystals.forEach((k) => items.push({ id: k, name: CRYSTAL_LABEL[k] }));
+  if (!items.length) return null;
+  return (
+    <div className="mt-3 border-t border-slate-700 pt-2">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">What the named findings look like</h3>
+      <ul className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {items.map((it) => (
+          <li key={it.id} className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950/50 p-1.5">
+            <Sketch id={it.id} />
+            <span className="min-w-0 text-xs leading-snug text-slate-300">
+              <span className="block font-semibold text-slate-100 first-letter:uppercase">{it.name}</span>
+              {SKETCH_LOOK[it.id]}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1.5 text-[11px] leading-snug text-slate-400">
+        Sketches of shape only: not to scale, and the colors are added (unstained sediment is nearly colorless). They show what each name means, not how much was seen.
+      </p>
+    </div>
   );
 }
 
@@ -267,6 +467,10 @@ export default function UrinalysisTrainer() {
             <p className="mt-1 text-xs text-slate-400">
               Each pad shows its color and its reading in words. pH and specific gravity are context: read them, do not tick them.
             </p>
+            <div className="mt-2">
+              <StripDrawing dipstick={c.dipstick} />
+              <p className="mt-0.5 text-[11px] leading-snug text-slate-400">The ten pads as one strip, in the order of the cards below. The order is that of one common ten-pad strip; other products arrange the pads differently.</p>
+            </div>
             <p className="sr-only">Whole strip: {stripSummary(c.dipstick)}.</p>
             <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {PADS.map((pad) => (
@@ -288,6 +492,7 @@ export default function UrinalysisTrainer() {
               <p className="mt-2 text-[11px] leading-snug text-slate-400">
                 Limits used here: red cells up to {RBC_UPPER_NORMAL_PER_HPF} and white cells up to {WBC_UPPER_NORMAL_PER_HPF} per high-power field count as normal. Laboratories differ.
               </p>
+              <SedimentKey m={c.microscopy} />
             </section>
 
             <section className={PANEL} aria-label="Choose the pattern">

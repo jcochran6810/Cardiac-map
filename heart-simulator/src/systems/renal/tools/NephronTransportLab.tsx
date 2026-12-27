@@ -30,24 +30,42 @@ const shareText = (v: number) => (v >= 10 ? `${Math.round(v)}%` : v >= 1 ? `${v.
 
 /* ------------------------------------------------------------------ the drawing */
 
+// A long-looped (juxtamedullary) nephron, schematic and not to scale. The layout follows the standard textbook figure of the
+// tubular segments (Guyton & Hall, Textbook of Medical Physiology, ch. 26; Boron & Boulpaep, Medical Physiology, ch. 33):
+//  - glomerulus, proximal convoluted tubule and distal convoluted tubule lie in the cortex;
+//  - the straight end of the proximal tubule runs into the outer medulla, where the thin descending limb begins;
+//  - the thin ascending limb becomes the thick ascending limb at the border of the inner and outer medulla;
+//  - the thick limb climbs back to its own glomerulus and touches it between the two arterioles (macula densa);
+//    the distal convoluted tubule starts just after that contact;
+//  - the collecting duct runs from the cortex through the whole medulla.
+// Coordinates are in the 330 × 366 viewBox.
+const Y_MEDULLA = 150; // border of cortex and medulla
+const Y_INNER = 215; // border of outer and inner medulla
+const GLOM = { x: 174, y: 73, r: 17 };
+
 const SEGMENT_PATHS: Record<Exclude<SegmentId, 'glomerulus'>, { d: string[]; widths: number[]; label: [number, number, 'start' | 'middle' | 'end'] }> = {
-  'proximal-tubule': { d: ['M60 62 q8 -26 16 0 t16 0 t16 0 t16 0'], widths: [9], label: [92, 26, 'middle'] },
+  // leaves the top of the capsule (opposite the arterioles), convolutes, then runs straight down into the outer medulla
+  'proximal-tubule': { d: ['M174 56 q-7 -46 -14 -22 t-14 0 t-14 0 t-14 0 t-14 0 c-3 10 -4 14 -4 24 V176'], widths: [9], label: [128, 12, 'middle'] },
   'loop-of-henle': {
-    // thin limb down and round the bend, then the thick ascending limb
-    d: ['M124 62 q10 0 10 14 V250 q0 16 16 16 q16 0 16 -16 V196', 'M166 196 V94'],
-    widths: [4, 10], label: [150, 292, 'middle'],
+    // thin descending limb, the bend and the thin ascending limb; then the thick ascending limb, up to the macula densa
+    d: [`M100 176 V306 a30 30 0 0 0 60 0 V${Y_INNER}`, `M160 ${Y_INNER} V108 a14 14 0 0 1 14 -14`],
+    widths: [4, 10], label: [172, 330, 'start'],
   },
-  'distal-tubule': { d: ['M166 94 q0 -32 14 -32 q8 -26 16 0 t16 0 t16 0 t16 0'], widths: [9], label: [214, 26, 'middle'] },
-  'collecting-duct': { d: ['M244 62 q42 0 42 30 V302'], widths: [9], label: [278, 222, 'end'] },
+  'distal-tubule': { d: ['M174 94 c8 0 9 13 18 13 s9 -26 18 -26 s9 26 18 26 s9 -26 18 -26 s9 26 18 26 s9 -13 18 -13'], widths: [9], label: [252, 128, 'middle'] },
+  'collecting-duct': { d: ['M282 94 q22 0 22 22 V346'], widths: [9], label: [296, 302, 'end'] },
 };
 
 function NephronDrawing({ selected, onSelect, inputs, result }: {
   selected: SegmentId; onSelect: (id: SegmentId) => void; inputs: NephronInputs; result: NephronResult;
 }) {
   const sites = activeSites(inputs);
-  const description = `Schematic nephron. Filtrate flows from the glomerulus through the proximal tubule, down and up the loop of Henle in the medulla, through the distal tubule and down the collecting duct to become urine. Selected: ${SEGMENT_BY_ID[selected].title}. ${
+  // the same rule the model uses: the tip of the medulla runs from plasma concentration (no gradient) to the maximum
+  const tip = 1 + (MAX_MEDULLA_CONCENTRATION - 1) * result.gradient;
+  const tipText = `about ${tip >= 3.95 ? Math.round(tip) : tip.toFixed(1)} × plasma`;
+  const gradientWord = result.gradient > 0.7 ? 'saltiest here' : result.gradient > 0.3 ? 'gradient weakened' : 'gradient washed out';
+  const description = `Schematic long-looped nephron, not to scale. Filtrate flows from the glomerulus in the cortex through the proximal tubule, down the thin descending limb of the loop of Henle into the inner medulla, round the bend, and up the thin and then the thick ascending limb back to the cortex. There the tubule touches its own glomerulus between the afferent and efferent arterioles (the macula densa). It continues as the distal tubule and then runs down the collecting duct through the medulla to become urine. Selected: ${SEGMENT_BY_ID[selected].title}. ${
     NEPHRON_SEGMENTS.filter((s) => sites[s.id].length).map((s) => `${s.title}: ${sites[s.id].join(', ')}.`).join(' ') || 'Nothing is acting on it beyond normal hormone levels.'
-  } Medullary salt gradient: ${Math.round(result.gradient * 100)}% of full.`;
+  } Medullary salt gradient: ${Math.round(result.gradient * 100)}% of full; the tip of the medulla is ${tipText}.`;
   const color = (id: SegmentId) => (id === selected ? C_SELECTED : C_IDLE);
   const label = (id: SegmentId, x: number, y: number, anchor: 'start' | 'middle' | 'end') => (
     <text x={x} y={y} textAnchor={anchor} fontSize={11} fontWeight={id === selected ? 700 : 400} fill={id === selected ? '#ffffff' : '#cbd5e1'}>
@@ -55,31 +73,42 @@ function NephronDrawing({ selected, onSelect, inputs, result }: {
       {SEGMENT_BY_ID[id].title === 'Distal convoluted tubule' ? 'Distal tubule' : SEGMENT_BY_ID[id].title}
     </text>
   );
+  const note = { fontSize: 9.5, fill: '#94a3b8' } as const;
   return (
-    <svg viewBox="0 0 310 322" className="mx-auto h-auto w-full max-w-md" role="img" aria-label={description}>
+    <svg viewBox="0 0 330 366" className="mx-auto h-auto w-full max-w-md" role="img" aria-label={description}>
       <defs>
         <linearGradient id="nephron-medulla" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#f59e0b" stopOpacity="0.03" />
           <stop offset="1" stopColor="#f59e0b" stopOpacity={0.06 + 0.34 * result.gradient} />
         </linearGradient>
       </defs>
-      <rect x="0" y="124" width="310" height="198" fill="url(#nephron-medulla)" />
-      <path d="M0 124H310" stroke="#64748b" strokeWidth={1} strokeDasharray="4 4" />
-      <text x="6" y="116" fontSize={10} fill="#94a3b8">Cortex</text>
-      <text x="6" y="138" fontSize={10} fill="#94a3b8">Medulla</text>
-      <text x="6" y="312" fontSize={10} fill="#fcd34d">{result.gradient > 0.7 ? 'saltiest here' : result.gradient > 0.3 ? 'gradient weakened' : 'gradient washed out'}</text>
-      <text x="174" y="150" fontSize={10} fill="#94a3b8">thick limb</text>
-      <text x="126" y="180" fontSize={10} fill="#94a3b8" textAnchor="end">thin limb</text>
-      <text x="278" y="316" fontSize={10} fill="#94a3b8" textAnchor="end">urine ↓</text>
+      <rect x="0" y={Y_MEDULLA} width="330" height={366 - Y_MEDULLA} fill="url(#nephron-medulla)" />
+      <path d={`M0 ${Y_MEDULLA}H330`} stroke="#64748b" strokeWidth={1} strokeDasharray="4 4" />
+      <path d={`M0 ${Y_INNER}H330`} stroke="#475569" strokeWidth={1} strokeDasharray="2 5" />
+      <text x="6" y={Y_MEDULLA - 8} {...note}>Cortex</text>
+      <text x="6" y={Y_MEDULLA + 14} {...note}>Outer medulla</text>
+      <text x="6" y={Y_INNER + 14} {...note}>Inner medulla</text>
+      <text x="6" y="358" fontSize={9.5} fill="#fcd34d">{gradientWord}: {tipText}</text>
+      <text x="90" y="256" textAnchor="end" {...note}>thin descending</text>
+      <text x="90" y="267" textAnchor="end" {...note}>limb</text>
+      <text x="172" y="186" {...note}>{inputs.diuretics.loop && <tspan fill={C_ACTIVE}>● </tspan>}thick ascending limb</text>
+      <text x="172" y="272" {...note}>thin ascending limb</text>
+      <text x="296" y="358" textAnchor="end" {...note}>urine ↓</text>
+      {/* direction of flow in the loop */}
+      <text x="111" y="244" textAnchor="middle" fontSize={12} fill="#94a3b8" aria-hidden>↓</text>
+      <text x="149" y="244" textAnchor="middle" fontSize={12} fill="#94a3b8" aria-hidden>↑</text>
 
-      {/* glomerulus */}
+      {/* glomerulus: afferent arteriole in on the left, efferent arteriole out on the right, capsule and tuft */}
       <g onClick={() => onSelect('glomerulus')} style={{ cursor: 'pointer' }}>
-        <path d="M8 44 L26 54 M8 78 L26 68" stroke={color('glomerulus')} strokeWidth={3} strokeLinecap="round" fill="none" />
-        <circle cx="42" cy="62" r="18" fill="#0f172a" stroke={color('glomerulus')} strokeWidth={3} />
-        <path d="M32 56 q10 -10 18 0 q-14 6 -4 12 q-12 6 -14 -12" fill="none" stroke={color('glomerulus')} strokeWidth={2} strokeLinecap="round" />
-        <circle cx="42" cy="62" r="26" fill="transparent" />
-        {label('glomerulus', 4, 99, 'start')}
+        <path d="M132 87 L158 79 M190 79 L212 63" stroke={color('glomerulus')} strokeWidth={3} strokeLinecap="round" fill="none" />
+        <path d="M142 80.6 l4.6 1.8 l-2.6 4.2 M199.5 67.4 l5.2 -0.4 l-1.2 5" stroke={color('glomerulus')} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx={GLOM.x} cy={GLOM.y} r={GLOM.r} fill="#0f172a" stroke={color('glomerulus')} strokeWidth={3} />
+        <path d="M164 67 q10 -10 18 0 q-14 6 -4 12 q-12 6 -14 -12" fill="none" stroke={color('glomerulus')} strokeWidth={2} strokeLinecap="round" />
+        <circle cx={GLOM.x} cy={GLOM.y} r={GLOM.r + 3} fill="transparent" />
+        {label('glomerulus', 187, 46, 'start')}
       </g>
+      <text x="131" y="101" textAnchor="middle" {...note}>afferent</text>
+      <text x="216" y="66" {...note}>efferent</text>
       {(Object.keys(SEGMENT_PATHS) as Exclude<SegmentId, 'glomerulus'>[]).map((id) => {
         const p = SEGMENT_PATHS[id];
         return (
@@ -90,6 +119,10 @@ function NephronDrawing({ selected, onSelect, inputs, result }: {
           </g>
         );
       })}
+      {/* macula densa: the wall of the tubule that lies against its own glomerulus, between the two arterioles */}
+      <path d="M167.5 90.6 H180.5" stroke="#f8fafc" strokeWidth={2.4} strokeLinecap="round" pointerEvents="none" />
+      <path d="M176 131 V101" stroke="#94a3b8" strokeWidth={0.8} pointerEvents="none" />
+      <text x="170" y="141" {...note}>macula densa</text>
     </svg>
   );
 }
@@ -289,6 +322,9 @@ export default function NephronTransportLab() {
               <h2 className="text-sm font-semibold text-white">The nephron</h2>
               <p className="text-[11px] text-slate-400">Tap a segment in the drawing, or use the buttons below it. <span style={{ color: C_ACTIVE }}>●</span> marks a segment something is acting on.</p>
               <NephronDrawing selected={selected} onSelect={setSelected} inputs={inputs} result={result} />
+              <p className="mt-1 text-[11px] leading-snug text-slate-400">
+                A long-looped (juxtamedullary) nephron, not to scale; most nephrons have shorter loops that turn in the outer medulla. The thick limb climbs back to its own glomerulus and touches it between the afferent arteriole (blood in) and the efferent arteriole (blood out). That contact is the macula densa, where the salt reaching the end of the loop is sensed.
+              </p>
               <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Choose a segment">
                 {NEPHRON_SEGMENTS.map((s, i) => (
                   <Button key={s.id} variant="outline" active={s.id === selected} aria-pressed={s.id === selected} onClick={() => setSelected(s.id)}>
