@@ -176,7 +176,7 @@ export const HEART_BASICS: Course = {
             'When the left ventricle squeezes, the mitral valve shuts and the aortic valve opens. Blood is driven into the aorta, the largest artery in the body, and on to every organ.',
             'The very first branches of the aorta, just above the aortic valve, are the coronary arteries. The heart feeds itself first.',
           ],
-          look: 'The aortic valve is ringed, at the exit of the left ventricle.',
+          look: 'The aortic valve is ringed, at the exit of the left ventricle. From the front it is hidden: it lies behind the outflow of the right ventricle, next to the mitral valve. The valve you can see in front of it is the pulmonary valve.',
           show: { structure: 'aortic-valve' },
           check: {
             kind: 'tap',
@@ -278,7 +278,7 @@ export const HEART_BASICS: Course = {
             'As soon as the pressure in the left ventricle rises above the pressure in the aorta, the aortic valve opens and blood is ejected. The same happens on the right through the pulmonary valve.',
             'A healthy ventricle holds about 120 mL when full and ejects about 70 mL — the stroke volume. The fraction ejected, 55–70%, is the ejection fraction (EF).',
           ],
-          look: 'Red dots leave through the aortic valve while the box says "ejection".',
+          look: 'While the box says "ejection", red dots leave the left ventricle through the aortic valve, pass out of sight behind the pulmonary trunk and reappear in the aorta. Blue dots leave the right ventricle through the pulmonary valve, the one you can see.',
           show: { structure: 'aortic-valve' },
           check: {
             kind: 'choice',

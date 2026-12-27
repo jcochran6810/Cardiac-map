@@ -748,7 +748,7 @@ export const CARDIAC_ARREST: Course = {
             'These are the reversible causes. The search for them runs during CPR in every arrest. In PEA it is the heart of the treatment: an organized rhythm with no pulse means the wiring works and something else is wrong.',
             'They are remembered as the Hs and the Ts.',
           ],
-          look: 'PEA, inside the heart: the tracing keeps an organized rhythm, but the walls barely move, the aortic valve stays shut and the blood dots stand almost still. The Cardiac cycle box reads "Electrical activity — no pulse".',
+          look: 'PEA, inside the heart: the tracing keeps an organized rhythm, but the walls barely move, the aortic and pulmonary valves stay shut and the blood dots stand almost still. The Cardiac cycle box reads "Electrical activity — no pulse".',
           show: { heart: 'sectioned', flow: true, ecg: 'ecg', layout: 'monitor', rhythm: 'pea', focus: 'heart' },
         },
         {

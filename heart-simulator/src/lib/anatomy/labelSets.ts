@@ -12,7 +12,7 @@ export const LABEL_SETS: Record<ViewMode, string[]> = {
     'lad-mid', 'rca-mid', 'om1', 'pda', 'coronary-sinus',
   ],
   sectioned: [
-    'right-atrium', 'left-atrium', 'right-ventricle', 'left-ventricle', 'tricuspid-valve', 'mitral-valve', 'aortic-valve',
+    'right-atrium', 'left-atrium', 'right-ventricle', 'left-ventricle', 'tricuspid-valve', 'mitral-valve', 'pulmonary-valve', 'aortic-valve',
     'interventricular-septum', 'ascending-aorta', 'pulmonary-trunk', 'svc', 'interatrial-septum', 'chordae-tendineae',
     'anterolateral-papillary-muscle', 'moderator-band', 'apex',
   ],

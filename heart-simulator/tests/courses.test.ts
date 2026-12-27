@@ -47,6 +47,23 @@ for (const course of COURSES) {
   }
 }
 
+describe('tapping a part of the cut-open heart', () => {
+  it('asks for the aortic valve by its name tag: from the front it lies behind the pulmonary outflow', () => {
+    // the valve seen from the front belongs to the pulmonary trunk and is picked on the heart itself
+    expect(pickableOnHeart('sectioned', 'pulmonary-valve')).toBe(true);
+    expect(pickableOnHeart('sectioned', 'mitral-valve')).toBe(true);
+    // the aortic valve has a place on the specimen (its tag points there) but cannot be tapped from the front
+    expect(LANDMARK_BY_ID['aortic-valve'].section).toBeDefined();
+    expect(pickableOnHeart('sectioned', 'aortic-valve')).toBe(false);
+    // …so every lesson step that asks for it alone shows the name tags, the aortic valve's among them
+    const asking = steps.filter(({ step, show }) => step.check?.kind === 'tap' && show.heart === 'sectioned' && step.check.targets.every((id) => id === 'aortic-valve'));
+    expect(asking.length).toBeGreaterThanOrEqual(2);
+    for (const { show, where } of asking) expect(show.labels ?? true, where).toBe(true);
+    expect(LABEL_SETS.sectioned).toContain('aortic-valve');
+    expect(LABEL_SETS.sectioned).toContain('pulmonary-valve');
+  });
+});
+
 describe('course catalogue', () => {
   it('has courses with unique ids, and lessons with unique ids inside each', () => {
     expect(COURSES.length).toBeGreaterThan(0);

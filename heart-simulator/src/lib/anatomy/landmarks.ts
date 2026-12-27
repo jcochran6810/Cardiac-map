@@ -23,6 +23,12 @@ export interface Landmark {
   surface: boolean;
   /** position on the sectioned specimen's cut face, if visible there */
   section?: V3;
+  /**
+   * true when, seen from the front, the part lies behind other tissue of the sectioned specimen: its name tag points at
+   * the spot and it can be tapped once the heart is turned, but from the front a tap lands on what is in front of it,
+   * so a lesson that asks for it offers its name tag
+   */
+  sectionHidden?: boolean;
   /** short label for crowded views */
   short?: string;
 }
@@ -37,17 +43,21 @@ export const LANDMARKS: Landmark[] = [
   { id: 'left-atrial-appendage', name: 'Left Atrial Appendage', short: 'LAA', pos: [0.379, -0.319, 0.149], surface: true },
 
   // Septa & landmarks
-  { id: 'interatrial-septum', name: 'Interatrial Septum', pos: [-0.12, 0.28, 0.08], surface: false, section: [-0.12, -0.354, 0.22] },
-  { id: 'fossa-ovalis', name: 'Fossa Ovalis', pos: [-0.14, 0.3, 0.02], surface: false, section: [-0.14, -0.33, 0.12] },
+  // In the cut specimen the atrial septum is the medial wall of the opened right atrium (the fossa ovalis is the
+  // pale oval on it), behind the aortic root: the anchors sit on that wall, not on the aorta in front of it.
+  { id: 'interatrial-septum', name: 'Interatrial Septum', pos: [-0.12, 0.28, 0.08], surface: false, section: [-0.2, 0.045, 0.18] },
+  { id: 'fossa-ovalis', name: 'Fossa Ovalis', pos: [-0.14, 0.3, 0.02], surface: false, section: [-0.19, 0.065, 0.08] },
   { id: 'interventricular-septum', name: 'Interventricular Septum', short: 'IVS', pos: [0.06, -0.05, -0.4], surface: false, section: [0.02, -0.309, -0.42] },
   { id: 'apex', name: 'Apex', pos: [0.103, -0.249, -0.983], surface: true, section: [0.05, -0.311, -0.93] },
   { id: 'base-of-heart', name: 'Base of Heart', pos: [0.001, 0.449, 0.358], surface: true },
 
-  // Valves
+  // Valves. The cut specimen shows two semilunar valves: the one seen from the front, in the root of the (lilac)
+  // pulmonary trunk above the opened right ventricular outflow tract, is the PULMONARY valve. The aortic valve is
+  // behind it, next to the anterior mitral leaflet under the left coronary stump; it shows from the patient's left.
   { id: 'tricuspid-valve', name: 'Tricuspid Valve', short: 'TV', pos: [-0.3, -0.1, -0.06], surface: false, section: [-0.25, -0.252, -0.15] },
-  { id: 'pulmonary-valve', name: 'Pulmonary Valve', short: 'PV', pos: [0.02, -0.38, 0.1], surface: false, section: [0.14, -0.496, 0.22] },
+  { id: 'pulmonary-valve', name: 'Pulmonary Valve', short: 'PV', pos: [0.02, -0.38, 0.1], surface: false, section: [0.02, -0.366, 0.02] },
   { id: 'mitral-valve', name: 'Mitral Valve', short: 'MV', pos: [0.2, 0.18, -0.05], surface: false, section: [0.27, -0.095, -0.08] },
-  { id: 'aortic-valve', name: 'Aortic Valve', short: 'AV', pos: [-0.06, -0.08, 0.08], surface: false, section: [0.02, -0.366, 0.02] },
+  { id: 'aortic-valve', name: 'Aortic Valve', short: 'AV', pos: [-0.06, -0.08, 0.08], surface: false, section: [0.11, -0.21, -0.03], sectionHidden: true },
 
   // Great vessels
   { id: 'svc', name: 'Superior Vena Cava', short: 'SVC', pos: [-0.443, 0, 0.66], surface: true, section: [-0.32, -0.166, 0.65] },

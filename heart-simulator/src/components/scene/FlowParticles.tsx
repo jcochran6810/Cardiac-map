@@ -33,7 +33,10 @@ const STREAMS: Stream[] = [
   { pts: [[-0.42, 0.23, 0.12], [-0.32, 0.18, -0.1], [-0.29, -0.29, -0.36], [-0.24, -0.25, -0.62]], color: DEOXY, valve: 'av', count: 18, speed: 0.0026 },
   { pts: [[0.45, 0.11, 0.15], [0.32, 0.07, -0.06], [0.27, -0.04, -0.32], [0.2, -0.18, -0.6]], color: OXY, valve: 'av', count: 18, speed: 0.0026 },
   // semilunar valves: ventricles → great arteries during ejection
-  { pts: [[0.2, -0.18, -0.6], [0.12, -0.09, -0.28], [0.04, -0.35, -0.02], [0.04, -0.43, 0.3], [0.08, -0.41, 0.72]], color: OXY, valve: 'semilunar', count: 22, speed: 0.0034 },
+  // Left ventricle → aorta: up the outflow tract beside the anterior mitral leaflet and through the aortic valve, which
+  // in this specimen lies behind the right ventricular outflow tract (the stream is hidden there from the front), then
+  // out along the red ascending aorta. The valve seen from the front belongs to the pulmonary trunk (the stream below).
+  { pts: [[0.2, -0.18, -0.6], [0.12, -0.09, -0.28], [0.11, -0.21, -0.03], [-0.04, -0.3, 0.27], [-0.07, -0.41, 0.5], [0, -0.47, 0.76]], color: OXY, valve: 'semilunar', count: 22, speed: 0.0034 },
   { pts: [[-0.2, -0.12, -0.58], [-0.06, -0.38, -0.22], [0.1, -0.55, 0.1], [0.3, -0.35, 0.38]], color: DEOXY, valve: 'semilunar', count: 18, speed: 0.0034 },
 ];
 

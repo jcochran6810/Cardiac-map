@@ -223,7 +223,9 @@ export function drawersFor(show: StepShow, short: boolean): { heart: boolean; ec
 
 /** Can this structure be picked by tapping the heart itself in this view (rather than only its name tag)? */
 export function pickableOnHeart(view: ViewMode, id: string): boolean {
-  if (view === 'sectioned') return !!LANDMARK_BY_ID[id]?.section;
+  // a part of the cut-open heart that lies behind other tissue from the front (the aortic valve, behind the pulmonary
+  // outflow) is picked by its name tag: a tap there lands on what is in front of it
+  if (view === 'sectioned') return !!LANDMARK_BY_ID[id]?.section && !LANDMARK_BY_ID[id]?.sectionHidden;
   if (view === 'external' || view === 'territories' || view === 'activation') return SURFACE_REGIONS.some((r) => r.id === id);
   // the see-through views pick by name tag only
   return false;
