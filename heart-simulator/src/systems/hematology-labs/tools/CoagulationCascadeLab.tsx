@@ -54,7 +54,7 @@ const ARROWS: Array<{ d: string; from?: StepId; dashed?: boolean; head?: boolean
   { d: 'M170 94V106', from: 'fxi' },
   { d: 'M170 136V158', from: 'fix' },
   { d: 'M108 122H114', from: 'fviii' },
-  { d: 'M286 94V174H226', from: 'tf-fvii' },
+  { d: 'M286 94V168H226', from: 'tf-fvii' },
   { d: 'M170 188V210', from: 'fx' },
   { d: 'M108 174H114', from: 'fv' },
   { d: 'M170 240V262', from: 'thrombin' },
@@ -62,8 +62,8 @@ const ARROWS: Array<{ d: string; from?: StepId; dashed?: boolean; head?: boolean
   { d: 'M108 330H114', from: 'fxiii' },
   { d: 'M170 344V366' },
   { d: 'M170 396V418' },
-  // brakes and breakdown: dashed, ending in a bar rather than an arrowhead
-  { d: 'M240 212L228 182', from: 'antithrombin', dashed: true, head: false },
+  // brakes and breakdown: dashed, ending in a bar rather than an arrowhead (the brake on factor Xa enters below the tissue factor arrow so the two cannot be confused)
+  { d: 'M240 210H234V181H229', from: 'antithrombin', dashed: true, head: false },
   { d: 'M240 222H228', from: 'antithrombin', dashed: true, head: false },
   { d: 'M240 382H228', from: 'plasmin', dashed: true, head: false },
 ];
@@ -92,7 +92,7 @@ function Diagram({ selected }: { selected: InterventionId | null }) {
       {label(24, 232, 'Common', 'start')}
       {label(24, 244, 'pathway:', 'start')}
       {label(24, 256, 'PT and aPTT', 'start')}
-      {label(286, 196, 'Natural anticoagulants')}
+      {label(289, 196, 'Natural anticoagulants')}
       {label(286, 288, 'C + S switch off Va, VIIIa')}
       {label(286, 360, 'Fibrinolysis')}
       {label(286, 410, 'breaks down fibrin')}
@@ -108,7 +108,7 @@ function Diagram({ selected }: { selected: InterventionId | null }) {
         );
       })}
       {/* bars at the end of the brake lines */}
-      <path d="M225 178L231 186M228 217V227M228 377V387" fill="none" stroke={C_LINE} strokeWidth={2} strokeLinecap="round" />
+      <path d="M228 176.5V185.5M228 217V227M228 377V387" fill="none" stroke={C_LINE} strokeWidth={2} strokeLinecap="round" />
 
       {STEPS.map((step) => {
         const b = BOX[step.id];

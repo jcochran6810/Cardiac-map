@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   ANALYTES, BACKGROUND_SOURCES, BLAST_PATTERN_MIN_PERCENT, CASE_BY_ID, CBC_CASES, EMPTY_ANSWER, FIELD_RADIUS, FIELD_SIZE, FILM_FINDINGS,
-  INTERVAL_NOTE, KEY_ANALYTES, MENTZER_CUTOFF, NO_DIAGNOSIS_NOTE, PATTERNS, PATTERN_BY_ID, PATTERN_IDS, PATTERN_POINTS,
-  PLATELET_COUNT_PER_DRAWN_PLATELET, RED_CELLS_DRAWN_MAX, SHAPE_VARIANTS, SPURIOUS_MCHC_G_DL, STORAGE_KEY, TEACHING_BANNER, TEST_LABEL,
-  WBC_DRAWN_MAX, WHITE_CELL_KINDS,
+  INTERVAL_NOTE, KEY_ANALYTES, LARGE_PLATELET_RADIUS, LYMPHOCYTE_NUCLEUS_FRACTION, MENTZER_CUTOFF, NO_DIAGNOSIS_NOTE, PATTERNS, PATTERN_BY_ID, PATTERN_IDS,
+  PATTERN_POINTS, PLATELET_COUNT_PER_DRAWN_PLATELET, PLATELET_RADIUS, RBC_BASE_RADIUS, RED_CELLS_DRAWN_MAX, SHAPE_VARIANTS, SPURIOUS_MCHC_G_DL, STORAGE_KEY,
+  TEACHING_BANNER, TEST_LABEL, WBC_DRAWN_MAX, WHITE_CELL_KINDS, WHITE_CELL_RADIUS,
   absoluteCount, allLinkedIds, allLinkedText, apportion, cbcRows, classifyCase, deriveIndices, differentialTotal, drawnRadius, fieldSlots,
   filmDescription, filmFindings, filmParams, flagValue, flagsOf, layoutFilm, linesLow, markAttempt, mentzerIndex, parseRecord,
   patternOptions, readingSteps, recordSummary, seedOf, spuriousFlags, testOptions,
@@ -182,6 +182,42 @@ describe('the drawn film', () => {
     expect(drawnRadius(118)).toBeGreaterThan(drawnRadius(90));
     let last = 0;
     for (let mcv = 50; mcv <= 140; mcv += 5) { const r = drawnRadius(mcv); expect(r).toBeGreaterThanOrEqual(last); last = r; }
+  });
+  it('draws the cells in their true order of size: platelet, red cell, lymphocyte, neutrophil, monocyte', () => {
+    // one unit of radius stands for about one micrometre of diameter (a normal red cell is about 7.5 µm across)
+    const w = WHITE_CELL_RADIUS;
+    expect(PLATELET_RADIUS).toBeGreaterThanOrEqual(2);
+    expect(PLATELET_RADIUS).toBeLessThanOrEqual(4);
+    expect(LARGE_PLATELET_RADIUS).toBeGreaterThan(4);
+    expect(LARGE_PLATELET_RADIUS).toBeLessThan(RBC_BASE_RADIUS);
+    expect(RBC_BASE_RADIUS).toBeGreaterThanOrEqual(7);
+    expect(RBC_BASE_RADIUS).toBeLessThanOrEqual(8);
+    // a small lymphocyte is only a little wider than a red cell
+    expect(w.lymphocytes).toBeGreaterThan(RBC_BASE_RADIUS);
+    expect(w.lymphocytes).toBeLessThanOrEqual(10);
+    // the granulocytes: about one and a half times a red cell, the basophil no larger than the neutrophil
+    expect(w.neutrophils).toBeGreaterThanOrEqual(10);
+    expect(w.neutrophils).toBeLessThanOrEqual(15);
+    expect(w.bands).toBe(w.neutrophils);
+    expect(w.eosinophils).toBeGreaterThanOrEqual(w.neutrophils);
+    expect(w.eosinophils).toBeLessThanOrEqual(17);
+    expect(w.basophils).toBeGreaterThan(w.lymphocytes);
+    expect(w.basophils).toBeLessThanOrEqual(w.neutrophils);
+    // the monocyte is the largest normal blood cell, and visibly so
+    expect(w.monocytes).toBeLessThanOrEqual(20);
+    for (const k of WHITE_CELL_KINDS) if (k !== 'monocytes') expect(w.monocytes, k).toBeGreaterThan(w[k]);
+    expect(w.monocytes).toBeGreaterThanOrEqual(1.25 * w.neutrophils);
+    expect(w.blasts).toBeGreaterThan(w.neutrophils);
+    // the size reference on a film: the nucleus of a small lymphocyte is about as wide as a normal red cell
+    expect(Math.abs(w.lymphocytes * LYMPHOCYTE_NUCLEUS_FRACTION - RBC_BASE_RADIUS)).toBeLessThan(0.5);
+    // and the film uses exactly these sizes
+    for (const id of ['bacterial-infection', 'acute-leukemia', 'normal-count']) {
+      const cells = layoutFilm(filmParams(byId(id)), seedOf(id));
+      for (const d of cells) {
+        if (d.kind === 'white') expect(d.r, `${id} ${String(d.variant)}`).toBe(w[d.variant as keyof typeof w]);
+        if (d.kind === 'platelet') expect(d.r, id).toBe(d.variant === 'large-platelet' ? LARGE_PLATELET_RADIUS : PLATELET_RADIUS);
+      }
+    }
   });
   it('shares out white cells so that they add up exactly', () => {
     for (const c of CBC_CASES) {

@@ -10,7 +10,7 @@ import {
   RECIPIENTS, RELATED_IDS, RHD_LABEL, RHD_TYPES, SAMPLE_ORDER, SCENARIOS, SOURCE_IDS, STORAGE_KEY, TEACHING_BANNER, WELLS,
   antibodiesOf, antigensOf, donorChoices, emergencyRedCells, emptyRecord, expectedDonors, explainChoice, explainGrouping, groupLabel, groupShort,
   groupingReactions, markGrouping, markOrder, markSelection, moveStep, parseGroup, parseRecord, plateletTier, redCellStatus, rowRevealed, plasmaCompatible,
-  type Abo, type AboAntibody, type Antigen, type GroupId, type PracticeRecord, type Product, type Reactions, type RhD,
+  type Abo, type AboAntibody, type Antigen, type GroupId, type PracticeRecord, type Product, type Reactions, type RhD, type WellId,
 } from '../lib/bloodTyping';
 
 const PANEL = 'rounded-xl border border-slate-600 bg-cardiac-panel p-3';
@@ -40,33 +40,107 @@ const mark = (ok: boolean) => (ok ? '✓' : '✗');
 
 // clump positions inside a well (offsets from its center, radius): a fixed schematic pattern
 const CLUMPS: [number, number, number][] = [[-10, -7, 4.5], [3, -12, 3.5], [12, -3, 4], [-3, 1, 5], [8, 9, 4.5], [-12, 7, 3.5], [-2, 13, 3], [14, -13, 2.5], [-15, -1, 2.5]];
-const WELL_X: Record<string, number> = { antiA: 34, antiB: 96, antiD: 158, aCells: 234, bCells: 296 };
+const WELL_X: Record<WellId, number> = { antiA: 34, antiB: 96, antiD: 158, aCells: 234, bCells: 296 };
 
-/** Schematic drawing (original): five round wells. Clumping is drawn as separate dark clumps in clear fluid, and also written under each well. */
+// By convention the anti-A grouping reagent is dyed blue and the anti-B reagent yellow; anti-D is left colorless. The dye names the
+// bottle, not the result, so it is also written under each well. Reagent red cells and plasma carry no dye (plasma is pale straw).
+const REAGENT: Record<WellId, { fluid: string; drop: string | null; dye: string }> = {
+  antiA: { fluid: '#bfdbfe', drop: '#60a5fa', dye: 'blue dye' },
+  antiB: { fluid: '#fef08a', drop: '#facc15', dye: 'yellow dye' },
+  antiD: { fluid: '#f1f5f9', drop: null, dye: 'no dye' },
+  aCells: { fluid: '#f5efdc', drop: null, dye: '' },
+  bCells: { fluid: '#f5efdc', drop: null, dye: '' },
+};
+
+/**
+ * Schematic drawing (original): five round wells on a white tile. No clumping is drawn as an even red suspension; clumping as separate
+ * red clumps lying in clear fluid, which shows the color of the reagent. The result is also written under each well.
+ */
 function Wells({ reactions, sample }: { reactions: Reactions; sample: string }) {
   const description = `${sample}. ${WELLS.map((w) => `${w.label}: ${reactions[w.id] ? 'clumping (agglutination)' : 'smooth, no clumping'}`).join('. ')}.`;
   return (
-    <svg viewBox="0 0 330 132" className="mx-auto h-auto w-full max-w-md" role="img" aria-label={`Grouping wells. ${description}`}>
+    <svg viewBox="0 0 330 144" className="mx-auto h-auto w-full max-w-md" role="img" aria-label={`Grouping wells. ${description}`}>
       <g fontSize={10} fill="#94a3b8" textAnchor="middle">
         <text x={96} y={11}>Forward: patient red cells</text>
         <text x={265} y={11}>Reverse: patient plasma</text>
       </g>
       <g stroke="#64748b" strokeWidth={1} fill="none">
         <path d="M12 17h168M212 17h106" />
-        <path d="M196 4v124" strokeDasharray="3 3" />
+        <path d="M196 4v136" strokeDasharray="3 3" />
       </g>
       {WELLS.map((w) => {
-        const x = WELL_X[w.id], y = 54, on = reactions[w.id];
+        const x = WELL_X[w.id], y = 54, on = reactions[w.id], reagent = REAGENT[w.id];
+        const dyeWidth = reagent.dye.length * 4.4;
         return (
           <g key={w.id}>
-            <circle cx={x} cy={y} r={25} fill={on ? '#1f2937' : '#b91c1c'} fillOpacity={on ? 1 : 0.8} stroke="#cbd5e1" strokeWidth={1.5} />
+            <circle cx={x} cy={y} r={25} fill={on ? reagent.fluid : '#b91c1c'} fillOpacity={on ? 1 : 0.85} stroke="#cbd5e1" strokeWidth={1.5} />
             {on && CLUMPS.map((c, i) => <circle key={i} cx={x + c[0]} cy={y + c[1]} r={c[2]} fill="#dc2626" stroke="#7f1d1d" strokeWidth={0.75} />)}
-            <text x={x} y={98} fontSize={11} fontWeight={600} fill="#e2e8f0" textAnchor="middle">{w.label}</text>
-            <text x={x} y={112} fontSize={10} fill={on ? '#fcd34d' : '#94a3b8'} textAnchor="middle">{on ? 'clumps' : 'smooth'}</text>
-            <text x={x} y={125} fontSize={10} fill="#94a3b8" textAnchor="middle">{on ? '(+)' : '(0)'}</text>
+            <text x={x} y={97} fontSize={11} fontWeight={600} fill="#e2e8f0" textAnchor="middle">{w.label}</text>
+            {reagent.dye && (
+              <g>
+                {/* a drop of the reagent, in its conventional color (an empty outline when it has none) */}
+                <path
+                  d={`M${x - dyeWidth / 2 - 4} 101.5q3.4 4.4 3.4 6.6a3.4 3.4 0 0 1-6.8 0q0-2.2 3.4-6.6z`}
+                  fill={reagent.drop ?? 'none'} stroke={reagent.drop ?? '#cbd5e1'} strokeWidth={0.8}
+                />
+                <text x={x + 3} y={110} fontSize={9} fill="#94a3b8" textAnchor="middle">{reagent.dye}</text>
+              </g>
+            )}
+            <text x={x} y={124} fontSize={10} fill={on ? '#fcd34d' : '#94a3b8'} textAnchor="middle">{on ? 'clumps' : 'smooth'}</text>
+            <text x={x} y={137} fontSize={10} fill="#94a3b8" textAnchor="middle">{on ? '(+)' : '(0)'}</text>
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+// where the antigens sit on the drawn red cell (degrees around its edge)
+const ANTIGEN_ANGLES = [-90, -45, 0, 45, 90, 135, 180, 225];
+
+/** Schematic drawing (original): one red cell of the group with its A, B and D antigens, and the ABO antibodies carried in the plasma. */
+function GroupPicture({ group }: { group: GroupId }) {
+  const antigens = antigensOf(group);
+  const antibodies = antibodiesOf(parseGroup(group).abo);
+  const cx = 58, cy = 54, r = 30;
+  const words = `Drawing of one red cell and the plasma of group ${groupLabel(group)}. On the red cell: ${antigens.length ? antigens.map((a) => `${a} antigen`).join(', ') : 'none of the A, B or D antigens'}. In the plasma: ${antibodies.length ? antibodies.join(' and ') : 'neither anti-A nor anti-B'}.`;
+  const antigenShape = (a: Antigen) => {
+    // A: triangle, B: circle, D: square, so the three can be told apart without color
+    if (a === 'A') return <path d="M0-7L6.5 4.5H-6.5z" fill="#1e3a8a" stroke="#93c5fd" strokeWidth={1} strokeLinejoin="round" />;
+    if (a === 'B') return <circle r={5.6} fill="#713f12" stroke="#fde047" strokeWidth={1} />;
+    return <rect x={-5} y={-5} width={10} height={10} fill="#334155" stroke="#e2e8f0" strokeWidth={1} />;
+  };
+  const antibody = (label: AboAntibody, x: number, y: number) => (
+    <g key={label} transform={`translate(${x} ${y})`}>
+      {[-16, 0, 16].map((dx) => <path key={dx} d={`M${dx} 12V2M${dx} 2l-5-8M${dx} 2l5-8`} fill="none" stroke={label === 'anti-A' ? '#93c5fd' : '#fde047'} strokeWidth={2} strokeLinecap="round" />)}
+      <text x={0} y={25} fontSize={10} fill="#e2e8f0" textAnchor="middle">{label}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 260 112" className="h-auto w-full max-w-sm" role="img" aria-label={words}>
+      <text x={cx} y={10} fontSize={9.5} fill="#94a3b8" textAnchor="middle">Red cell: antigens</text>
+      <text x={189} y={10} fontSize={9.5} fill="#94a3b8" textAnchor="middle">Plasma: ABO antibodies</text>
+      <path d="M118 4v104" stroke="#64748b" strokeWidth={1} strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={r} fill="#b91c1c" stroke="#fca5a5" strokeWidth={1.2} />
+      <circle cx={cx} cy={cy} r={r * 0.34} fill="#dc2626" opacity={0.7} />
+      {antigens.length === 0
+        ? <text x={cx} y={cy + 47} fontSize={9.5} fill="#e2e8f0" textAnchor="middle">no A, B or D antigen</text>
+        : ANTIGEN_ANGLES.map((deg, i) => {
+          const a = antigens[i % antigens.length];
+          const t = (deg * Math.PI) / 180;
+          return (
+            <g key={deg} transform={`translate(${(cx + Math.cos(t) * (r + 3)).toFixed(1)} ${(cy + Math.sin(t) * (r + 3)).toFixed(1)})`}>
+              {/* only the triangle is turned, so that it points away from the cell */}
+              <g transform={a === 'A' ? `rotate(${deg + 90})` : undefined}>{antigenShape(a)}</g>
+              <text y={2.6} fontSize={7} fontWeight={700} fill="#f8fafc" textAnchor="middle">{a}</text>
+            </g>
+          );
+        })}
+      {antibodies.length === 0
+        ? <text x={189} y={58} fontSize={10} fill="#e2e8f0" textAnchor="middle">neither anti-A nor anti-B</text>
+        : antibodies.map((ab, i) => antibody(ab, antibodies.length === 1 ? 189 : 157 + i * 64, 40))}
+      <text x={189} y={98} fontSize={8.5} fill="#94a3b8" textAnchor="middle">Anti-D is not naturally present;</text>
+      <text x={189} y={108} fontSize={8.5} fill="#94a3b8" textAnchor="middle">it forms only after exposure.</text>
     </svg>
   );
 }
@@ -117,6 +191,7 @@ function Grouping({ record, update }: { record: PracticeRecord; update: (r: Prac
         <ul className="mt-2 space-y-0.5 text-xs text-slate-400">
           <li>Forward group: the patient’s red cells are mixed with a reagent antibody. Clumping means the cells carry that antigen.</li>
           <li>Reverse group: the patient’s plasma is mixed with reagent red cells. Clumping means the plasma contains the antibody to those cells.</li>
+          <li>By convention the anti-A reagent is dyed blue and the anti-B reagent yellow; anti-D is colorless. The dye only tells the bottles apart: the result is read from the clumping, never from the color.</li>
           <li>Invented sample. Real tests include controls and may use tubes, gel cards or analyzers rather than wells.</li>
         </ul>
       </section>
@@ -163,6 +238,7 @@ function Grouping({ record, update }: { record: PracticeRecord; update: (r: Prac
           {checked && (
             <div className="mt-3 space-y-2 rounded-lg border border-slate-600 bg-slate-950/60 p-3 text-sm">
               <p className="font-semibold text-white">{result.allCorrect ? 'All four parts correct.' : 'Not all correct yet.'} This sample is {groupLabel(group)}.</p>
+              <GroupPicture group={group} />
               <ul className="space-y-0.5 text-slate-300">
                 <li>{mark(result.aboCorrect)} ABO group: {g.abo}</li>
                 <li>{mark(result.rhdCorrect)} RhD type: {RHD_LABEL[g.rhd]}</li>

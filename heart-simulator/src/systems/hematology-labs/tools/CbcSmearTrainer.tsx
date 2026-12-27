@@ -8,7 +8,8 @@ import type { KnowledgeGraph } from '@/platform/knowledge/registry';
 import { SOURCE_BY_ID } from '@/platform/sources/register';
 import {
   BACKGROUND_SOURCES, CBC_CASES, EMPTY_ANSWER, FIELD_RADIUS, FIELD_SIZE, FILM_FINDINGS, FILM_FINDING_BY_ID, INTERVAL_NOTE, KEY_ANALYTES,
-  NO_DIAGNOSIS_NOTE, PATTERN_BY_ID, PATTERN_POINTS, RBC_BASE_RADIUS, SHAPE_LABEL, SHAPE_VARIANTS, STORAGE_KEY, TEACHING_BANNER, TEST_LABEL,
+  LARGE_PLATELET_RADIUS, LYMPHOCYTE_NUCLEUS_FRACTION, NO_DIAGNOSIS_NOTE, PATTERN_BY_ID, PATTERN_POINTS, PLATELET_RADIUS, RBC_BASE_RADIUS, SHAPE_LABEL, SHAPE_VARIANTS, STORAGE_KEY,
+  TEACHING_BANNER, TEST_LABEL, WHITE_CELL_RADIUS,
   cbcRows, filmDescription, filmParams, layoutFilm, markAttempt, parseRecord, patternOptions, readingSteps, recordSummary, seedOf, testOptions,
   type Answer, type AnalyteId, type AttemptMark, type CbcCase, type CbcRow, type DrawnCell, type FilmFindingId, type FilmParams, type Flag,
   type PatternId, type PracticeRecord,
@@ -84,7 +85,7 @@ function WhiteCell({ variant, r, hypersegmented, toxic }: { variant: DrawnCell['
   const body = (fill: string) => <circle r={r} fill={fill} stroke={C.cytoEdge} strokeWidth={0.7} />;
   switch (variant) {
     case 'lymphocytes':
-      return (<>{body(C.cytoBlue)}<circle cx={r * 0.08} cy={-r * 0.05} r={r * 0.78} fill={C.nucleus} /></>);
+      return (<>{body(C.cytoBlue)}<circle cx={r * 0.08} cy={-r * 0.05} r={r * LYMPHOCYTE_NUCLEUS_FRACTION} fill={C.nucleus} /></>);
     case 'monocytes':
       return (<>{body(C.cytoBlue)}<path d={`M${-0.5 * r} ${-0.25 * r}Q0 ${0.75 * r} ${0.5 * r} ${-0.25 * r}`} fill="none" stroke={C.nucleus} strokeWidth={r * 0.62} strokeLinecap="round" /></>);
     case 'bands':
@@ -96,14 +97,14 @@ function WhiteCell({ variant, r, hypersegmented, toxic }: { variant: DrawnCell['
     case 'eosinophils':
       return (<>
         {body(C.cyto)}
-        {[[-0.5, 0.45], [0.5, 0.45], [0, 0.62], [-0.62, -0.1], [0.62, -0.1], [0, -0.62], [-0.3, 0.1], [0.3, 0.1]].map(([x, y], i) => <circle key={i} cx={x * r} cy={y * r} r={r * 0.11} fill={C.eosin} />)}
+        {[[-0.5, 0.45], [0.5, 0.45], [0, 0.62], [-0.66, -0.1], [0.66, -0.1], [0, -0.66], [-0.3, 0.16], [0.3, 0.16], [-0.25, 0.7], [0.25, 0.7], [-0.7, 0.2], [0.7, 0.2], [-0.42, -0.58], [0.42, -0.58], [0, 0.3]].map(([x, y], i) => <circle key={i} cx={x * r} cy={y * r} r={r * 0.1} fill={C.eosin} />)}
         <circle cx={-0.28 * r} cy={-0.2 * r} r={r * 0.3} fill={C.nucleus} /><circle cx={0.28 * r} cy={-0.2 * r} r={r * 0.3} fill={C.nucleus} />
       </>);
     case 'basophils':
       return (<>
         {body(C.cyto)}
-        <circle r={r * 0.45} fill={C.nucleus} />
-        {[[-0.5, 0.4], [0.5, 0.4], [0, 0.6], [-0.6, -0.15], [0.6, -0.15], [0, -0.6], [-0.25, 0.1], [0.25, -0.2], [0.1, 0.3]].map(([x, y], i) => <circle key={i} cx={x * r} cy={y * r} r={r * 0.15} fill={C.baso} />)}
+        <circle cx={-0.24 * r} cy={-0.08 * r} r={r * 0.32} fill={C.nucleus} /><circle cx={0.24 * r} cy={-0.08 * r} r={r * 0.32} fill={C.nucleus} />
+        {[[-0.5, 0.4], [0.5, 0.4], [0, 0.6], [-0.62, -0.15], [0.62, -0.15], [0, -0.6], [-0.25, 0.12], [0.25, -0.22], [0.1, 0.3], [-0.38, -0.42], [0.42, -0.45], [-0.1, -0.2], [0.4, 0.08], [-0.3, 0.62], [0.3, 0.64]].map(([x, y], i) => <circle key={i} cx={x * r} cy={y * r} r={r * 0.13} fill={C.baso} />)}
       </>);
     case 'blasts':
       return (<>{body(C.cytoBlue)}<circle r={r * 0.86} fill={C.blastNucleus} /><circle cx={r * 0.25} cy={-r * 0.2} r={r * 0.2} fill={C.nucleolus} /></>);
@@ -156,32 +157,40 @@ function Film({ c }: { c: CbcCase }) {
   );
 }
 
-/** One labelled sample of each cell the drawings use */
+/** One labelled sample of each cell the drawings use, all at the scale of the film (one unit of radius is about one micrometre of diameter) */
 function FilmKey() {
   const p = { pallor: 0.34, hypersegmented: false, toxicGranulation: false };
   const sample = (label: string, d: Pick<DrawnCell, 'kind' | 'variant' | 'r'>, extra: Partial<typeof p> = {}) => (
     <li key={label} className="flex items-center gap-2">
-      <svg width={34} height={34} viewBox="-17 -17 34 34" aria-hidden="true" focusable="false" className="shrink-0 rounded bg-[#f4ece0]">
+      <svg width={40} height={40} viewBox="-20 -20 40 40" aria-hidden="true" focusable="false" className="shrink-0 rounded bg-[#f4ece0]">
         <Cell d={{ ...d, x: 0, y: 0, rot: d.variant === 'sickle' ? 20 : 0 }} p={{ ...p, ...extra }} />
       </svg>
       <span className="min-w-0 text-xs leading-snug text-slate-300">{label}</span>
     </li>
   );
+  const white = (label: string, variant: keyof typeof WHITE_CELL_RADIUS, extra: Partial<typeof p> = {}) => sample(label, { kind: 'white', variant, r: WHITE_CELL_RADIUS[variant] }, extra);
   return (
-    <ul className="mt-2 grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
-      {sample('Normal red cell: a disc with a pale center about a third of its width', { kind: 'red', variant: 'disc', r: RBC_BASE_RADIUS })}
-      {sample('Pale (hypochromic) red cell: a wide pale center', { kind: 'red', variant: 'disc', r: RBC_BASE_RADIUS * 0.8 }, { pallor: 0.62 })}
-      {SHAPE_VARIANTS.map((v) => sample(SHAPE_LABEL[v].charAt(0).toUpperCase() + SHAPE_LABEL[v].slice(1), { kind: 'red', variant: v, r: v === 'spherocyte' ? 5.8 : v === 'fragment' ? 4.5 : v === 'polychromatic' ? 9 : 7 }))}
-      {sample('Neutrophil: nucleus in three to five lobes', { kind: 'white', variant: 'neutrophils', r: 11.5 })}
-      {sample('Hypersegmented neutrophil: six lobes', { kind: 'white', variant: 'neutrophils', r: 11.5 }, { hypersegmented: true })}
-      {sample('Band form with toxic granules: a curved nucleus not yet divided into lobes', { kind: 'white', variant: 'bands', r: 11.5 }, { toxicGranulation: true })}
-      {sample('Lymphocyte: a round nucleus that nearly fills the cell and is about as wide as a normal red cell', { kind: 'white', variant: 'lymphocytes', r: 9.5 })}
-      {sample('Monocyte: a large cell with a folded or kidney-shaped nucleus', { kind: 'white', variant: 'monocytes', r: 13 })}
-      {sample('Eosinophil: two lobes and orange granules', { kind: 'white', variant: 'eosinophils', r: 11.5 })}
-      {sample('Blast: a large cell, mostly nucleus, with a pale nucleolus', { kind: 'white', variant: 'blasts', r: 13 })}
-      {sample('Platelet: a small purple dot between the cells', { kind: 'platelet', variant: 'platelet', r: 2.2 })}
-      {sample('Platelet clump: platelets stuck together', { kind: 'clump', variant: 'clump', r: 9 })}
-    </ul>
+    <>
+      <p className="text-xs leading-snug text-slate-400">
+        All the samples are drawn at one scale. A normal red cell is about 7 to 8 µm across and a platelet about 2 to 4 µm. A small lymphocyte is only a little wider than a red cell, and its nucleus is about the width of one. Neutrophils, eosinophils and basophils are roughly one and a half times as wide as a red cell. The monocyte, up to 20 µm, is the largest normal blood cell. Exact figures differ a little between books.
+      </p>
+      <ul className="mt-2 grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2">
+        {sample('Normal red cell: a disc with a pale center about a third of its width', { kind: 'red', variant: 'disc', r: RBC_BASE_RADIUS })}
+        {sample('Pale (hypochromic) red cell: a wide pale center', { kind: 'red', variant: 'disc', r: RBC_BASE_RADIUS * 0.8 }, { pallor: 0.62 })}
+        {SHAPE_VARIANTS.map((v) => sample(SHAPE_LABEL[v].charAt(0).toUpperCase() + SHAPE_LABEL[v].slice(1), { kind: 'red', variant: v, r: v === 'spherocyte' ? 5.8 : v === 'fragment' ? 4.5 : v === 'polychromatic' ? 9 : 7 }))}
+        {white('Neutrophil: nucleus in three to five lobes joined by thin strands', 'neutrophils')}
+        {white('Hypersegmented neutrophil: six lobes', 'neutrophils', { hypersegmented: true })}
+        {white('Band form with toxic granules: a curved nucleus not yet divided into lobes', 'bands', { toxicGranulation: true })}
+        {white('Lymphocyte: a round nucleus that nearly fills the cell and is about as wide as a normal red cell', 'lymphocytes')}
+        {white('Monocyte: the largest cell, with a folded or kidney-shaped nucleus and gray-blue cytoplasm', 'monocytes')}
+        {white('Eosinophil: two lobes and many orange-red granules', 'eosinophils')}
+        {white('Basophil: coarse dark purple granules that partly hide a two-lobed nucleus (rare: under 1 in 100 white cells)', 'basophils')}
+        {white('Blast: a large cell, mostly nucleus, with a pale nucleolus', 'blasts')}
+        {sample('Platelet: a small purple dot between the cells', { kind: 'platelet', variant: 'platelet', r: PLATELET_RADIUS })}
+        {sample('Large platelet: clearly bigger than the others, still smaller than a red cell', { kind: 'platelet', variant: 'large-platelet', r: LARGE_PLATELET_RADIUS })}
+        {sample('Platelet clump: platelets stuck together', { kind: 'clump', variant: 'clump', r: 9 })}
+      </ul>
+    </>
   );
 }
 

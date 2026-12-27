@@ -34,6 +34,22 @@ describe('coagulation cascade: the diagram', () => {
       expect(STEP_BY_ID[s.id]).toBe(s);
     }
   });
+  it('names factor II as prothrombin: thrombin is its activated form, never "thrombin (II)"', () => {
+    expect(STEP_BY_ID.thrombin.label).toBe('II → thrombin');
+    expect(STEP_BY_ID.thrombin.name).toBe('Prothrombin (factor II) to thrombin');
+    for (const s of STEPS) expect(s.label, s.id).not.toMatch(/thrombin \(II\)/i);
+    expect(STEP_BY_ID.fibrinogen.label).toBe('Fibrinogen (I)');
+    expect(INTERVENTION_BY_ID['prothrombin-low'].short).toBe('Prothrombin (II)');
+  });
+  it('runs in the classic order: XII, XI, IX with VIII; tissue factor with VII; then X with V, II, I, and XIII last', () => {
+    const order = STEPS.map((s) => s.id);
+    const before = (a: StepId, b: StepId) => expect(order.indexOf(a), `${a} before ${b}`).toBeLessThan(order.indexOf(b));
+    before('fxii', 'fxi'); before('fxi', 'fix'); before('fix', 'fx'); before('tf-fvii', 'fx');
+    before('fx', 'thrombin'); before('thrombin', 'fibrinogen'); before('fibrinogen', 'fxiii');
+    expect(STEPS.filter((s) => s.pathway === 'intrinsic').map((s) => s.label)).toEqual(['XII', 'XI', 'IX', 'VIII']);
+    expect(STEPS.filter((s) => s.pathway === 'extrinsic').map((s) => s.label)).toEqual(['TF + VII']);
+    expect(STEPS.filter((s) => s.pathway === 'common').map((s) => s.label)).toEqual(['X', 'V', 'II → thrombin', 'Fibrinogen (I)', 'XIII']);
+  });
   it('the PT reads the extrinsic and common steps, the aPTT the intrinsic and common steps', () => {
     expect(PT_STEPS.map((s) => STEP_BY_ID[s].pathway).every((p) => p === 'extrinsic' || p === 'common')).toBe(true);
     expect(APTT_STEPS.map((s) => STEP_BY_ID[s].pathway).every((p) => p === 'intrinsic' || p === 'common')).toBe(true);

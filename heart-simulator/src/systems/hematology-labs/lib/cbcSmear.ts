@@ -91,6 +91,21 @@ export const RED_CELLS_DRAWN_MAX = 112;
 export const WBC_DRAWN_PER_UNIT = 0.5;
 export const WBC_DRAWN_MIN = 1;
 export const WBC_DRAWN_MAX = 14;
+/**
+ * Drawn radius of each white cell. The drawing's scale is set by the red cell: a radius of RBC_BASE_RADIUS (7.5) stands for a
+ * diameter of about 7.5 µm, so one unit of radius is one micrometre of diameter. Books differ by a few micrometres on each cell
+ * (a dried, stained film spreads the cells), so each value is chosen inside the range that general texts and film atlases share:
+ * small lymphocyte a little wider than a red cell, the granulocytes about one and a half times a red cell, and the monocyte
+ * (up to 20 µm) the largest normal blood cell. The order of sizes, not the exact figure, is what the drawing teaches.
+ */
+export const WHITE_CELL_RADIUS: Record<WhiteCellKind, number> = {
+  neutrophils: 12, bands: 12, lymphocytes: 9, monocytes: 16, eosinophils: 12, basophils: 10, blasts: 13.5,
+};
+/** The lymphocyte nucleus is drawn at this fraction of the cell, which makes it as wide as a normal red cell: the size reference on a film */
+export const LYMPHOCYTE_NUCLEUS_FRACTION = 0.83;
+/** Platelets are about 2 to 4 µm across; a large platelet is drawn clearly above that but still smaller than a red cell */
+export const PLATELET_RADIUS = 2.2;
+export const LARGE_PLATELET_RADIUS = 5;
 /** Points for the pattern step (the reading steps score one point per item) */
 export const PATTERN_POINTS = 3;
 
@@ -394,12 +409,22 @@ export function layoutFilm(p: FilmParams, seed: number): DrawnCell[] {
   let next = 0;
   const jitter = (amount: number) => (rand() - 0.5) * 2 * amount;
 
-  // white cells first: each takes a grid position
+  // white cells first: each takes a grid position, the first one in the shuffled order where the whole cell lies inside the field
+  // and clear of the white cells already placed (a white cell is wider than one grid step)
   const whites: DrawnCell[] = [];
+  const takeWhiteSlot = (r: number): { x: number; y: number } => {
+    let pick = 0;
+    for (let i = 0; i < slots.length; i++) {
+      const s = slots[i];
+      const inside = Math.sqrt((s.x - c) * (s.x - c) + (s.y - c) * (s.y - c)) + r <= FIELD_RADIUS + 2;
+      if (inside && whites.every((w) => Math.sqrt((w.x - s.x) * (w.x - s.x) + (w.y - s.y) * (w.y - s.y)) >= w.r + r + 1)) { pick = i; break; }
+    }
+    return slots.splice(pick, 1)[0];
+  };
   WHITE_CELL_KINDS.forEach((k) => {
-    for (let i = 0; i < p.white[k] && next < slots.length; i++, next++) {
-      const r = k === 'lymphocytes' ? 9.5 : k === 'blasts' ? 13 : k === 'monocytes' ? 13 : 11.5;
-      whites.push({ kind: 'white', x: slots[next].x, y: slots[next].y, r, rot: Math.round(rand() * 360), variant: k });
+    for (let i = 0; i < p.white[k] && slots.length > 0; i++) {
+      const s = takeWhiteSlot(WHITE_CELL_RADIUS[k]);
+      whites.push({ kind: 'white', x: s.x, y: s.y, r: WHITE_CELL_RADIUS[k], rot: Math.round(rand() * 360), variant: k });
     }
   });
 
@@ -423,6 +448,13 @@ export function layoutFilm(p: FilmParams, seed: number): DrawnCell[] {
       const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 26;
       x = g.x + Math.cos(a) * d; y = g.y + Math.sin(a) * d;
     }
+    // a red cell never lies under a white cell: it is moved straight out to the white cell's edge, and kept inside the field
+    whites.forEach((w) => {
+      const dx = x - w.x, dy = y - w.y, d = Math.sqrt(dx * dx + dy * dy), min = w.r + r + 0.5;
+      if (d < min) { x = w.x + (d > 0.01 ? (dx / d) * min : min); y = w.y + (d > 0.01 ? (dy / d) * min : 0); }
+    });
+    const fromCenter = Math.sqrt((x - c) * (x - c) + (y - c) * (y - c));
+    if (fromCenter > FIELD_RADIUS - 2) { x = c + ((x - c) / fromCenter) * (FIELD_RADIUS - 2); y = c + ((y - c) / fromCenter) * (FIELD_RADIUS - 2); }
     cells.push({ kind: 'red', x, y, r, rot: Math.round(rand() * 360), variant: v });
   });
   whites.forEach((w) => cells.push(w));
@@ -432,7 +464,7 @@ export function layoutFilm(p: FilmParams, seed: number): DrawnCell[] {
   for (let i = 0; i < p.platelets; i++) {
     const pt = anywhere(6);
     const large = p.largePlatelets && i % 2 === 0;
-    cells.push({ kind: 'platelet', x: pt.x, y: pt.y, r: large ? 4 : 2.2, rot: 0, variant: large ? 'large-platelet' : 'platelet' });
+    cells.push({ kind: 'platelet', x: pt.x, y: pt.y, r: large ? LARGE_PLATELET_RADIUS : PLATELET_RADIUS, rot: 0, variant: large ? 'large-platelet' : 'platelet' });
   }
   for (let i = 0; i < p.plateletClumps; i++) {
     const pt = anywhere(16);

@@ -78,7 +78,7 @@ export const STEPS: CascadeStep[] = [
   { id: 'tf-fvii', label: 'TF + VII', name: 'Tissue factor with factor VII', pathway: 'extrinsic', role: 'Tissue factor exposed by injury joins factor VII and activates factor X: the start of clotting in the body.' },
   { id: 'fx', label: 'X', name: 'Factor X', pathway: 'common', role: 'Where the two pathways meet. Activated factor X (Xa) turns prothrombin into thrombin.' },
   { id: 'fv', label: 'V', name: 'Factor V', pathway: 'common', role: 'Cofactor (helper) for factor Xa.' },
-  { id: 'thrombin', label: 'Thrombin (II)', name: 'Prothrombin (factor II) to thrombin', pathway: 'common', role: 'Thrombin turns fibrinogen into fibrin, activates platelets and feeds back to speed up factors V, VIII and XI.' },
+  { id: 'thrombin', label: 'II → thrombin', name: 'Prothrombin (factor II) to thrombin', pathway: 'common', role: 'Thrombin turns fibrinogen into fibrin, activates platelets and feeds back to speed up factors V, VIII and XI.' },
   { id: 'fibrinogen', label: 'Fibrinogen (I)', name: 'Fibrinogen (factor I)', pathway: 'common', role: 'The soluble protein that thrombin turns into fibrin strands. Also an acute phase protein that rises with inflammation.' },
   { id: 'fxiii', label: 'XIII', name: 'Factor XIII', pathway: 'common', role: 'Cross-links the fibrin strands so the clot holds. The clotting times stop before this step.' },
   { id: 'antithrombin', label: 'Antithrombin', name: 'Antithrombin', pathway: 'anticoagulant', role: 'Switches off thrombin and factor Xa. Heparins work by making it much faster.' },
