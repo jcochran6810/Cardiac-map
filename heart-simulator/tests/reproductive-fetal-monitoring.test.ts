@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABRUPT_ONSET_LIMIT_S, ACCELERATION_MIN_DURATION_S, ACCELERATION_MIN_RISE, CONTRACTIONS_MAX, DECELERATION_MIN_DEPTH, DECELERATION_TEACHING,
-  EXPLORE_DEFAULT, FEATURE_TEACHING, FHR_AXIS_MAX, FHR_AXIS_MIN, INTRO, LATE_LAG_S, MODEL_LIMITS, PRACTICE_STRIPS, PROLONGED_MAX_DURATION_S,
+  EXPLORE_DEFAULT, FEATURE_TEACHING, FHR_AXIS_MAX, FHR_AXIS_MIN, FHR_GRID_MAJOR_BPM, FHR_GRID_MINOR_BPM, INTRO, LATE_LAG_S, MODEL_LIMITS,
+  PAPER_BPM_PER_CM, PAPER_CM_PER_MINUTE, PRACTICE_STRIPS, PROLONGED_MAX_DURATION_S, TIME_GRID_MINOR_S,
   PROLONGED_MIN_DURATION_S, SAMPLE_STEP_S, SCOPE_NOTE, SOURCES, STEPS, STRIP_SECONDS, VARIABILITY_DRAWN_AMPLITUDE, VARIABLE_MIN_DURATION_S,
   classifyBaseline, classifyContractions, classifyVariability, clock, describeStrip, descriptionComplete, explainStep, generateStrip,
   markDescription, measureVariability, normalizeParams, onsetKind, optionLabel, roundBaseline, seededRandom, summarizeTrace,
@@ -61,6 +62,22 @@ describe('strip generation', () => {
     expect(make({ seed: 12 }).fhr).not.toEqual(a.fhr);
     const r1 = seededRandom(5), r2 = seededRandom(5);
     for (let i = 0; i < 20; i++) { const v = r1(); expect(v).toBe(r2()); expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThan(1); }
+  });
+  it('the grid is the North American paper convention: 30 to 240 beats per minute, small squares of 10 seconds by 10 beats', () => {
+    // 3 cm per minute and 30 beats per minute to the centimetre; a heavy line every minute and every 30 beats per minute
+    expect(FHR_AXIS_MIN).toBe(30);
+    expect(FHR_AXIS_MAX).toBe(240);
+    expect(FHR_GRID_MAJOR_BPM).toBe(30);
+    expect(FHR_GRID_MINOR_BPM).toBe(10);
+    expect(TIME_GRID_MINOR_S).toBe(10);
+    expect(PAPER_CM_PER_MINUTE).toBe(3);
+    expect(PAPER_BPM_PER_CM).toBe(30);
+    // the numbered lines are 30, 60, ... 240, so the normal baseline limits are not numbered lines but sit between them
+    const numbered: number[] = [];
+    for (let r = FHR_AXIS_MIN; r <= FHR_AXIS_MAX; r += FHR_GRID_MAJOR_BPM) numbered.push(r);
+    expect(numbered).toEqual([30, 60, 90, 120, 150, 180, 210, 240]);
+    expect(60 / TIME_GRID_MINOR_S).toBe(6);
+    expect(MODEL_LIMITS.join(' ')).toMatch(/3 centimetres per minute, heart rate 30 to 240/);
   });
   it('covers ten minutes at the sample step, with values inside the grid', () => {
     for (const d of DECELS) for (const v of VARIABILITIES) {

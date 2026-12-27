@@ -20,9 +20,23 @@
 export const STRIP_SECONDS = 600;
 /** Time between samples, in seconds */
 export const SAMPLE_STEP_S = 0.5;
-/** Vertical range of the heart rate grid, beats per minute; generated values are kept inside it */
-export const FHR_AXIS_MIN = 40;
-export const FHR_AXIS_MAX = 220;
+/**
+ * The grid follows the North American paper convention (used in the United States, where the NICHD terms come from):
+ * heart rate from 30 to 240 beats per minute at 30 beats per minute to the centimetre, paper speed 3 centimetres per minute.
+ * One small square is therefore 10 seconds wide and 10 beats per minute tall, with a heavy line every minute and every 30 beats.
+ * (Paper used in much of Europe runs at 1 centimetre per minute with a 50 to 210 scale at 20 beats per minute to the centimetre.)
+ * Generated heart rates are kept inside the vertical range.
+ */
+export const FHR_AXIS_MIN = 30;
+export const FHR_AXIS_MAX = 240;
+/** Heavy horizontal line and number every this many beats per minute; light line every FHR_GRID_MINOR_BPM */
+export const FHR_GRID_MAJOR_BPM = 30;
+export const FHR_GRID_MINOR_BPM = 10;
+/** Light vertical line every this many seconds (six small squares to the minute at 3 centimetres per minute) */
+export const TIME_GRID_MINOR_S = 10;
+/** Paper proportions: 3 centimetres per minute across, 30 beats per minute to the centimetre up */
+export const PAPER_CM_PER_MINUTE = 3;
+export const PAPER_BPM_PER_CM = 30;
 
 /** Baseline: 110 to 160 beats per minute is the normal range; below is bradycardia, above is tachycardia */
 export const BASELINE_NORMAL_MIN = 110;
@@ -633,6 +647,6 @@ export const MODEL_LIMITS: string[] = [
   'Only 10 minutes are shown. Baseline, variability and the contraction count are formally judged over longer windows.',
   'The contraction trace is in relative units, as from an external sensor: it shows when contractions happen, not how strong they are.',
   'Accelerations use the definition for 32 weeks of pregnancy and later.',
-  'Paper speed and grid scale differ between countries; the same trace looks different at 1 and 3 centimetres per minute.',
+  'The grid is the North American one: 3 centimetres per minute, heart rate 30 to 240 at 30 beats per minute to the centimetre, so a small square is 10 seconds by 10 beats per minute. Paper speed and grid scale differ between countries; the same trace looks different at 1 and 3 centimetres per minute.',
   'Sinusoidal patterns, mixed decelerations, twins and features such as slow recovery are not modelled.',
 ];

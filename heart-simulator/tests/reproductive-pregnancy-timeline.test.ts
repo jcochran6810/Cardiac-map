@@ -3,8 +3,10 @@ import {
   AXIS_NOTE, BANNER, BASELINE_BAND, CONCEPTION_WEEK, CONDITION_MARKERS, FETAL_STAGES, FIRST_POSITION, FIRST_TRIMESTER_END, HORMONE_PEAK_LEVEL,
   HORMONE_TRENDS, JUMPS, LAST_POSITION, LEVEL_MAX, LEVEL_MIN, MATERNAL_TRENDS, PHASES, PLACENTAL_STAGES, POSTPARTUM_WEEKS, RELATED_IDS, SCALE_NOTE,
   SCOPE_NOTE, SECOND_TRIMESTER_END, SOURCE_IDS, TERM_WEEK, TRENDS, TREND_BY_ID,
-  chartSummary, clampPosition, describeTrend, directionAt, extremeOf, fetalStageAt, isMarkerActive, isMarkerAtPeak, isPostpartum, levelAt, levelWord,
-  markersAt, phaseOf, placentalStageAt, positionLabel, positionShort, rangeLabel, seriesFor, snapshot,
+  FUNDUS_LANDMARKS, FUNDUS_NOTE, FUNDUS_SYMPHYSIS_WEEK, FUNDUS_UMBILICUS_WEEK, FUNDUS_XIPHOID_WEEK, TERM_CLASSES, TERM_DEFINITIONS_TEXT,
+  UMBILICUS_HEIGHT_CM, XIPHOID_HEIGHT_CM,
+  chartSummary, clampPosition, describeTrend, directionAt, extremeOf, fetalStageAt, fundusAt, isMarkerActive, isMarkerAtPeak, isPostpartum, levelAt, levelWord,
+  markersAt, phaseOf, placentalStageAt, positionLabel, positionShort, rangeLabel, seriesFor, snapshot, termClassOf,
   type MaternalTrendId, type Stage, type TrendId,
 } from '@/systems/reproductive/lib/pregnancyTimeline';
 import { markupErrors, refsIn } from '@/platform/knowledge/markup';
@@ -20,7 +22,8 @@ const allText = (): string[] => {
   TRENDS.forEach((t) => { out.push(...t.why, ...t.assessment, ...t.labs, t.uncertainty); });
   FETAL_STAGES.concat(PLACENTAL_STAGES).forEach((s) => { out.push(...s.points); });
   CONDITION_MARKERS.forEach((m) => { out.push(m.note); });
-  out.push(AXIS_NOTE, SCALE_NOTE, SCOPE_NOTE);
+  out.push(AXIS_NOTE, SCALE_NOTE, SCOPE_NOTE, FUNDUS_NOTE, ...FUNDUS_LANDMARKS);
+  for (let p = FIRST_POSITION; p <= LAST_POSITION; p++) out.push(fundusAt(p).where);
   return out;
 };
 
@@ -255,6 +258,60 @@ describe('pregnancy timeline: stages and condition markers', () => {
     expect(s.fetal.id).toBe('fetal.weight-gain');
     expect(s.placental.id).toBe('placenta.full-function');
     expect(snapshot(post(4)).postpartum).toBe(true);
+  });
+});
+
+describe('pregnancy timeline: term and the height of the uterus', () => {
+  it('divides term into early, full, late and post-term at the published weeks and days', () => {
+    const days = (weeks: number, d: number) => weeks * 7 + d;
+    expect(TERM_CLASSES.map((c) => c.id)).toEqual(['early-term', 'full-term', 'late-term', 'post-term']);
+    expect(TERM_CLASSES.map((c) => [c.fromDays, c.toDays])).toEqual([
+      [days(37, 0), days(38, 6)], [days(39, 0), days(40, 6)], [days(41, 0), days(41, 6)], [days(42, 0), null],
+    ]);
+    // no gaps: each class starts the day after the one before it ends
+    for (let i = 1; i < TERM_CLASSES.length; i++) expect(TERM_CLASSES[i].fromDays).toBe((TERM_CLASSES[i - 1].toDays as number) + 1);
+    expect(termClassOf(days(36, 6))).toBeNull();
+    expect(termClassOf(days(37, 0))?.id).toBe('early-term');
+    expect(termClassOf(days(38, 6))?.id).toBe('early-term');
+    expect(termClassOf(days(39, 0))?.id).toBe('full-term');
+    expect(termClassOf(days(40, 6))?.id).toBe('full-term');
+    expect(termClassOf(days(41, 3))?.id).toBe('late-term');
+    expect(termClassOf(days(42, 0))?.id).toBe('post-term');
+    expect(termClassOf(days(43, 2))?.id).toBe('post-term');
+    expect(TERM_DEFINITIONS_TEXT).toContain('early term is 37 weeks 0 days to 38 weeks 6 days');
+    expect(TERM_DEFINITIONS_TEXT).toContain('full term is 39 weeks 0 days to 40 weeks 6 days');
+    expect(TERM_DEFINITIONS_TEXT).toContain('late term is 41 weeks 0 days to 41 weeks 6 days');
+    expect(TERM_DEFINITIONS_TEXT).toContain('post-term from 42 weeks 0 days');
+    expect(fetalStageAt(38).points).toContain(TERM_DEFINITIONS_TEXT);
+  });
+  it('puts the top of the uterus at the pubic symphysis at 12 weeks, the umbilicus at 20 and the xiphoid process at 36', () => {
+    expect([FUNDUS_SYMPHYSIS_WEEK, FUNDUS_UMBILICUS_WEEK, FUNDUS_XIPHOID_WEEK]).toEqual([12, 20, 36]);
+    expect(fundusAt(12).heightCm).toBe(0);
+    expect(fundusAt(16).heightCm).toBe(UMBILICUS_HEIGHT_CM / 2);
+    expect(fundusAt(20).heightCm).toBe(UMBILICUS_HEIGHT_CM);
+    expect(fundusAt(36).heightCm).toBe(XIPHOID_HEIGHT_CM);
+    expect(fundusAt(20).where).toMatch(/umbilicus/);
+    expect(fundusAt(36).where).toMatch(/xiphoid process/);
+    // between 20 and 36 weeks the height in centimetres equals the weeks
+    for (let w = 20; w <= 36; w++) expect(fundusAt(w).heightCm, `week ${w}`).toBe(w);
+    // not felt before 12 weeks; rises every week to week 36; a little lower at 40 than at 36
+    for (let w = FIRST_POSITION; w < 12; w++) expect(fundusAt(w).palpable, `week ${w}`).toBe(false);
+    for (let w = 12; w <= 40; w++) expect(fundusAt(w).palpable, `week ${w}`).toBe(true);
+    for (let w = 12; w < 36; w++) expect(fundusAt(w + 1).heightCm, `week ${w}`).toBeGreaterThan(fundusAt(w).heightCm);
+    expect(fundusAt(40).heightCm).toBeLessThan(fundusAt(36).heightCm);
+    expect(fundusAt(40).heightCm).toBeGreaterThan(fundusAt(32).heightCm);
+  });
+  it('brings the uterus back into the pelvis within two weeks after birth', () => {
+    expect(fundusAt(post(1)).heightCm).toBe(UMBILICUS_HEIGHT_CM / 2);
+    expect(fundusAt(post(1)).where).toMatch(/midway between the umbilicus and the pubic symphysis/);
+    expect(fundusAt(post(1)).palpable).toBe(true);
+    expect(fundusAt(post(2)).heightCm).toBe(0);
+    expect(fundusAt(post(2)).palpable).toBe(false);
+    for (let w = 3; w <= POSTPARTUM_WEEKS; w++) {
+      expect(fundusAt(post(w)).palpable, `${w} weeks after`).toBe(false);
+      expect(fundusAt(post(w)).heightCm).toBeLessThanOrEqual(fundusAt(post(w - 1)).heightCm);
+    }
+    for (const p of POSITIONS) expect(fundusAt(p).where.length, `position ${p}`).toBeGreaterThan(20);
   });
 });
 

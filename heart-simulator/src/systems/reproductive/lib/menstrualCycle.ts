@@ -364,7 +364,9 @@ export function endometriumAt(p: CycleParams, day: number): EndometriumState {
   const x = d - ov;
   if (d < MENSES_DAYS + 1) return make('shedding', lerp(ENDOMETRIUM.beforeShedding, ENDOMETRIUM.afterShedding, (d - 1) / MENSES_DAYS));
   if (x < 0) return make('proliferative', lerp(ENDOMETRIUM.afterShedding, ENDOMETRIUM.atOvulation, (d - MENSES_DAYS - 1) / Math.max(1, ov - MENSES_DAYS - 1)));
-  if (x <= PROGESTERONE_PEAK_OFFSET) return make('secretory', lerp(ENDOMETRIUM.atOvulation, ENDOMETRIUM.secretoryPeak, x / PROGESTERONE_PEAK_OFFSET));
+  // The day of ovulation still belongs to the proliferative phase: progesterone has only begun to rise, and the first
+  // secretory change in the glands appears a day or two later. The lining is called secretory from the next day on.
+  if (x <= PROGESTERONE_PEAK_OFFSET) return make(x < 1 ? 'proliferative' : 'secretory', lerp(ENDOMETRIUM.atOvulation, ENDOMETRIUM.secretoryPeak, x / PROGESTERONE_PEAK_OFFSET));
   if (p.scenario === 'early-pregnancy') return make(x >= IMPLANTATION_DAYS_AFTER_OVULATION ? 'decidua' : 'secretory', ENDOMETRIUM.secretoryPeak);
   if (x < LUTEAL_REGRESSION_AFTER_DAYS + 1) return make('secretory', ENDOMETRIUM.secretoryPeak);
   return make('breaking-down', lerp(ENDOMETRIUM.secretoryPeak, ENDOMETRIUM.beforeShedding, (x - LUTEAL_REGRESSION_AFTER_DAYS - 1) / (LUTEAL_PHASE_DAYS - LUTEAL_REGRESSION_AFTER_DAYS - 1)));

@@ -71,7 +71,7 @@ function Chart({ params, day, showTypical, hideAhead }: { params: CycleParams; d
   const now = levelsAt(params, day);
   const summary = `Chart of relative hormone levels across ${days} days. On day ${day}: ${hormones.map((h) => `${h.short} ${levelWord(now[h.id])}`).join(', ')}. Lining of the uterus: ${endometriumAt(params, day).stage.replace(/-/g, ' ')}.`;
   return (
-    <svg viewBox="0 0 340 200" className="h-auto w-full" role="img" aria-label={summary}>
+    <svg viewBox="0 -4 340 214" className="h-auto w-full" role="img" aria-label={summary}>
       {/* bleeding days and the next expected bleed */}
       {cycling && <rect x={x(1)} y={Y0} width={x(MENSES_DAYS + 1) - x(1)} height={L1 - Y0} fill="#fb7185" opacity={0.1} />}
       {[0, 50, 100].map((v) => <line key={v} x1={X0} x2={X1} y1={y(v)} y2={y(v)} stroke="#334155" strokeWidth={0.6} />)}
@@ -85,17 +85,19 @@ function Chart({ params, day, showTypical, hideAhead }: { params: CycleParams; d
           <text x={x(d)} y={L1 + 12} fontSize={8} fill="#94a3b8" textAnchor="middle">{d}</text>
         </g>
       ))}
-      <text x={X1} y={199} fontSize={8} fill="#94a3b8" textAnchor="end">day (day 1 = first day of bleeding)</text>
+      {/* the caption sits on its own line under the day numbers, so it can never run into one of them */}
+      <text x={X1} y={207} fontSize={8} fill="#94a3b8" textAnchor="end">day (day 1 = first day of bleeding)</text>
       {cycling && (!hideAhead || day >= ov) && (
         <g>
-          <line x1={x(ov)} x2={x(ov)} y1={Y0} y2={L1} stroke="#e2e8f0" strokeWidth={0.8} strokeDasharray="1.5 3" />
-          <text x={x(ov) + 3} y={Y0 + 7} fontSize={8} fill="#e2e8f0">ovulation</text>
+          <line x1={x(ov)} x2={x(ov)} y1={Y0 - 9} y2={L1} stroke="#e2e8f0" strokeWidth={0.8} strokeDasharray="1.5 3" />
+          {/* named above the plot, where no curve can run through the word */}
+          <text x={x(ov) + 3} y={Y0 - 3} fontSize={8} fill="#e2e8f0">ovulation</text>
         </g>
       )}
       {params.scenario === 'early-pregnancy' && (!hideAhead || day > params.cycleLength) && (
         <g>
-          <line x1={x(params.cycleLength + 1)} x2={x(params.cycleLength + 1)} y1={Y0} y2={L1} stroke="#94a3b8" strokeWidth={0.8} strokeDasharray="1.5 3" />
-          <text x={x(params.cycleLength + 1) + 3} y={Y0 + 7} fontSize={8} fill="#94a3b8">bleed expected</text>
+          <line x1={x(params.cycleLength + 1)} x2={x(params.cycleLength + 1)} y1={Y0 - 9} y2={L1} stroke="#94a3b8" strokeWidth={0.8} strokeDasharray="1.5 3" />
+          <text x={x(params.cycleLength + 1) + 3} y={Y0 - 3} fontSize={8} fill="#94a3b8">bleed expected</text>
         </g>
       )}
       <path d={lining} fill="#be123c" opacity={0.55} />
@@ -118,67 +120,213 @@ function LineSample({ id }: { id: HormoneId }) {
   );
 }
 
+/* ------------------------------------------------------------------ the ovary and the lining, drawn as schematics */
+
+const C_OVARY = '#1e293b';
+const C_FOLLICLE_WALL = '#0369a1';
+const C_FOLLICLE_FLUID = '#0c4a6e';
+const C_FOLLICLE_LINE = '#38bdf8';
+const OVARY = { cx: 92, cy: 54, rx: 70, ry: 40 };
+/** where the dominant follicle ends up: against the surface, which it pushes outward before it ruptures */
+const SURFACE_SPOT = { cx: 128, cy: 40 };
+/** direction of the surface from that spot (up and to the right), in degrees */
+const STIGMA_ANGLE = -50;
+
+const polar = (cx: number, cy: number, r: number, degrees: number): [number, number] => {
+  const a = (degrees * Math.PI) / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+};
+/** most of a circle, leaving an opening of `gap` degrees that faces `toward` */
+function openCircle(cx: number, cy: number, r: number, toward: number, gap: number): string {
+  const [x0, y0] = polar(cx, cy, r, toward + gap / 2);
+  const [x1, y1] = polar(cx, cy, r, toward - gap / 2);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 1 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+/** a closed, evenly folded outline: the folded wall of a corpus luteum */
+function foldedOutline(cx: number, cy: number, r: number, folds: number, depth: number): string {
+  const n = folds * 8;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r * (1 + depth * Math.cos(a * folds));
+    d += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(1)} ${(cy + rr * Math.sin(a)).toFixed(1)}`;
+  }
+  return `${d}Z`;
+}
+
+/**
+ * A follicle with a fluid space (antrum): the wall of granulosa and theca cells, the fluid, and the egg on its mound of cells against the wall.
+ * `fading` draws a follicle that lost the race and is shrinking away (atresia).
+ */
+function AntralFollicle({ cx, cy, r, fading = false }: { cx: number; cy: number; r: number; fading?: boolean }) {
+  const wall = Math.max(1.2, r * 0.15);
+  const mound = Math.max(1.7, r * 0.27);
+  const [ex, ey] = polar(cx, cy, r - wall - mound * 0.7, 35);
+  return (
+    <g opacity={fading ? 0.5 : 1}>
+      <circle cx={cx} cy={cy} r={r} fill={C_FOLLICLE_WALL} stroke={C_FOLLICLE_LINE} strokeWidth={r > 10 ? 1.8 : 1.2} strokeDasharray={fading ? '2 2' : undefined} />
+      <circle cx={cx} cy={cy} r={r - wall} fill={C_FOLLICLE_FLUID} />
+      <circle cx={ex} cy={ey} r={mound} fill={C_FOLLICLE_WALL} />
+      <circle cx={ex} cy={ey} r={Math.max(1.1, mound * 0.5)} fill="#f8fafc" />
+    </g>
+  );
+}
+
 /** Schematic ovary (original, drawn for this page) */
 function OvaryDrawing({ state }: { state: OvaryState }) {
-  const follicleR = 5 + state.follicleSize * 19;
+  const t = state.follicleSize;
+  const follicleR = 5 + t * 19;
+  // the leading follicle starts deep in the ovary and reaches the surface as it grows
+  const fx = 98 + (SURFACE_SPOT.cx - 98) * t, fy = 60 + (SURFACE_SPOT.cy - 60) * t;
   const luteumR = 7 + state.corpusLuteumSize * 15;
-  const hasLuteum = state.corpusLuteumSize > 0 && state.stage !== 'ovulation';
+  const ovulating = state.stage === 'ovulation';
+  const hasLuteum = state.corpusLuteumSize > 0 && !ovulating;
+  const regressing = state.stage === 'regressing-corpus-luteum';
+  const ruptureR = 21;
+  // the part of the outline pushed out by a follicle at the surface (hidden while the follicle is still deep)
+  const bulge = ovulating ? { cx: SURFACE_SPOT.cx, cy: SURFACE_SPOT.cy, r: ruptureR + 2.5 } : t > 0 ? { cx: fx, cy: fy, r: follicleR + 2.5 } : null;
+  const leading = state.stage === 'dominant-follicle' || state.stage === 'persistent-follicle';
+  // the followers of the cohort: growing with the leader at first, shrinking away once one follicle dominates
+  const followerScale = state.stage === 'cohort' ? 1 : state.stage === 'dominant-follicle' ? Math.max(0.45, 1 - t * 0.6) : 0;
+  const followerBase = state.stage === 'cohort' ? follicleR : 5 + 0.32 * 19;
+  const [eggX, eggY] = polar(SURFACE_SPOT.cx, SURFACE_SPOT.cy, ruptureR + 15, STIGMA_ANGLE);
+  const [gapX, gapY] = polar(SURFACE_SPOT.cx, SURFACE_SPOT.cy, ruptureR + 1, STIGMA_ANGLE);
+  const wallOfLeader = Math.max(1.2, follicleR * 0.15), moundOfLeader = Math.max(1.7, follicleR * 0.27);
+  const [leaderEggX, leaderEggY] = polar(fx, fy, follicleR - wallOfLeader - moundOfLeader * 0.7, 35);
+  const label = hasLuteum
+    ? (state.stage === 'corpus-luteum-of-pregnancy' ? 'corpus luteum of pregnancy' : regressing ? 'corpus luteum, shrinking' : 'corpus luteum')
+    : ovulating ? 'ruptured follicle'
+      : state.stage === 'quiescent' ? 'small follicles only'
+        : state.stage === 'cohort' ? 'several growing follicles'
+          : state.stage === 'persistent-follicle' ? 'follicle that has not ruptured' : 'dominant follicle';
   return (
-    <svg viewBox="0 0 200 110" className="h-auto w-full" role="img" aria-label={`Schematic ovary. ${state.description}`}>
-      <ellipse cx={92} cy={58} rx={70} ry={42} fill="#1e293b" stroke="#94a3b8" strokeWidth={1.5} />
-      {/* resting small follicles */}
+    <svg viewBox="0 0 200 120" className="h-auto w-full" role="img" aria-label={`Schematic ovary. ${state.description}`}>
+      {/* outline of the ovary, joined with the bulge of a follicle that has reached the surface */}
+      <ellipse cx={OVARY.cx} cy={OVARY.cy} rx={OVARY.rx} ry={OVARY.ry} fill={C_OVARY} stroke="#94a3b8" strokeWidth={1.5} />
+      {bulge && (ovulating
+        ? <path d={openCircle(bulge.cx, bulge.cy, bulge.r, STIGMA_ANGLE, 44)} fill={C_OVARY} stroke="#94a3b8" strokeWidth={1.5} />
+        : <circle cx={bulge.cx} cy={bulge.cy} r={bulge.r} fill={C_OVARY} stroke="#94a3b8" strokeWidth={1.5} />)}
+      <ellipse cx={OVARY.cx} cy={OVARY.cy} rx={OVARY.rx - 0.75} ry={OVARY.ry - 0.75} fill={C_OVARY} />
+      {bulge && <circle cx={bulge.cx} cy={bulge.cy} r={bulge.r - 0.75} fill={C_OVARY} />}
+      {/* resting small follicles: present all the time */}
       <g fill="#0f172a" stroke="#64748b" strokeWidth={1}>
-        <circle cx={44} cy={50} r={4} /><circle cx={56} cy={76} r={3.5} /><circle cx={70} cy={34} r={3} /><circle cx={132} cy={80} r={3.5} /><circle cx={142} cy={52} r={3} />
+        <circle cx={44} cy={48} r={4} /><circle cx={56} cy={72} r={3.5} /><circle cx={70} cy={30} r={3} /><circle cx={134} cy={78} r={3.5} /><circle cx={94} cy={87} r={3} />
       </g>
-      {state.follicleSize > 0 && (
+      {followerScale > 0 && (
         <g>
-          {state.stage === 'cohort' && <g fill="#0c4a6e" stroke="#38bdf8" strokeWidth={1.2}><circle cx={62} cy={56} r={follicleR * 0.7} /><circle cx={118} cy={38} r={follicleR * 0.6} /></g>}
-          <circle cx={98} cy={62} r={follicleR} fill="#0c4a6e" stroke="#38bdf8" strokeWidth={1.8} />
-          <circle cx={98 + follicleR * 0.35} cy={62 + follicleR * 0.3} r={Math.max(1.6, follicleR * 0.16)} fill="#f8fafc" />
+          <AntralFollicle cx={62} cy={56} r={followerBase * 0.7 * followerScale} fading={state.stage !== 'cohort'} />
+          <AntralFollicle cx={110} cy={77} r={followerBase * 0.6 * followerScale} fading={state.stage !== 'cohort'} />
+          <AntralFollicle cx={86} cy={33} r={followerBase * 0.5 * followerScale} fading={state.stage !== 'cohort'} />
         </g>
       )}
-      {state.stage === 'ovulation' && (
+      {t > 0 && <AntralFollicle cx={fx} cy={fy} r={follicleR} />}
+      {leading && (
         <g>
-          <path d="M112 30a22 22 0 1 0 12 12" fill="#0c4a6e" stroke="#38bdf8" strokeWidth={1.8} />
-          <circle cx={150} cy={20} r={3.4} fill="#f8fafc" />
-          <path d="M126 30l14 -7" stroke="#f8fafc" strokeWidth={1} strokeDasharray="2 2" />
-          <text x={158} y={18} fontSize={9} fill="#e2e8f0">egg</text>
+          <path d={`M${(leaderEggX + 1.5).toFixed(1)} ${(leaderEggY + 1).toFixed(1)}L166 76`} stroke="#e2e8f0" strokeWidth={0.7} />
+          <text x={168} y={80} fontSize={10} fill="#e2e8f0">egg</text>
+        </g>
+      )}
+      {ovulating && (
+        <g>
+          {/* the emptied follicle: its wall is torn where it touched the surface, and the fluid and the egg leave through the tear */}
+          <path d={openCircle(SURFACE_SPOT.cx, SURFACE_SPOT.cy, ruptureR, STIGMA_ANGLE, 44)} fill={C_FOLLICLE_WALL} stroke={C_FOLLICLE_LINE} strokeWidth={1.8} />
+          <circle cx={SURFACE_SPOT.cx} cy={SURFACE_SPOT.cy} r={ruptureR - 4} fill={C_FOLLICLE_FLUID} />
+          <path d={`M${gapX.toFixed(1)} ${gapY.toFixed(1)}L${eggX.toFixed(1)} ${eggY.toFixed(1)}`} stroke={C_FOLLICLE_LINE} strokeWidth={5} strokeLinecap="round" opacity={0.35} />
+          <path d={`M${gapX.toFixed(1)} ${gapY.toFixed(1)}L${eggX.toFixed(1)} ${eggY.toFixed(1)}`} stroke="#f8fafc" strokeWidth={1} strokeDasharray="2 2" />
+          {/* the egg leaves with a coat of follicle cells around it */}
+          <circle cx={eggX} cy={eggY} r={5.2} fill={C_FOLLICLE_WALL} stroke={C_FOLLICLE_LINE} strokeWidth={0.8} strokeDasharray="1.2 1.2" />
+          <circle cx={eggX} cy={eggY} r={2.8} fill="#f8fafc" />
+          <text x={eggX + 9} y={eggY + 3.5} fontSize={10} fill="#e2e8f0">egg</text>
         </g>
       )}
       {hasLuteum && (
-        <g>
-          <circle cx={100} cy={60} r={luteumR} fill="#a16207" stroke="#fde047" strokeWidth={2} strokeDasharray="5 2" />
-          <circle cx={100} cy={60} r={luteumR * 0.3} fill="#713f12" />
+        <g opacity={regressing ? 0.75 : 1}>
+          {/* the corpus luteum: the folded wall of the emptied follicle, with the remains of the cavity at its center */}
+          <path d={foldedOutline(124, 43, luteumR, 9, 0.07)} fill={regressing ? '#7c5a12' : '#a16207'} stroke="#fde047" strokeWidth={regressing ? 1.2 : 1.8} strokeDasharray={regressing ? '3 2' : undefined} strokeLinejoin="round" />
+          <path d={foldedOutline(124, 43, luteumR * 0.6, 7, 0.16)} fill="none" stroke="#fde047" strokeWidth={0.9} opacity={0.55} strokeLinejoin="round" />
+          <circle cx={124} cy={43} r={luteumR * 0.22} fill="#713f12" />
         </g>
       )}
-      <text x={170} y={102} fontSize={9} fill="#94a3b8" textAnchor="end">
-        {hasLuteum ? 'corpus luteum' : state.stage === 'ovulation' ? 'ruptured follicle' : state.stage === 'quiescent' ? 'small follicles only' : 'growing follicle'}
-      </text>
+      <text x={OVARY.cx} y={111} fontSize={10} fill="#94a3b8" textAnchor="middle">{label}</text>
     </svg>
   );
 }
 
+/** a line that winds from side to side as it climbs from y0 up to y1: `step` is the height of one bend */
+function windingLine(x: number, y0: number, y1: number, amplitude: number, step: number): string {
+  let d = `M${x} ${y0.toFixed(1)}`;
+  let y = y0, side = 1;
+  while (y - step >= y1) { d += `q${side * amplitude} ${-step / 2} 0 ${-step}`; y -= step; side = -side; }
+  return y > y1 ? `${d}L${x} ${y1.toFixed(1)}` : d;
+}
+
 /** Schematic slice of the wall of the uterus (original, drawn for this page) */
 function LiningDrawing({ state }: { state: EndometriumState }) {
-  const h = 6 + (state.thickness / 100) * 52;
-  const top = 84 - h;
-  const secretory = state.stage === 'secretory' || state.stage === 'decidua' || state.stage === 'breaking-down';
+  const X0 = 8, X1 = 128, BASE = 88, BASAL = 7;
+  // the basal layer keeps its thickness and is never shed; only the functional layer above it grows and is lost
+  const functional = (state.thickness / 100) * 48;
+  const basalTop = BASE - BASAL, top = basalTop - functional;
+  const stage = state.stage;
+  const secretory = stage === 'secretory' || stage === 'decidua' || stage === 'breaking-down';
+  const shedding = stage === 'shedding';
+  const glands = [20, 44, 68, 92, 116], arteries = [32, 56, 80, 104];
+  // how far up the functional layer the spiral arteries reach
+  const reach = secretory ? 0.9 : shedding ? 0.55 : stage === 'thin' ? 0.3 : 0.5;
+  const arteryTop = basalTop - functional * reach;
+  // surface of the lining: smooth, or torn while it is being shed
+  let surface = `M${X0} ${basalTop}V${top.toFixed(1)}`;
+  if (shedding) {
+    for (let x = X0 + 8, i = 0; x <= X1; x += 8, i++) surface += `L${x} ${(top + (i % 2 ? -1 : 1) * Math.min(3.5, functional * 0.35)).toFixed(1)}`;
+    surface += `L${X1} ${top.toFixed(1)}`;
+  } else surface += `H${X1}`;
+  surface += `V${basalTop}Z`;
+  // the name of the functional layer takes two lines; it stays clear of the name of the basal layer however thin the layer is
+  const labelY = Math.min((top + basalTop) / 2 + 8, basalTop - 4);
   return (
-    <svg viewBox="0 0 200 110" className="h-auto w-full" role="img" aria-label={`Schematic lining of the uterus, relative thickness ${Math.round(state.thickness)} of 100. ${state.description}`}>
-      <rect x={10} y={84} width={180} height={20} fill="#475569" />
-      <text x={100} y={98} fontSize={9} fill="#e2e8f0" textAnchor="middle">muscle wall</text>
-      <rect x={10} y={top} width={180} height={h} fill={secretory ? '#be123c' : '#9f1239'} opacity={0.8} />
-      {/* glands: straight while proliferating, coiled once progesterone acts */}
-      {h > 14 && [30, 60, 90, 120, 150, 180].map((gx) => (
+    <svg viewBox="0 0 200 120" className="h-auto w-full" role="img" aria-label={`Schematic lining of the uterus, relative thickness ${Math.round(state.thickness)} of 100. ${state.description}`}>
+      <text x={X0 + 2} y={11} fontSize={10} fill="#94a3b8">cavity of the uterus</text>
+      {/* muscle wall, then the two layers of the lining */}
+      <rect x={X0} y={BASE} width={X1 - X0} height={18} fill="#475569" />
+      <text x={(X0 + X1) / 2} y={BASE + 12.5} fontSize={10} fill="#e2e8f0" textAnchor="middle">muscle wall</text>
+      <rect x={X0} y={basalTop} width={X1 - X0} height={BASAL} fill="#881337" />
+      <path d={surface} fill={secretory ? '#be123c' : '#9f1239'} opacity={stage === 'breaking-down' ? 0.6 : 0.85} />
+      {!shedding && <path d={`M${X0} ${top.toFixed(1)}H${X1}`} stroke="#fda4af" strokeWidth={1} />}
+      {/* spiral arteries: straight through the basal layer, coiled in the functional layer; drawn broken when they tighten before a bleed */}
+      {arteries.map((ax) => (
+        <g key={ax} fill="none" stroke="#fb7185" strokeWidth={1.1} strokeLinecap="round" strokeDasharray={stage === 'breaking-down' ? '1.5 2' : undefined}>
+          <path d={`M${ax} ${BASE}V${basalTop}`} />
+          {functional * reach > 3 && <path d={windingLine(ax, basalTop, arteryTop, 2.2, 3.4)} />}
+        </g>
+      ))}
+      {/* glands: rooted in the basal layer and open at the surface; straight while growing, winding once progesterone acts */}
+      {glands.map((gx) => (
         <path
-          key={gx} fill="none" stroke="#fecdd3" strokeWidth={1.2}
-          d={secretory ? `M${gx - 8} 84q-5 ${-h / 6} 0 ${-h / 3}q5 ${-h / 6} 0 ${-h / 3}q-5 ${-h / 6} 0 ${-h / 3 + 2}` : `M${gx - 8} 84v${-h + 3}`}
+          key={gx} fill="none" stroke="#fecdd3" strokeWidth={1.8} strokeLinecap="round"
+          d={secretory && functional > 12 ? windingLine(gx, BASE - 2, top + 1, 3.6, 7.5) : `M${gx} ${BASE - 2}V${(top + (shedding ? 3 : 1)).toFixed(1)}`}
         />
       ))}
-      {state.stage === 'shedding' && (
-        <g fill="#fb7185"><circle cx={40} cy={top - 6} r={2.5} /><circle cx={84} cy={top - 10} r={2} /><circle cx={126} cy={top - 5} r={2.5} /><circle cx={166} cy={top - 9} r={2} /></g>
+      {shedding && (
+        <g>
+          {/* pieces of the functional layer and blood leaving through the cavity */}
+          <g fill="#9f1239" opacity={0.85}>
+            <path d={`M26 ${top - 9}l7 -2l3 4l-6 3z`} /><path d={`M70 ${top - 13}l6 1l1 5l-7 1z`} /><path d={`M104 ${top - 8}l7 -3l2 5l-6 2z`} />
+          </g>
+          <g fill="#fb7185"><circle cx={48} cy={top - 7} r={2} /><circle cx={56} cy={top - 13} r={1.5} /><circle cx={88} cy={top - 7} r={2} /><circle cx={120} cy={top - 14} r={1.5} /></g>
+        </g>
       )}
-      <text x={12} y={12} fontSize={9} fill="#94a3b8">cavity of the uterus</text>
+      {/* names of the layers */}
+      <g stroke="#94a3b8" strokeWidth={0.8} fill="none">
+        <path d={`M${X1 + 3} ${top.toFixed(1)}h3V${(basalTop - 0.8).toFixed(1)}h-3`} />
+        <path d={`M${X1 + 3} ${basalTop + 0.8}h3V${BASE - 0.8}h-3`} />
+      </g>
+      <text x={X1 + 9} y={labelY - 10} fontSize={10} fill="#cbd5e1">functional</text>
+      <text x={X1 + 9} y={labelY} fontSize={10} fill="#cbd5e1">layer</text>
+      <text x={X1 + 9} y={BASE - BASAL / 2 + 3.5} fontSize={10} fill="#cbd5e1">basal layer</text>
+      {/* key */}
+      <path d="M10 111h10" stroke="#fecdd3" strokeWidth={1.8} strokeLinecap="round" />
+      <text x={24} y={114.5} fontSize={10} fill="#94a3b8">gland</text>
+      <path d="M62 111q2 -3 4 0t4 0t4 0t4 0" fill="none" stroke="#fb7185" strokeWidth={1.1} strokeLinecap="round" />
+      <text x={82} y={114.5} fontSize={10} fill="#94a3b8">spiral artery</text>
     </svg>
   );
 }
@@ -426,15 +574,15 @@ export default function MenstrualCycleLab() {
             <h2 className="text-sm font-semibold text-white">Day {day}: {phase.title}</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-300"><LinkedText text={phase.text} graph={graph} /></p>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <h3 className="text-xs uppercase tracking-wider text-slate-400">Ovary</h3>
-              <OvaryDrawing state={ovary} />
+              <div className="mx-auto max-w-[340px]"><OvaryDrawing state={ovary} /></div>
               <p className="text-xs leading-snug text-slate-300">{ovary.description}</p>
             </div>
             <div>
               <h3 className="text-xs uppercase tracking-wider text-slate-400">Lining of the uterus</h3>
-              <LiningDrawing state={lining} />
+              <div className="mx-auto max-w-[340px]"><LiningDrawing state={lining} /></div>
               <p className="text-xs leading-snug text-slate-300">{lining.description}</p>
             </div>
           </div>

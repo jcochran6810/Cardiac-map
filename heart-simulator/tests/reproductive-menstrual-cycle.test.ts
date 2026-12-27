@@ -240,6 +240,14 @@ describe('phases, ovary and lining', () => {
     for (let d = 6; d < 21; d++) expect(endometriumAt(p, d + 1).thickness, `day ${d}`).toBeGreaterThan(endometriumAt(p, d).thickness);
     expect(endometriumAt(p, 21).stage).toBe('secretory');
     expect(endometriumAt(p, 21).thickness).toBe(100);
+    // the lining is still proliferative on the day of ovulation and is called secretory only from the next day,
+    // once progesterone has had time to act (whatever the cycle length)
+    for (const n of LENGTHS) {
+      const ov = ovulationDay(n);
+      expect(endometriumAt(typical(n), ov).stage, `length ${n}`).toBe('proliferative');
+      expect(endometriumAt(typical(n), ov + 1).stage, `length ${n}`).toBe('secretory');
+      expect(endometriumAt(typical(n), ov).description).not.toMatch(/Progesterone has made/);
+    }
     expect(endometriumAt(p, 27).stage).toBe('breaking-down');
     for (const n of LENGTHS) expect(endometriumAt(typical(n), n + 1).thickness).toBe(endometriumAt(typical(n), 1).thickness);
   });

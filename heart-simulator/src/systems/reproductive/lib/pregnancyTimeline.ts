@@ -21,6 +21,30 @@
 
 export const BANNER = 'Teaching model: simplified, not validated, not reviewed by a clinician, not for patient care.';
 
+/* ------------------------------------------------------------------ what "term" means */
+
+/**
+ * The subdivisions of term, in completed weeks and days counted from the last menstrual period
+ * (American College of Obstetricians and Gynecologists, 2013). Preterm is before 37 weeks 0 days.
+ * `toDays` is null where the class has no upper end.
+ */
+export interface TermClass { id: 'early-term' | 'full-term' | 'late-term' | 'post-term'; label: string; fromDays: number; toDays: number | null }
+export const TERM_CLASSES: TermClass[] = [
+  { id: 'early-term', label: 'early term', fromDays: 37 * 7, toDays: 38 * 7 + 6 },
+  { id: 'full-term', label: 'full term', fromDays: 39 * 7, toDays: 40 * 7 + 6 },
+  { id: 'late-term', label: 'late term', fromDays: 41 * 7, toDays: 41 * 7 + 6 },
+  { id: 'post-term', label: 'post-term', fromDays: 42 * 7, toDays: null },
+];
+const weeksAndDays = (days: number) => `${Math.floor(days / 7)} weeks ${days % 7} days`;
+export const TERM_DEFINITIONS_TEXT = `Term is divided by weeks and days: ${TERM_CLASSES.map((c) => (c.toDays === null
+  ? `${c.label} from ${weeksAndDays(c.fromDays)}`
+  : `${c.label} is ${weeksAndDays(c.fromDays)} to ${weeksAndDays(c.toDays)}`)).join('; ')} (the definitions of the American College of Obstetricians and Gynecologists, 2013). Before 37 weeks 0 days a birth is preterm.`;
+/** The term class of a pregnancy that has lasted this many completed days, or null before 37 weeks 0 days */
+export function termClassOf(days: number): TermClass | null {
+  for (let i = TERM_CLASSES.length - 1; i >= 0; i--) if (days >= TERM_CLASSES[i].fromDays) return TERM_CLASSES[i];
+  return null;
+}
+
 /* ------------------------------------------------------------------ the week axis */
 
 /** fertilization, in conventional (last-menstrual-period) weeks; the timeline starts here */
@@ -559,6 +583,7 @@ export const FETAL_STAGES: Stage[] = [
     id: 'fetal.term', title: 'Term', from: 37, to: 40,
     points: [
       'From week 37 the pregnancy is called term. Birth normally happens over a spread of weeks around week 40, not on one date ([[phys.labor]], [[find.signs-of-labor]]).',
+      TERM_DEFINITIONS_TEXT,
       'The fetus is ready for the change at birth, when the lungs fill with air and the fetal shunts start to close ([[anat.fetal-circulation]]).',
       'This timeline draws birth at week 40 only to have one place to put it.',
     ],
@@ -706,6 +731,75 @@ export function snapshot(position: number): Snapshot {
 }
 
 /** positions offered as jump buttons */
+/* ------------------------------------------------------------------ where the top of the uterus is felt */
+
+/**
+ * Height of the top of the uterus (the fundus) above the pubic symphysis, in centimetres, at the classic landmarks for one fetus:
+ * just above the pubic symphysis at about 12 weeks, midway to the umbilicus at about 16, at the umbilicus at about 20,
+ * then roughly one centimetre per week up to the xiphoid process at about 36 weeks, and often a little lower in the last weeks
+ * as the presenting part settles into the pelvis. After birth it is at about the umbilicus, falls day by day, and can no
+ * longer be felt above the pubic symphysis after about two weeks.
+ */
+export const FUNDUS_SYMPHYSIS_WEEK = 12;
+export const FUNDUS_UMBILICUS_WEEK = 20;
+export const FUNDUS_XIPHOID_WEEK = 36;
+/** approximate heights of the two upper landmarks above the pubic symphysis, in centimetres (the symphysis itself is 0) */
+export const UMBILICUS_HEIGHT_CM = 20;
+export const XIPHOID_HEIGHT_CM = 36;
+/** week -> centimetres above the pubic symphysis; negative while the uterus is still, or again, inside the pelvis */
+const FUNDUS_POINTS: [number, number][] = [
+  [FIRST_POSITION, -6], [8, -4], [FUNDUS_SYMPHYSIS_WEEK, 0], [16, UMBILICUS_HEIGHT_CM / 2], [FUNDUS_UMBILICUS_WEEK, UMBILICUS_HEIGHT_CM],
+  [FUNDUS_XIPHOID_WEEK, XIPHOID_HEIGHT_CM], [TERM_WEEK, XIPHOID_HEIGHT_CM - 2],
+  // after birth: one week (about midway between umbilicus and symphysis), two weeks (back at the symphysis), then inside the pelvis
+  [TERM_WEEK + 1, UMBILICUS_HEIGHT_CM / 2], [TERM_WEEK + 2, 0], [TERM_WEEK + 6, -5], [LAST_POSITION, -6],
+];
+
+export interface Fundus {
+  /** approximate height above the pubic symphysis in centimetres; below zero while the uterus is inside the pelvis */
+  heightCm: number;
+  /** whether the top of the uterus can be felt through the abdominal wall */
+  palpable: boolean;
+  /** where it is, in words */
+  where: string;
+}
+
+export function fundusAt(position: number): Fundus {
+  const p = clampPosition(position);
+  let heightCm = FUNDUS_POINTS[FUNDUS_POINTS.length - 1][1];
+  for (let i = 1; i < FUNDUS_POINTS.length; i++) {
+    const [w0, h0] = FUNDUS_POINTS[i - 1], [w1, h1] = FUNDUS_POINTS[i];
+    if (p <= w1) { heightCm = h0 + ((h1 - h0) * (p - w0)) / (w1 - w0); break; }
+  }
+  heightCm = Math.round(heightCm * 10) / 10;
+  const after = p - TERM_WEEK;
+  let where: string;
+  if (after >= 3) where = 'Inside the pelvis again and not felt through the abdomen. The uterus is close to its size before pregnancy by about six weeks after birth.';
+  else if (after === 2) where = 'Back down at the pubic symphysis: by about two weeks after birth it can no longer be felt through the abdomen.';
+  else if (after === 1) where = 'About midway between the umbilicus and the pubic symphysis. Just after birth it is at about the umbilicus, and it comes down a little every day.';
+  else if (p < FUNDUS_SYMPHYSIS_WEEK) where = 'Still inside the pelvis: the uterus cannot yet be felt through the abdomen.';
+  else if (p <= 13) where = 'Just above the pubic symphysis, where it can first be felt through the abdomen.';
+  else if (p <= 18) where = p === 16 ? 'About midway between the pubic symphysis and the umbilicus.' : 'Between the pubic symphysis and the umbilicus.';
+  else if (p <= 21) where = 'At about the umbilicus.';
+  else if (p <= 34) where = `Above the umbilicus, about ${Math.round(heightCm)} centimetres above the pubic symphysis: from here to week 36 the height in centimetres is close to the number of weeks.`;
+  else if (p <= 37) where = 'At about the xiphoid process (the lower end of the breastbone), the highest it reaches.';
+  else where = 'A little lower than at week 36: in the last weeks it often drops as the baby settles into the pelvis.';
+  // at 12 weeks the top has just risen above the pubic bone and can be felt; two weeks after birth it has just sunk behind it and cannot
+  return { heightCm, palpable: p <= TERM_WEEK ? heightCm >= 0 : heightCm > 0, where };
+}
+
+export const FUNDUS_LANDMARKS: string[] = [
+  'About week 12: just above the pubic symphysis.',
+  'About week 16: midway between the pubic symphysis and the umbilicus.',
+  'About week 20: at the umbilicus.',
+  'Weeks 20 to 36: roughly one centimetre higher each week.',
+  'About week 36: at the xiphoid process.',
+  'Last weeks: often a little lower again.',
+  'After birth: at about the umbilicus, lower every day, and not felt after about two weeks.',
+];
+
+export const FUNDUS_NOTE =
+  'Typical landmarks for one fetus. They shift with body build, the amount of fluid, the position of the baby and a full bladder, and people differ. In practice the height is measured with a tape from the pubic symphysis and followed over time; a single reading cannot date a pregnancy.';
+
 export const JUMPS: { label: string; position: number }[] = [
   { label: 'Conception', position: FIRST_POSITION },
   { label: 'Week 12', position: 12 },

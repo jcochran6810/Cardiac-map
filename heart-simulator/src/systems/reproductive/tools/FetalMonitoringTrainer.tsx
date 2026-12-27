@@ -7,7 +7,8 @@ import { useGraph } from '@/platform/ui/useGraph';
 import { SOURCE_BY_ID } from '@/platform/sources/register';
 import {
   BASELINE_EXPLORE_MAX, BASELINE_EXPLORE_MIN, BASELINE_NORMAL_MAX, BASELINE_NORMAL_MIN, BASELINE_STEP, CONTRACTIONS_MAX, DECELERATION_TEACHING,
-  EXPLORE_DEFAULT, FHR_AXIS_MAX, FHR_AXIS_MIN, INTRO, MODEL_LIMITS, PRACTICE_STRIPS, SCOPE_NOTE, SOURCES, STEPS, STEP_BY_ID, STRIP_SECONDS,
+  EXPLORE_DEFAULT, FHR_AXIS_MAX, FHR_AXIS_MIN, FHR_GRID_MAJOR_BPM, FHR_GRID_MINOR_BPM, INTRO, MODEL_LIMITS, PAPER_BPM_PER_CM, PAPER_CM_PER_MINUTE,
+  PRACTICE_STRIPS, SCOPE_NOTE, SOURCES, STEPS, STEP_BY_ID, STRIP_SECONDS, TIME_GRID_MINOR_S,
   clock, describeStrip, descriptionComplete, generateStrip, markDescription, summarizeTrace,
   type DecelerationType, type Description, type StepId, type Strip, type StripParams, type Variability,
 } from '../lib/fetalMonitoring';
@@ -23,10 +24,13 @@ const C_LABEL = '#94a3b8';
 const C_GUIDE = '#e2e8f0';
 
 const W = 720, LEFT = 34, RIGHT = 8;
-const FHR_TOP = 14, FHR_H = 200, GAP = 22, TOCO_H = 70;
+const PLOT_W = W - LEFT - RIGHT;
+// The heart-rate grid keeps the proportions of North American paper (3 cm per minute across, 30 beats per minute to the centimetre up),
+// so a small square (10 seconds by 10 beats per minute) is one and a half times as wide as it is tall, as on the paper.
+const PX_PER_CM = PLOT_W / ((STRIP_SECONDS / 60) * PAPER_CM_PER_MINUTE);
+const FHR_TOP = 14, FHR_H = Math.round(((FHR_AXIS_MAX - FHR_AXIS_MIN) / PAPER_BPM_PER_CM) * PX_PER_CM), GAP = 22, TOCO_H = 76;
 const TOCO_TOP = FHR_TOP + FHR_H + GAP;
 const H = TOCO_TOP + TOCO_H + 20;
-const PLOT_W = W - LEFT - RIGHT;
 
 const xOf = (seconds: number) => LEFT + (seconds / STRIP_SECONDS) * PLOT_W;
 const yFhr = (bpm: number) => FHR_TOP + ((FHR_AXIS_MAX - bpm) / (FHR_AXIS_MAX - FHR_AXIS_MIN)) * FHR_H;
@@ -38,13 +42,16 @@ function StripDrawing({ strip, name, guides }: { strip: Strip; name: string; gui
   const minutes: number[] = [];
   for (let m = 0; m <= STRIP_SECONDS / 60; m++) minutes.push(m);
   const rates: number[] = [];
-  for (let r = FHR_AXIS_MIN; r <= FHR_AXIS_MAX; r += 10) rates.push(r);
+  for (let r = FHR_AXIS_MIN; r <= FHR_AXIS_MAX; r += FHR_GRID_MINOR_BPM) rates.push(r);
+  const isMajor = (r: number) => (r - FHR_AXIS_MIN) % FHR_GRID_MAJOR_BPM === 0;
+  const minorTimes: number[] = [];
+  for (let t = TIME_GRID_MINOR_S; t < STRIP_SECONDS; t += TIME_GRID_MINOR_S) if (t % 60 !== 0) minorTimes.push(t);
   const fhrPath = useMemo(() => pathOf(strip.t, strip.fhr, yFhr), [strip]);
   const tocoPath = useMemo(() => pathOf(strip.t, strip.toco, yToco), [strip]);
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img"
-      aria-label={`${name}: synthetic strip, 10 minutes. Fetal heart rate trace above, contraction trace below. The table under the drawing gives the same traces as numbers.`}
+      aria-label={`${name}: synthetic strip, 10 minutes. Fetal heart rate trace above on a grid from ${FHR_AXIS_MIN} to ${FHR_AXIS_MAX} beats per minute, contraction trace below on a relative scale from 0 to 100. The table under the drawing gives the same traces as numbers.`}
     >
       {/* normal baseline range, as a faint band */}
       <rect x={LEFT} y={yFhr(BASELINE_NORMAL_MAX)} width={PLOT_W} height={yFhr(BASELINE_NORMAL_MIN) - yFhr(BASELINE_NORMAL_MAX)} fill="#0f766e" opacity={0.14} />
@@ -53,25 +60,29 @@ function StripDrawing({ strip, name, guides }: { strip: Strip; name: string; gui
         <g key={m}>
           <line x1={xOf(m * 60)} x2={xOf(m * 60)} y1={FHR_TOP} y2={FHR_TOP + FHR_H} stroke={C_GRID_MAJOR} strokeWidth={0.75} />
           <line x1={xOf(m * 60)} x2={xOf(m * 60)} y1={TOCO_TOP} y2={TOCO_TOP + TOCO_H} stroke={C_GRID_MAJOR} strokeWidth={0.75} />
-          {m < 10 && [1, 2, 3].map((q) => (
-            <line key={q} x1={xOf(m * 60 + q * 15)} x2={xOf(m * 60 + q * 15)} y1={FHR_TOP} y2={TOCO_TOP + TOCO_H} stroke={C_GRID} strokeWidth={0.4} />
-          ))}
           <text x={xOf(m * 60)} y={H - 6} fontSize={10} fill={C_LABEL} textAnchor={m === 0 ? 'start' : m === 10 ? 'end' : 'middle'}>{m} min</text>
         </g>
       ))}
+      {/* light vertical line every 10 seconds, in both channels (the gap between them is left clear) */}
+      {minorTimes.map((t) => (
+        <g key={t}>
+          <line x1={xOf(t)} x2={xOf(t)} y1={FHR_TOP} y2={FHR_TOP + FHR_H} stroke={C_GRID} strokeWidth={0.4} />
+          <line x1={xOf(t)} x2={xOf(t)} y1={TOCO_TOP} y2={TOCO_TOP + TOCO_H} stroke={C_GRID} strokeWidth={0.4} />
+        </g>
+      ))}
+      {/* light horizontal line every 10 beats per minute, heavy line and number every 30 */}
       {rates.map((r) => (
         <g key={r}>
-          <line x1={LEFT} x2={W - RIGHT} y1={yFhr(r)} y2={yFhr(r)} stroke={r % 30 === 10 ? C_GRID_MAJOR : C_GRID} strokeWidth={r % 30 === 10 ? 0.75 : 0.4} />
-          {r % 30 === 10 && <text x={LEFT - 4} y={yFhr(r) + 3.5} fontSize={10} fill={C_LABEL} textAnchor="end">{r}</text>}
+          <line x1={LEFT} x2={W - RIGHT} y1={yFhr(r)} y2={yFhr(r)} stroke={isMajor(r) ? C_GRID_MAJOR : C_GRID} strokeWidth={isMajor(r) ? 0.75 : 0.4} />
+          {isMajor(r) && <text x={LEFT - 4} y={yFhr(r) + 3.5} fontSize={10} fill={C_LABEL} textAnchor="end">{r}</text>}
         </g>
       ))}
       {[0, 25, 50, 75, 100].map((v) => (
-        <line key={v} x1={LEFT} x2={W - RIGHT} y1={yToco(v)} y2={yToco(v)} stroke={v % 50 === 0 ? C_GRID_MAJOR : C_GRID} strokeWidth={v % 50 === 0 ? 0.75 : 0.4} />
+        <g key={v}>
+          <line x1={LEFT} x2={W - RIGHT} y1={yToco(v)} y2={yToco(v)} stroke={v % 50 === 0 ? C_GRID_MAJOR : C_GRID} strokeWidth={v % 50 === 0 ? 0.75 : 0.4} />
+          <text x={LEFT - 4} y={yToco(v) + 3.5} fontSize={10} fill={C_LABEL} textAnchor="end">{v}</text>
+        </g>
       ))}
-      <text x={LEFT + 4} y={FHR_TOP + 11} fontSize={10} fill={C_LABEL}>Fetal heart rate, beats per minute</text>
-      <text x={LEFT + 4} y={TOCO_TOP + 11} fontSize={10} fill={C_LABEL}>Contractions, relative units</text>
-      <text x={W - RIGHT - 4} y={FHR_TOP + 11} fontSize={10} fill="#fcd34d" textAnchor="end" fontWeight={600}>SYNTHETIC: not a patient trace</text>
-
       {/* timing guides: the peak of each contraction carried up through the heart rate trace, and the lowest point of each fall */}
       {guides && strip.contractions.map((c, i) => (
         <line key={`c${i}`} x1={xOf(c.peak)} x2={xOf(c.peak)} y1={FHR_TOP} y2={TOCO_TOP + TOCO_H} stroke={C_GUIDE} strokeWidth={0.9} strokeDasharray="4 3" />
@@ -83,6 +94,13 @@ function StripDrawing({ strip, name, guides }: { strip: Strip; name: string; gui
 
       <path d={fhrPath} fill="none" stroke={C_FHR} strokeWidth={1.3} strokeLinejoin="round" />
       <path d={tocoPath} fill="none" stroke={C_TOCO} strokeWidth={1.3} strokeLinejoin="round" />
+
+      {/* channel names last, on a wide dark outline that also closes the gaps between words, so that no grid line or timing guide runs through them */}
+      <g fontSize={10} stroke="#020617" strokeWidth={7} strokeLinejoin="round" paintOrder="stroke">
+        <text x={LEFT + 4} y={FHR_TOP + 11} fill={C_LABEL}>Fetal heart rate, beats per minute</text>
+        <text x={LEFT + 4} y={TOCO_TOP + 11} fill={C_LABEL}>Contractions, relative units</text>
+        <text x={W - RIGHT - 4} y={FHR_TOP + 11} fill="#fcd34d" textAnchor="end" fontWeight={600}>SYNTHETIC: not a patient trace</text>
+      </g>
     </svg>
   );
 }
@@ -104,8 +122,12 @@ function StripFigure({ strip, name, guides, guidesAllowed, onGuides }: { strip: 
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-5" style={{ background: C_FHR }} aria-hidden />Fetal heart rate</span>
         <span className="flex items-center gap-1.5"><span className="h-0.5 w-5" style={{ background: C_TOCO }} aria-hidden />Contractions</span>
         <span className="flex items-center gap-1.5"><span className="h-3 w-5 rounded-sm bg-teal-700/40" aria-hidden />110 to 160 band</span>
-        <span>Small squares: 15 seconds by 10 beats per minute</span>
+        <span>Small squares: {TIME_GRID_MINOR_S} seconds by {FHR_GRID_MINOR_BPM} beats per minute</span>
       </div>
+      <p className="mt-1 text-[11px] leading-snug text-slate-400">
+        Grid: North American paper convention, {PAPER_CM_PER_MINUTE} cm per minute and {FHR_AXIS_MIN} to {FHR_AXIS_MAX} beats per minute ({PAPER_BPM_PER_CM} to the centimetre), with a heavy line every minute and every {FHR_GRID_MAJOR_BPM} beats.
+        Paper elsewhere often runs at 1 cm per minute on a 50 to 210 scale, which makes the same trace look steeper and more crowded.
+      </p>
       <div className="mt-2 flex min-h-[28px] items-center gap-2 text-sm text-slate-200">
         <input id={guideId} type="checkbox" className="h-4 w-4 accent-sky-500" checked={guides && guidesAllowed} disabled={!guidesAllowed} onChange={(e) => onGuides(e.target.checked)} />
         <label htmlFor={guideId} className={guidesAllowed ? '' : 'text-slate-500'}>
