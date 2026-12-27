@@ -19,9 +19,9 @@ Questions: bank items + lesson check questions (the floor counts both).
 
 | Module | Readiness | Atlas | Pages, all kinds (A / P / F) | Conditions (floor 25) | Dx + devices (floor 15) | Drugs | Courses (lessons) | Cases (10) | Questions (100) | Tools (3) | Flowcharts (nodes) | Clinical review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cardiovascular (CardioSim) | released | ✅ own 3D heart; 🟡 body atlas heart has no ventricular surface | ✅ CardioSim library | ✅ 43 | ✅ | ✅ medication cards with doses | ✅ 8 | ✅ 47 (simulator) | ✅ quiz + rhythm trainer | ✅ 8 | ✅ 43 | library reviewed at release; flowcharts draft |
-| Respiratory | preview | 🟡 airway tree only; no lung surface or lobes | 101 (13 / 14 / 15) | ✅ 27 | ✅ 18 + 8 | 6 | ✅ 6 (41) | ✅ 10 | ✅ 110 + 123 | ✅ 5 | ✅ 27 (356) | none |
-| Nervous | preview | 🟡 brain, eyes; no spinal cord or peripheral nerves | 97 (14 / 14 / 15) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (341) | none |
+| Cardiovascular (CardioSim) | released | ✅ own 3D heart; 🟡 body atlas: heart walls, valves and vessels, simplified | ✅ CardioSim library | ✅ 43 | ✅ | ✅ medication cards with doses | ✅ 8 | ✅ 47 (simulator) | ✅ quiz + rhythm trainer | ✅ 8 | ✅ 43 | library reviewed at release; flowcharts draft |
+| Respiratory | preview | 🟡 airway tree, diaphragm, five lung lobes (lobes from a second donor, fitted); no segments or pleura | 101 (13 / 14 / 15) | ✅ 27 | ✅ 18 + 8 | 6 | ✅ 6 (41) | ✅ 10 | ✅ 110 + 123 | ✅ 5 | ✅ 27 (356) | none |
+| Nervous | preview | 🟡 brain, cerebellum, brainstem, ventricles, eyes, spinal cord (cord from a second donor, fitted); no peripheral nerves | 97 (14 / 14 / 15) | ✅ 28 | ✅ 16 + 2 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (341) | none |
 | Renal / urinary | preview | 🟡 kidneys, ureters, bladder | 95 (14 / 13 / 14) | ✅ 28 | ✅ 17 + 1 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (379) | none |
 | Digestive | preview | 🟡 organs (liver as segments) | 96 (14 / 14 / 14) | ✅ 28 | ✅ 18 + 0 | 8 | ✅ 6 (37) | ✅ 10 | ✅ 70 + 111 | ✅ 3 | ✅ 28 (358) | none |
 | Muscular | preview | ✅ muscles layer | 92 (14 / 13 / 13) | ✅ 28 | ✅ 16 + 1 | 7 | ✅ 6 (36) | ✅ 10 | ✅ 79 + 108 | ✅ 3 | ✅ 28 (294) | none |
@@ -56,15 +56,15 @@ Module-specific gaps:
 
 | Module | Still lacks |
 | --- | --- |
-| Respiratory | Lung lobes and segments (no lung surface at all on the male body); outgoing links to the ten newer modules (written before they existed: 0 links into them). |
-| Nervous | Spinal cord on the male body and peripheral nerves outside the head in either body. |
+| Respiratory | Lung segments and pleura (the five lobes are a second donor's, fitted to this body); outgoing links to the ten newer modules (written before they existed: 0 links into them). |
+| Nervous | Peripheral nerves, nerve roots and cauda equina (the spinal cord is a second donor's, fitted to this body's canal). |
 | Renal / urinary | Kidney interior (cortex, medulla, nephron) is not modelled; the nephron is drawn only inside the tools. |
 | Digestive | No device topics (all 18 are procedures); liver is shown as segments only. |
 | Endocrine | No thyroid or parathyroids in the model; the gonads are listed for both sexes when the system is picked. |
-| Lymphatic / immune | Lymph nodes on the male body and lymphatic vessels in either body. |
+| Lymphatic / immune | Lymph nodes and lymphatic vessels. |
 | Reproductive | One body (male donor): female organs are listed with links, not shown in 3D; no pregnancy model (owner decision, `ANATOMY_ASSET_REGISTER.md` §3). |
 | Hematology & Lab Medicine | Lab definitions (93 tests, 10 panels) are draft like the rest; no reference-interval review per population. |
-| Muscular, skeletal, integumentary | Atlas layers exist; no module-specific gaps beyond the shared list. |
+| Muscular, skeletal, integumentary | Atlas layers exist. The dataset has no facial or chewing muscles and lacks latissimus dorsi, rectus abdominis, internal oblique, transversus abdominis, quadratus lumborum and multifidus; no coccyx or ear ossicles. |
 
 ## Technical parity (platform features every module gets)
 

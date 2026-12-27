@@ -2,7 +2,8 @@
  *
  * - Pages: network first (always the latest release when online), cached copy when offline.
  * - Build files (/_next/static, content-hashed): cache first.
- * - 3D heart models (~6 MB): cache first, kept across releases so updates don't re-download them.
+ * - 3D models (heart ~6 MB, body atlas ~6 MB): cache first, kept across releases so updates don't re-download them.
+ *   A rebuilt model is requested with a new ?v= version; storing it removes the older copy of that file.
  * - Everything else from this site: served from cache, refreshed in the background.
  * Registered as /sw.js?v=<build id>; each release gets its own cache and drops the previous one.
  */
@@ -47,8 +48,26 @@ async function cacheFirst(request, name) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const res = await fetch(request);
-  if (cacheable(res)) cache.put(request, res.clone());
+  if (cacheable(res)) {
+    await cache.put(request, res.clone());
+    if (name === MODELS) dropOtherVersions(cache, request).catch(() => undefined);
+  }
   return res;
+}
+
+// A rebuilt model keeps its path and changes its ?v= version. Once the new copy is stored, older copies of the
+// same file are removed, so a device holds one version of each model.
+async function dropOtherVersions(cache, request) {
+  const url = new URL(request.url);
+  const keys = await cache.keys();
+  await Promise.all(
+    keys
+      .filter((k) => {
+        const other = new URL(k.url);
+        return other.pathname === url.pathname && other.search !== url.search;
+      })
+      .map((k) => cache.delete(k)),
+  );
 }
 
 async function staleWhileRevalidate(request) {
@@ -92,7 +111,10 @@ self.addEventListener('message', (event) => {
         if (await cache.match(url.href)) return;
         try {
           const res = await fetch(url.href);
-          if (cacheable(res)) await cache.put(url.href, res);
+          if (cacheable(res)) {
+            await cache.put(url.href, res);
+            if (cacheFor(url) === MODELS) await dropOtherVersions(cache, { url: url.href });
+          }
         } catch { /* offline: try again next visit */ }
       }),
     ),

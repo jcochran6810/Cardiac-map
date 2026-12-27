@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { LAYER_IDS, SYSTEM_IDS, type LayerId, type SystemId } from '@/platform/registry/types';
-import { ATLAS, BODY_LAYERS, LAYERS_OF_SYSTEM, PART_COLOR, SYSTEM_ANCHOR, layerUrl, type LayerSet } from './atlasData';
+import { ATLAS, BODY_LAYERS, LAYERS_OF_SYSTEM, PART_BY_KEY, PART_COLOR, PART_OPACITY, SYSTEM_ANCHOR, layerUrl, type LayerSet } from './atlasData';
 
 export type AtlasView = 'front' | 'back' | 'left' | 'right';
 export interface BodySceneApi { view: (v: AtlasView) => void; zoom: (factor: number) => void }
@@ -24,22 +24,27 @@ function homeDistance(width: number, height: number, body: number): number {
 }
 const GREY = new THREE.Color('#3b4252');
 
-function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId | null; skinGhost: boolean; onPick: (s: SystemId) => void }) {
+/** which part of the model a clicked mesh is: the nearest named node that the manifest lists */
+function partKeyOf(layer: LayerId, o: THREE.Object3D | null): string | undefined {
+  for (let p = o; p; p = p.parent) if (PART_BY_KEY[`${layer}/${p.name}`]) return `${layer}/${p.name}`;
+  return undefined;
+}
+
+function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId | null; skinGhost: boolean; onPick: (s: SystemId, part?: string) => void }) {
   const gltf = useGLTF(layerUrl(id));
   const invalidate = useThree((s) => s.invalidate);
   // one material per part, so a system can be lit or dimmed on its own
   const parts = useMemo(() => {
-    const out: { mesh: THREE.Mesh; base: THREE.Color; mat: THREE.MeshStandardMaterial }[] = [];
+    const out: { mesh: THREE.Mesh; base: THREE.Color; mat: THREE.MeshStandardMaterial; opacity: number }[] = [];
     gltf.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      let name = mesh.name;
-      for (let p: THREE.Object3D | null = mesh; p && !PART_COLOR[`${id}/${name}`]; p = p.parent) name = p.name;
-      const base = new THREE.Color(PART_COLOR[`${id}/${name}`] ?? '#b0b0b0');
+      const key = partKeyOf(id, mesh) ?? '';
+      const base = new THREE.Color(PART_COLOR[key] ?? '#b0b0b0');
       if (!mesh.geometry.attributes.normal) mesh.geometry.computeVertexNormals();
       const mat = new THREE.MeshStandardMaterial({ color: base.clone(), roughness: 0.62, metalness: 0.02, });
       mesh.material = mat;
-      out.push({ mesh, base, mat });
+      out.push({ mesh, base, mat, opacity: PART_OPACITY[key] ?? 1 });
     });
     return out;
   }, [gltf, id]);
@@ -47,15 +52,17 @@ function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId 
   useEffect(() => {
     const lit = focus ? LAYERS_OF_SYSTEM[focus].indexOf(id) >= 0 : false;
     const ghost = id === 'integumentary' && skinGhost;
-    parts.forEach(({ mesh, base, mat }) => {
+    parts.forEach(({ mesh, base, mat, opacity }) => {
       mat.color.copy(base);
       mat.emissive.set('#000000');
       if (focus && lit) mat.emissive.copy(base).multiplyScalar(0.35);
       else if (focus) mat.color.lerp(GREY, 0.6);
-      mat.transparent = ghost;
-      mat.opacity = ghost ? (lit ? 0.4 : 0.13) : 1;
+      // see-through parts (the lungs) are drawn after the solid ones and before the ghosted skin
+      const glass = opacity < 1;
+      mat.transparent = ghost || glass;
+      mat.opacity = ghost ? (lit ? 0.4 : 0.13) : opacity;
       mat.depthWrite = !ghost;
-      mesh.renderOrder = ghost ? 10 : 0;
+      mesh.renderOrder = ghost ? 10 : glass ? 5 : 0;
       // a see-through skin must not swallow the click meant for the organ under it
       mesh.raycast = ghost ? () => undefined : THREE.Mesh.prototype.raycast;
       mat.needsUpdate = true;
@@ -68,7 +75,7 @@ function Layer({ id, focus, skinGhost, onPick }: { id: LayerId; focus: SystemId 
   return (
     <primitive
       object={gltf.scene}
-      onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onPick(id); }}
+      onClick={(e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onPick(id, partKeyOf(id, e.object)); }}
     />
   );
 }
@@ -119,10 +126,11 @@ function Rig({ api, anchors, onFrame }: { api: React.Ref<BodySceneApi>; anchors:
 
 /**
  * The 3D body. Renders on demand (only when something moves), so it costs nothing while the learner reads.
- * Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move; clicking a part picks its system.
+ * Drag to turn, pinch or scroll to zoom, two fingers or right-drag to move; clicking a part picks its system and
+ * names the part.
  */
 export default function BodyScene({ layers, focus, onPick, api, anchors, onFrame, label }: {
-  layers: LayerSet; focus: SystemId | null; onPick: (s: SystemId) => void;
+  layers: LayerSet; focus: SystemId | null; onPick: (s: SystemId, part?: string) => void;
   api: React.Ref<BodySceneApi>; anchors: React.MutableRefObject<AnchorScreen>; onFrame: () => void; label: string;
 }) {
   const on = LAYER_IDS.filter((id) => layers[id] && BODY_LAYERS.indexOf(id) >= 0);

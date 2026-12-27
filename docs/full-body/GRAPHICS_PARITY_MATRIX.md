@@ -6,11 +6,11 @@ in `baseline/`. **Nothing listed as 🟡 or ⬜ counts as finished graphics.**
 
 | Capability | CardioSim heart | Body atlas (all systems) | Respiratory module |
 | --- | --- | --- | --- |
-| Licensed, attributed anatomy | 🟡 source not recorded (owner action) | ✅ BodyParts3D 4.0, CC BY 4.0 | uses the atlas |
-| Whole organ at teaching detail | ✅ | 🟡 orientation level; simplified meshes | ⬜ no lung surface, lobes or segments in the dataset |
+| Licensed, attributed anatomy | 🟡 source not recorded (owner action) | ✅ BodyParts3D 4.0 and, for lungs and spinal cord, the Human Reference Atlas; both CC BY 4.0 | uses the atlas |
+| Whole organ at teaching detail | ✅ | 🟡 orientation level; simplified meshes | 🟡 five lobes from a second donor, fitted to this body; no segments, no pleura |
 | Layers / peel-away | ✅ external, sectioned, x-ray | ✅ skin, muscles, skeleton, organs, per-layer toggles | — |
 | Labels with leader lines | ✅ per structure | ✅ per system (12) | ⬜ per structure |
-| Select a structure → its page | ✅ | 🟡 a part selects its *system* | ⬜ |
+| Select a structure → its page | ✅ | 🟡 a part names itself and selects its *system* | 🟡 a lobe names itself; no page per lobe |
 | Highlight from a page ("show me") | ✅ | ⬜ | ⬜ |
 | Animation tied to physiology | ✅ beat, conduction, flow | ⬜ | ⬜ (breathing, airflow not animated in 3D) |
 | Pathology shown on the model | ✅ territories, activation | ⬜ | ⬜ |
@@ -21,7 +21,8 @@ in `baseline/`. **Nothing listed as 🟡 or ⬜ counts as finished graphics.**
 
 ## What it would take to reach parity for respiratory
 
-1. A segmented lung model (lobes, segments, pleura) with a compatible licence — see `ANATOMY_ASSET_REGISTER.md` §3.
+1. Lung segments and pleura with a compatible licence (lobes were added on 2026-12-27, from a second donor) — see
+   `ANATOMY_ASSET_REGISTER.md` §1 and §3.
 2. Structure-level labels and selection wired to the `anat.*` pages (the contract exists: atlas part id ↔ page id).
 3. A breathing animation driven by the ventilator / spirometry models (diaphragm and chest wall motion).
 4. Pathology overlays (pneumothorax, effusion, consolidation) authored and reviewed.

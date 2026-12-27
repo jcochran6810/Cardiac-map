@@ -1,6 +1,6 @@
 {
- "source": "BodyParts3D 4.0",
- "attribution": "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International",
+ "source": "BodyParts3D 4.0; lungs and spinal cord from the Human Reference Atlas (Visible Human Male)",
+ "attribution": "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International. Lungs and spinal cord: Browne K, Schlehlein H. 3D Reference Organ Set for Male, v1.10 (HuBMAP CCF 3D Reference Object Library, doi:10.48539/HBM833.WZWN.425), CC BY 4.0, built from the Visible Human Male (U.S. National Library of Medicine); reshaped to fit this body.",
  "license": "CC BY 4.0",
  "units": "metres, Y up, the body faces +Z, anatomical left is +X",
  "height": 1.7195,
@@ -11,30 +11,56 @@
     {
      "id": "skin",
      "label": "Skin",
-     "elements": 5,
-     "sourceTriangles": 235170,
-     "triangles": 39999,
+     "source": "BodyParts3D 4.0",
+     "elements": 2,
+     "sourceTriangles": 206292,
+     "triangles": 70000,
      "center": [
-      -0.0,
-      0.8648,
-      -0.0
+      -0.0001,
+      0.8597,
+      0.0
      ],
      "min": [
-      -0.3335,
-      -0.0002,
-      -0.146
+      -0.3337,
+      -0.0001,
+      -0.1461
      ],
      "max": [
-      0.3334,
-      1.7298,
-      0.146
+      0.3335,
+      1.7195,
+      0.1461
      ],
      "elementNames": [
       "external ear",
+      "skin"
+     ]
+    },
+    {
+     "id": "hair",
+     "label": "Hair",
+     "source": "BodyParts3D 4.0",
+     "elements": 3,
+     "sourceTriangles": 28878,
+     "triangles": 20000,
+     "center": [
+      -0.0003,
+      1.2865,
+      -0.0223
+     ],
+     "min": [
+      -0.0826,
+      0.8434,
+      -0.1312
+     ],
+     "max": [
+      0.082,
+      1.7297,
+      0.0865
+     ],
+     "elementNames": [
       "eyebrow",
       "hair of head",
-      "pubic hair",
-      "skin"
+      "pubic hair"
      ]
     }
    ]
@@ -45,26 +71,26 @@
     {
      "id": "muscles",
      "label": "Skeletal muscles",
-     "elements": 431,
-     "sourceTriangles": 2367096,
-     "triangles": 380766,
+     "source": "BodyParts3D 4.0",
+     "elements": 424,
+     "sourceTriangles": 2336082,
+     "triangles": 379999,
      "center": [
       0.0006,
-      0.8102,
+      0.8104,
       0.0002
      ],
      "min": [
       -0.3187,
-      0.0053,
+      0.0055,
       -0.1253
      ],
      "max": [
       0.32,
-      1.6151,
+      1.6153,
       0.1257
      ],
      "elementNames": [
-      "",
       "abdominal part of left pectoralis major",
       "abdominal part of right pectoralis major",
       "abductor digiti minimi of left foot",
@@ -91,14 +117,13 @@
       "flexor digiti minimi brevis of left hand",
       "flexor digiti minimi brevis of right foot",
       "flexor digiti minimi brevis of right hand",
-      "flexor retinaculum of left wrist",
-      "flexor retinaculum of right wrist",
       "fourth lumbrical of left foot",
       "fourth lumbrical of right foot",
       "humeral head of left flexor carpi ulnaris",
       "humeral head of left pronator teres",
       "humeral head of right flexor carpi ulnaris",
       "humeral head of right pronator teres",
+      "inferior oblique part of left longus colli",
       "innermost intercostal muscle",
       "internal intercostal muscle",
       "lateral head of left flexor hallucis brevis",
@@ -116,11 +141,11 @@
       "left adductor magnus",
       "left adductor minimus",
       "left anconeus",
+      "left aryepiglotticus",
       "left brachialis",
       "left brachioradialis",
       "left cervical rotator",
       "left coccygeus",
-      "left common tendinous ring",
       "left coracobrachialis",
       "left digastric",
       "left extensor carpi radialis brevis",
@@ -161,7 +186,6 @@
       "left iliocostalis cervicis",
       "left iliocostalis lumborum",
       "left iliocostalis thoracis",
-      "left iliotibial tract",
       "left inferior oblique",
       "left inferior pharyngeal constrictor",
       "left inferior rectus",
@@ -198,7 +222,6 @@
       "left posterior crico-arytenoid",
       "left pronator quadratus",
       "left psoas major",
-      "left pterygomandibular raphe",
       "left pubococcygeus",
       "left puborectalis",
       "left quadratus femoris",
@@ -251,7 +274,6 @@
       "left vastus lateralis",
       "left vastus medialis",
       "left vocalis",
-      "linea alba",
       "long head of left biceps brachii",
       "long head of left biceps femoris",
       "long head of left triceps brachii",
@@ -269,11 +291,12 @@
       "oblique head of left adductor pollicis",
       "oblique head of right adductor hallucis",
       "oblique head of right adductor pollicis",
+      "oblique part of left cricothyroid",
+      "oblique part of right cricothyroid",
       "opponens digiti minimi of left foot",
       "opponens digiti minimi of left hand",
       "opponens digiti minimi of right foot",
       "opponens digiti minimi of right hand",
-      "pharyngeal raphe",
       "right abductor hallucis",
       "right abductor pollicis brevis",
       "right abductor pollicis longus",
@@ -282,11 +305,11 @@
       "right adductor magnus",
       "right adductor minimus",
       "right anconeus",
+      "right aryepiglotticus",
       "right brachialis",
       "right brachioradialis",
       "right cervical rotator",
       "right coccygeus",
-      "right common tendinous ring",
       "right coracobrachialis",
       "right digastric",
       "right extensor carpi radialis brevis",
@@ -327,12 +350,10 @@
       "right iliocostalis cervicis",
       "right iliocostalis lumborum",
       "right iliocostalis thoracis",
-      "right iliotibial tract",
       "right inferior oblique",
       "right inferior pharyngeal constrictor",
       "right inferior rectus",
       "right infraspinatus muscle",
-      "right intermediate tendon",
       "right interspinalis thoracis",
       "right lateral crico-arytenoid",
       "right lateral rectus",
@@ -365,7 +386,6 @@
       "right posterior crico-arytenoid",
       "right pronator quadratus",
       "right psoas major",
-      "right pterygomandibular raphe",
       "right pubococcygeus",
       "right puborectalis",
       "right quadratus femoris",
@@ -445,10 +465,12 @@
       "spinalis",
       "sternocostal part of left pectoralis major",
       "sternocostal part of right pectoralis major",
+      "straight part of left cricothyroid",
+      "straight part of right cricothyroid",
       "superficial head of left flexor pollicis brevis",
       "superficial head of right flexor pollicis brevis",
-      "tendinous arch of levator ani",
-      "tendon of right levator palpebrae superioris",
+      "superficial perineal muscle",
+      "superior oblique part of left longus colli",
       "third lumbrical of left foot",
       "third lumbrical of right foot",
       "third plantar interosseous of left foot",
@@ -465,7 +487,48 @@
       "ulnar head of left pronator teres",
       "ulnar head of right flexor carpi ulnaris",
       "ulnar head of right pronator teres",
-      "uvular muscle"
+      "uvular muscle",
+      "vertical intermediate part of left longus colli"
+     ]
+    },
+    {
+     "id": "tendons",
+     "label": "Tendons, aponeuroses and fascia",
+     "source": "BodyParts3D 4.0",
+     "elements": 18,
+     "sourceTriangles": 72464,
+     "triangles": 28000,
+     "center": [
+      0.0006,
+      0.8182,
+      0.0177
+     ],
+     "min": [
+      -0.2703,
+      0.022,
+      -0.0761
+     ],
+     "max": [
+      0.2715,
+      1.6144,
+      0.1114
+     ],
+     "elementNames": [
+      "flexor retinaculum of left wrist",
+      "flexor retinaculum of right wrist",
+      "left calcaneal tendon",
+      "left common tendinous ring",
+      "left iliotibial tract",
+      "left pterygomandibular raphe",
+      "linea alba",
+      "pharyngeal raphe",
+      "right calcaneal tendon",
+      "right common tendinous ring",
+      "right iliotibial tract",
+      "right intermediate tendon",
+      "right pterygomandibular raphe",
+      "tendinous arch of levator ani",
+      "tendon of right levator palpebrae superioris"
      ]
     }
    ]
@@ -475,33 +538,30 @@
    "parts": [
     {
      "id": "skeleton",
-     "label": "Bones, cartilage and ligaments",
-     "elements": 266,
-     "sourceTriangles": 647370,
-     "triangles": 120000,
+     "label": "Bones",
+     "source": "BodyParts3D 4.0",
+     "elements": 206,
+     "sourceTriangles": 513646,
+     "triangles": 211998,
      "center": [
-      0.0008,
+      0.0007,
       0.861,
       0.0083
      ],
      "min": [
-      -0.3231,
-      0.0076,
-      -0.1187
+      -0.3233,
+      0.0075,
+      -0.1188
      ],
      "max": [
       0.3247,
-      1.7143,
-      0.1353
+      1.7144,
+      0.1354
      ],
      "elementNames": [
       "atlas",
       "axis",
       "body of sternum",
-      "check ligament of left lateral rectus",
-      "check ligament of left medial rectus",
-      "check ligament of right lateral rectus",
-      "check ligament of right medial rectus",
       "distal phalanx of left big toe",
       "distal phalanx of left fourth toe",
       "distal phalanx of left index finger",
@@ -534,36 +594,7 @@
       "fourth lumbar vertebra",
       "fourth thoracic vertebra",
       "frontal bone",
-      "hyo-epiglottic ligament",
       "hyoid bone",
-      "interosseous membrane of left forearm",
-      "interosseous membrane of left leg",
-      "interosseous membrane of right forearm",
-      "interosseous membrane of right leg",
-      "intervertebral disk",
-      "intervertebral disk of axis",
-      "intervertebral disk of eighth thoracic vertebra",
-      "intervertebral disk of eleventh thoracic vertebra",
-      "intervertebral disk of fifth cervical vertebra",
-      "intervertebral disk of fifth lumbar vertebra",
-      "intervertebral disk of fifth thoracic vertebra",
-      "intervertebral disk of first lumbar vertebra",
-      "intervertebral disk of first thoracic vertebra",
-      "intervertebral disk of fourth cervical vertebra",
-      "intervertebral disk of fourth lumbar vertebra",
-      "intervertebral disk of fourth thoracic vertebra",
-      "intervertebral disk of ninth thoracic vertebra",
-      "intervertebral disk of second lumbar vertebra",
-      "intervertebral disk of second thoracic vertebra",
-      "intervertebral disk of seventh cervical vertebra",
-      "intervertebral disk of seventh thoracic vertebra",
-      "intervertebral disk of sixth cervical vertebra",
-      "intervertebral disk of sixth thoracic vertebra",
-      "intervertebral disk of tenth thoracic vertebra",
-      "intervertebral disk of third cervical vertebra",
-      "intervertebral disk of third lumbar vertebra",
-      "intervertebral disk of third thoracic vertebra",
-      "left calcaneal tendon",
       "left calcaneus",
       "left capitate",
       "left clavicle",
@@ -572,15 +603,12 @@
       "left eleventh rib",
       "left femur",
       "left fibula",
-      "left fifth costal cartilage",
       "left fifth metacarpal bone",
       "left fifth metatarsal bone",
       "left fifth rib",
-      "left first costal cartilage",
       "left first metacarpal bone",
       "left first metatarsal bone",
       "left first rib",
-      "left fourth costal cartilage",
       "left fourth metacarpal bone",
       "left fourth metatarsal bone",
       "left fourth rib",
@@ -591,8 +619,6 @@
       "left intermediate cuneiform bone",
       "left lacrimal bone",
       "left lateral cuneiform bone",
-      "left lateral thyrohyoid ligament",
-      "left long plantar ligament",
       "left lunate",
       "left maxilla",
       "left medial cuneiform bone",
@@ -605,19 +631,14 @@
       "left radius",
       "left scaphoid",
       "left scapula",
-      "left second costal cartilage",
       "left second metacarpal bone",
       "left second metatarsal bone",
       "left second rib",
-      "left seventh costal cartilage",
       "left seventh rib",
-      "left sixth costal cartilage",
       "left sixth rib",
-      "left stylohyoid ligament",
       "left talus",
       "left temporal bone",
       "left tenth rib",
-      "left third costal cartilage",
       "left third metacarpal bone",
       "left third metatarsal bone",
       "left third rib",
@@ -627,12 +648,9 @@
       "left triquetral",
       "left twelfth rib",
       "left ulna",
-      "left vocal ligament",
       "left zygomatic bone",
       "mandible",
       "manubrium",
-      "median cricothyroid ligament",
-      "median thyrohyoid ligament",
       "middle phalanx of left fourth toe",
       "middle phalanx of left index finger",
       "middle phalanx of left little finger",
@@ -673,7 +691,6 @@
       "proximal phalanx of right second toe",
       "proximal phalanx of right third toe",
       "proximal phalanx of right thumb",
-      "right calcaneal tendon",
       "right calcaneus",
       "right capitate",
       "right clavicle",
@@ -682,15 +699,12 @@
       "right eleventh rib",
       "right femur",
       "right fibula",
-      "right fifth costal cartilage",
       "right fifth metacarpal bone",
       "right fifth metatarsal bone",
       "right fifth rib",
-      "right first costal cartilage",
       "right first metacarpal bone",
       "right first metatarsal bone",
       "right first rib",
-      "right fourth costal cartilage",
       "right fourth metacarpal bone",
       "right fourth metatarsal bone",
       "right fourth rib",
@@ -701,8 +715,6 @@
       "right intermediate cuneiform bone",
       "right lacrimal bone",
       "right lateral cuneiform bone",
-      "right lateral thyrohyoid ligament",
-      "right long plantar ligament",
       "right lunate",
       "right maxilla",
       "right medial cuneiform bone",
@@ -715,19 +727,14 @@
       "right radius",
       "right scaphoid",
       "right scapula",
-      "right second costal cartilage",
       "right second metacarpal bone",
       "right second metatarsal bone",
       "right second rib",
-      "right seventh costal cartilage",
       "right seventh rib",
-      "right sixth costal cartilage",
       "right sixth rib",
-      "right stylohyoid ligament",
       "right talus",
       "right temporal bone",
       "right tenth rib",
-      "right third costal cartilage",
       "right third metacarpal bone",
       "right third metatarsal bone",
       "right third rib",
@@ -737,7 +744,6 @@
       "right triquetral",
       "right twelfth rib",
       "right ulna",
-      "right vocal ligament",
       "right zygomatic bone",
       "sacrum",
       "second lumbar vertebra",
@@ -753,31 +759,131 @@
       "third cervical vertebra",
       "third lumbar vertebra",
       "third thoracic vertebra",
-      "thyro-epiglottic ligament",
-      "trochlea of left superior oblique",
-      "trochlea of right superior oblique",
       "twelfth thoracic vertebra",
-      "vomer"
+      "vomer",
+      "xiphoid process"
+     ]
+    },
+    {
+     "id": "cartilage",
+     "label": "Costal cartilages and intervertebral discs",
+     "source": "BodyParts3D 4.0",
+     "elements": 37,
+     "sourceTriangles": 69368,
+     "triangles": 11999,
+     "center": [
+      -0.0,
+      1.251,
+      0.0211
+     ],
+     "min": [
+      -0.1091,
+      0.973,
+      -0.0704
+     ],
+     "max": [
+      0.1091,
+      1.5291,
+      0.1125
+     ],
+     "elementNames": [
+      "intervertebral disk",
+      "intervertebral disk of axis",
+      "intervertebral disk of eighth thoracic vertebra",
+      "intervertebral disk of eleventh thoracic vertebra",
+      "intervertebral disk of fifth cervical vertebra",
+      "intervertebral disk of fifth lumbar vertebra",
+      "intervertebral disk of fifth thoracic vertebra",
+      "intervertebral disk of first lumbar vertebra",
+      "intervertebral disk of first thoracic vertebra",
+      "intervertebral disk of fourth cervical vertebra",
+      "intervertebral disk of fourth lumbar vertebra",
+      "intervertebral disk of fourth thoracic vertebra",
+      "intervertebral disk of ninth thoracic vertebra",
+      "intervertebral disk of second lumbar vertebra",
+      "intervertebral disk of second thoracic vertebra",
+      "intervertebral disk of seventh cervical vertebra",
+      "intervertebral disk of seventh thoracic vertebra",
+      "intervertebral disk of sixth cervical vertebra",
+      "intervertebral disk of sixth thoracic vertebra",
+      "intervertebral disk of tenth thoracic vertebra",
+      "intervertebral disk of third cervical vertebra",
+      "intervertebral disk of third lumbar vertebra",
+      "intervertebral disk of third thoracic vertebra",
+      "left fifth costal cartilage",
+      "left first costal cartilage",
+      "left fourth costal cartilage",
+      "left second costal cartilage",
+      "left seventh costal cartilage",
+      "left sixth costal cartilage",
+      "left third costal cartilage",
+      "right fifth costal cartilage",
+      "right first costal cartilage",
+      "right fourth costal cartilage",
+      "right second costal cartilage",
+      "right seventh costal cartilage",
+      "right sixth costal cartilage",
+      "right third costal cartilage"
+     ]
+    },
+    {
+     "id": "ligaments",
+     "label": "Ligaments and interosseous membranes",
+     "source": "BodyParts3D 4.0",
+     "elements": 14,
+     "sourceTriangles": 44012,
+     "triangles": 22194,
+     "center": [
+      0.0006,
+      0.8157,
+      0.0047
+     ],
+     "min": [
+      -0.25,
+      0.0171,
+      -0.0552
+     ],
+     "max": [
+      0.2513,
+      1.6144,
+      0.0645
+     ],
+     "elementNames": [
+      "check ligament of left lateral rectus",
+      "check ligament of left medial rectus",
+      "check ligament of right lateral rectus",
+      "check ligament of right medial rectus",
+      "interosseous membrane of left forearm",
+      "interosseous membrane of left leg",
+      "interosseous membrane of right forearm",
+      "interosseous membrane of right leg",
+      "left long plantar ligament",
+      "left stylohyoid ligament",
+      "right long plantar ligament",
+      "right stylohyoid ligament",
+      "trochlea of left superior oblique",
+      "trochlea of right superior oblique"
      ]
     },
     {
      "id": "teeth",
      "label": "Teeth",
+     "source": "BodyParts3D 4.0",
      "elements": 28,
      "sourceTriangles": 39744,
-     "triangles": 5999,
+     "triangles": 8000,
      "center": [
-      -0.0,
-      1.534,
+      0.0,
+      1.5339,
       0.0541
      ],
      "min": [
       -0.0329,
-      1.5053,
-      0.0256
+      1.5052,
+      0.0255
      ],
      "max": [
-      0.0328,
+      0.0329,
       1.5627,
       0.0826
      ],
@@ -819,78 +925,112 @@
    "parts": [
     {
      "id": "heart",
-     "label": "Heart",
-     "elements": 2,
-     "sourceTriangles": 38066,
-     "triangles": 15999,
+     "label": "Heart (walls of the atria and ventricles)",
+     "source": "BodyParts3D 4.0",
+     "elements": 3,
+     "sourceTriangles": 62770,
+     "triangles": 19999,
      "center": [
-      0.0287,
-      1.2982,
-      0.0281
+      0.022,
+      1.305,
+      0.0226
      ],
      "min": [
-      -0.0224,
+      -0.0358,
       1.2523,
-      -0.0197
+      -0.0306
      ],
      "max": [
       0.0798,
-      1.344,
+      1.3576,
       0.0758
      ],
      "elementNames": [
-      "coronary sinus",
+      "wall of left atrium",
+      "wall of right atrium",
       "wall of ventricle"
      ]
     },
     {
+     "id": "heart-valves",
+     "label": "Heart valves and papillary muscles",
+     "source": "BodyParts3D 4.0",
+     "elements": 16,
+     "sourceTriangles": 38792,
+     "triangles": 8000,
+     "center": [
+      0.0272,
+      1.3,
+      0.0281
+     ],
+     "min": [
+      -0.0205,
+      1.2566,
+      -0.0155
+     ],
+     "max": [
+      0.0748,
+      1.3434,
+      0.0718
+     ],
+     "elementNames": [
+      "anterior cusp of aortic valve",
+      "anterior leaflet of mitral valve",
+      "anterior leaflet of tricuspid valve",
+      "anterior papillary muscle of right ventricle",
+      "anterolateral head of lateral papillary muscle of left ventricle",
+      "lateral papillary muscle of left ventricle",
+      "left anterior cusp of pulmonary valve",
+      "left posterior cusp of aortic valve",
+      "posterior cusp of pulmonary valve",
+      "posterior leaflet of mitral valve",
+      "posterior leaflet of tricuspid valve",
+      "posterior papillary muscle of right ventricle",
+      "right anterior cusp of pulmonary valve",
+      "right posterior cusp of aortic valve",
+      "septal leaflet of tricuspid valve",
+      "septal papillary muscle of right ventricle"
+     ]
+    },
+    {
      "id": "arteries",
-     "label": "Arteries",
-     "elements": 650,
-     "sourceTriangles": 1004806,
-     "triangles": 80000,
+     "label": "Systemic arteries",
+     "source": "BodyParts3D 4.0",
+     "elements": 539,
+     "sourceTriangles": 930160,
+     "triangles": 109999,
      "center": [
       0.0007,
-      0.8571,
+      0.857,
       0.012
      ],
      "min": [
       -0.3237,
-      0.0052,
+      0.005,
       -0.1105
      ],
      "max": [
       0.3251,
-      1.709,
+      1.7091,
       0.1345
      ],
      "elementNames": [
-      "",
       "abdominal aorta",
-      "accessory subsuperior branch of right posterior basal segmental artery",
       "acromial branch of left thoraco-acromial artery",
       "acromial branch of right thoraco-acromial artery",
-      "anterior branch of lateral segmental artery",
-      "anterior branch of right anterior segmental artery",
       "anterior cecal artery",
       "anterior communicating artery",
-      "anterior cusp of aortic valve",
       "anterior division of left renal artery",
       "anterior division of right renal artery",
       "anterior inferior cerebellar artery",
       "anterior inferior pancreaticoduodenal artery",
       "anterior inferior segmental hepatic artery",
-      "anterior leaflet of mitral valve",
-      "anterior part of right apical segmental artery",
       "anterior superior pancreaticoduodenal artery",
       "anterior superior segmental hepatic artery",
       "anterior temporal branch of left lateral occipital artery",
       "anterior temporal branch of right lateral occipital artery",
       "anterolateral central branch of left middle cerebral artery",
       "anterolateral central branch of right middle cerebral artery",
-      "anterolateral head of lateral papillary muscle of left ventricle",
-      "apical part of right apical segmental artery",
-      "apical part of right posterior segmental artery",
       "appendicular artery",
       "arch of aorta",
       "artery of central sulcus",
@@ -901,7 +1041,6 @@
       "ascending aorta",
       "ascending branch of inferior branch of ileocolic artery",
       "ascending branch of left colic artery",
-      "basal branch of right anterior basal segmental artery",
       "basilar artery",
       "brachiocephalic artery",
       "branch of left anterior choroidal artery to posterior limb of left internal capsule",
@@ -913,8 +1052,6 @@
       "caudal pancreatic artery",
       "caudate lobe branch of left hepatic artery",
       "caudate lobe branch of right hepatic artery",
-      "cavity of left atrium",
-      "cavity of left ventricle",
       "celiac artery",
       "celiac trunk",
       "circumflex branch of left coronary artery",
@@ -938,7 +1075,6 @@
       "first posterior ventricular branch of right coronary artery",
       "first right anterior branch of anterior interventricular branch of left coronary artery",
       "first septal branch of right posterior interventricular artery",
-      "great cardiac vein",
       "great pancreatic artery",
       "hepatic artery proper",
       "hypothalamic branch of left posterior communicating artery",
@@ -946,8 +1082,6 @@
       "ileal artery",
       "ileal branch of inferior branch of ileocolic artery",
       "ileocolic artery",
-      "inferior branch of medial segmental artery",
-      "inferior lingular artery",
       "inferior mesenteric artery",
       "inferior pancreatic artery",
       "inferior pancreaticoduodenal artery",
@@ -959,13 +1093,9 @@
       "intermediomedial branch of right callosomarginal artery",
       "lateral branch of left pontine artery",
       "lateral branch of left superior cerebellar artery",
-      "lateral branch of right anterior basal segmental artery",
-      "lateral branch of right lateral basal segmental artery",
       "lateral branch of right pontine artery",
       "lateral branch of right superior cerebellar artery",
-      "lateral branch of right superior segmental artery",
       "lateral inferior segmental hepatic artery",
-      "lateral papillary muscle of left ventricle",
       "lateral proper palmar digital artery of left little finger",
       "lateral proper palmar digital artery of left middle finger",
       "lateral proper palmar digital artery of left ring finger",
@@ -973,20 +1103,16 @@
       "lateral proper palmar digital artery of right middle finger",
       "lateral proper palmar digital artery of right ring finger",
       "lateral superior segmental hepatic artery",
-      "laterobasal branch of right posterior basal segmental artery",
-      "left anterior basal segmental artery",
       "left anterior cerebral artery",
       "left anterior choroidal artery",
       "left anterior circumflex humeral artery",
       "left anterior interosseous artery",
       "left anterior parietal artery",
-      "left anterior segmental artery",
       "left anterior spinal artery",
       "left anterior temporal artery",
       "left anterior tibial artery",
       "left anterior tibial recurrent artery",
       "left anterior ulnar recurrent artery",
-      "left apical segmental artery",
       "left arcuate artery",
       "left arteria princeps pollicis",
       "left arteria radialis indicis",
@@ -1025,7 +1151,6 @@
       "left internal carotid artery",
       "left internal iliac artery",
       "left internal thoracic artery",
-      "left lateral basal segmental artery",
       "left lateral circumflex femoral artery",
       "left lateral frontobasal artery",
       "left lateral occipital artery",
@@ -1034,7 +1159,6 @@
       "left lateral tarsal artery",
       "left lateral thoracic artery",
       "left lobe branch of left hepatic artery",
-      "left medial basal segmental artery",
       "left medial frontobasal artery",
       "left medial occipital artery",
       "left medial plantar artery",
@@ -1048,18 +1172,14 @@
       "left plantar arch",
       "left polar temporal artery",
       "left popliteal artery",
-      "left posterior basal segmental artery",
       "left posterior circumflex humeral artery",
       "left posterior communicating artery",
-      "left posterior cusp of aortic valve",
       "left posterior inferior cerebellar artery",
       "left posterior medial choroidal artery",
       "left posterior parietal artery",
-      "left posterior segmental artery",
       "left posterior tibial artery",
       "left posterior ulnar recurrent artery",
       "left prefrontal artery",
-      "left pulmonary artery",
       "left radial artery",
       "left radial recurrent artery",
       "left recurrent interosseous artery",
@@ -1077,7 +1197,6 @@
       "left superior cerebellar artery",
       "left superior epigastric artery",
       "left superior intercostal artery",
-      "left superior segmental artery",
       "left superior ulnar collateral artery",
       "left suprascapular artery",
       "left testicular artery",
@@ -1097,14 +1216,12 @@
       "medial branch of left superior cerebellar artery",
       "medial branch of right pontine artery",
       "medial branch of right superior cerebellar artery",
-      "medial branch of right superior segmental artery",
       "medial inferior segmental hepatic artery",
       "medial proper palmar digital artery of left index finger",
       "medial proper palmar digital artery of right index finger",
       "medial proper palmar digital artery of right middle finger",
       "medial proper palmar digital artery of right ring finger",
       "medial superior segmental hepatic artery",
-      "mediobasal branch of right posterior basal segmental artery",
       "middle colic artery",
       "middle collateral branch of left deep brachial artery",
       "middle collateral branch of right deep brachial artery",
@@ -1119,8 +1236,6 @@
       "plantar metatarsal artery",
       "postcommunicating part of left posterior cerebral artery",
       "postcommunicating part of right posterior cerebral artery",
-      "posterior branch of lateral segmental artery",
-      "posterior branch of right anterior segmental artery",
       "posterior cecal artery",
       "posterior division of left renal artery",
       "posterior division of right renal artery",
@@ -1128,8 +1243,6 @@
       "posterior inferior segmental hepatic artery",
       "posterior intercostal arteries",
       "posterior interventricular branch of right coronary artery",
-      "posterior leaflet of mitral valve",
-      "posterior part of right posterior segmental artery",
       "posterior segmental branch of left renal artery",
       "posterior segmental branch of right renal artery",
       "posterior superior pancreaticoduodenal artery",
@@ -1144,7 +1257,6 @@
       "precommunicating part of right posterior cerebral artery",
       "precuneal branch of left pericallosal artery",
       "precuneal branch of right pericallosal artery",
-      "pulmonary trunk",
       "radial collateral branch of left deep brachial artery",
       "radial collateral branch of right deep brachial artery",
       "right anterior cerebral artery",
@@ -1152,7 +1264,6 @@
       "right anterior circumflex humeral artery",
       "right anterior interosseous artery",
       "right anterior parietal artery",
-      "right anterior segmental artery",
       "right anterior spinal artery",
       "right anterior temporal artery",
       "right anterior tibial artery",
@@ -1220,14 +1331,12 @@
       "right popliteal artery",
       "right posterior circumflex humeral artery",
       "right posterior communicating artery",
-      "right posterior cusp of aortic valve",
       "right posterior inferior cerebellar artery",
       "right posterior medial choroidal artery",
       "right posterior parietal artery",
       "right posterior tibial artery",
       "right posterior ulnar recurrent artery",
       "right prefrontal artery",
-      "right pulmonary artery",
       "right radial artery",
       "right radial recurrent artery",
       "right recurrent interosseous artery",
@@ -1255,7 +1364,6 @@
       "right thyrocervical trunk",
       "right transverse cervical artery",
       "right ulnar artery",
-      "right upper lobar artery",
       "right vertebral artery",
       "second right anterior branch of anterior interventricular branch of left coronary artery",
       "second septal branch of right posterior interventricular artery",
@@ -1272,9 +1380,6 @@
       "sphenoid part of left middle cerebral artery",
       "sphenoid part of right middle cerebral artery",
       "splenic artery",
-      "superior branch of medial segmental artery",
-      "superior branch of right superior segmental artery",
-      "superior lingular artery",
       "superior mesenteric artery",
       "superior rectal artery",
       "superior segmental branch of left renal artery",
@@ -1298,103 +1403,76 @@
       "trunk of right thoraco-acromial artery",
       "trunk of superior mesenteric artery",
       "ureteric segment of left renal artery",
-      "ureteric segment of right renal artery",
-      "wall of left atrium"
+      "ureteric segment of right renal artery"
      ]
     },
     {
      "id": "veins",
-     "label": "Veins",
-     "elements": 405,
-     "sourceTriangles": 990080,
-     "triangles": 69998,
+     "label": "Systemic veins",
+     "source": "BodyParts3D 4.0",
+     "elements": 266,
+     "sourceTriangles": 870104,
+     "triangles": 89999,
      "center": [
-      0.0006,
-      0.7302,
+      0.0007,
+      0.73,
       0.0106
      ],
      "min": [
-      -0.3237,
-      0.0008,
-      -0.1163
+      -0.3236,
+      0.0006,
+      -0.1162
      ],
      "max": [
-      0.3249,
-      1.4596,
+      0.325,
+      1.4594,
       0.1374
      ],
      "elementNames": [
       "accessory hemiazygos vein",
       "anterior cardiac vein",
-      "anterior inferior segmental branch of right portal vein",
       "anterior inferior segmental tributary of middle hepatic vein",
       "anterior interventricular vein",
-      "anterior leaflet of tricuspid valve",
-      "anterior papillary muscle of right ventricle",
-      "anterior part of lateral segmental vein",
-      "anterior part of right apical segmental vein",
-      "anterior superior segmental branch of right portal vein",
       "anterior superior segmental tributary of right hepatic vein",
-      "apical part of right apical segmental vein",
       "ascending lumbar vein",
       "azygos vein",
-      "caudate lobe branch of left portal vein",
-      "caudate lobe branch of right portal vein",
-      "cavity of right atrium",
-      "cavity of right ventricle",
       "common palmar digital vein",
+      "coronary sinus",
       "deep dorsal vein of penis",
       "dorsal metacarpal vein",
       "dorsal venous arch of left foot",
       "dorsal venous arch of right foot",
       "dorsal venous network of left hand",
       "dorsal venous network of right hand",
+      "great cardiac vein",
       "hemiazygos vein",
-      "hepatic portal vein",
-      "ileal vein",
-      "ileocolic vein",
-      "inferior lingular vein",
-      "inferior mesenteric vein",
-      "inferior part of medial segmental vein",
-      "inferior part of right anterior segmental vein",
       "inferior phrenic vein",
       "inferior vena cava",
-      "lateral inferior segmental branch of left portal vein",
       "lateral inferior segmental tributary of left hepatic vein",
-      "lateral superior segmental branch of left portal vein",
       "lateral superior segmental tributary of left hepatic vein",
-      "left anterior basal segmental vein",
       "left anterior circumflex humeral vein",
-      "left anterior cusp of pulmonary valve",
-      "left anterior segmental vein",
       "left anterior tibial vein",
-      "left apical segmental vein",
       "left ascending lumbar vein",
       "left axillary vein",
       "left basilic vein",
       "left brachiocephalic vein",
       "left cephalic vein",
       "left circumflex scapular vein",
-      "left colic vein",
       "left common iliac vein",
       "left deep femoral vein",
       "left deep palmar venous arch",
       "left external iliac vein",
       "left femoral vein",
       "left fibular vein",
-      "left gastric vein",
-      "left gastroepiploic vein",
       "left genicular vein",
       "left great saphenous vein",
       "left hepatic vein",
       "left iliolumbar vein",
       "left inferior epigastric vein",
       "left inferior gluteal vein",
-      "left inferior pulmonary vein",
       "left internal iliac vein",
       "left internal jugular vein",
       "left internal pudendal vein",
-      "left lateral basal segmental vein",
       "left lateral circumflex femoral vein",
       "left lateral sacral vein",
       "left lateral thoracic vein",
@@ -1407,9 +1485,6 @@
       "left obturator vein",
       "left palmar metacarpal vein",
       "left popliteal vein",
-      "left portal vein",
-      "left posterior basal segmental vein",
-      "left posterior segmental vein",
       "left posterior tibial vein",
       "left radial vein",
       "left renal vein",
@@ -1423,35 +1498,23 @@
       "left superior epigastric vein",
       "left superior gluteal vein",
       "left superior intercostal vein",
-      "left superior pulmonary vein",
       "left suprarenal vein",
       "left suprascapular vein",
       "left testicular vein",
       "left thoracodorsal vein",
       "left ulnar vein",
       "lumbar vein",
-      "medial inferior segmental branch of left portal vein",
       "medial inferior segmental tributary of middle hepatic vein",
-      "medial superior segmental branch of left portal vein",
       "medial superior segmental tributary of left hepatic vein",
       "median sacral vein",
       "middle cardiac vein",
-      "middle colic vein",
       "middle hepatic vein",
-      "pancreaticoduodenal vein",
       "plantar metatarsal vein",
       "plantar venous arch of left foot",
       "plantar venous arch of right foot",
-      "posterior cusp of pulmonary valve",
-      "posterior inferior segmental branch of right portal vein",
       "posterior inferior segmental tributary of right hepatic vein",
-      "posterior leaflet of tricuspid valve",
-      "posterior papillary muscle of right ventricle",
-      "posterior part of lateral segmental vein",
-      "posterior superior segmental branch of right portal vein",
       "posterior superior segmental tributary of right hepatic vein",
       "posterior vein of left ventricle",
-      "pre-hepatic portal vein",
       "proper palmar digital vein of left index finger",
       "proper palmar digital vein of left little finger",
       "proper palmar digital vein of left middle finger",
@@ -1460,10 +1523,7 @@
       "proper palmar digital vein of right little finger",
       "proper palmar digital vein of right middle finger",
       "proper palmar digital vein of right ring finger",
-      "right anterior basal segmental vein",
       "right anterior circumflex humeral vein",
-      "right anterior cusp of pulmonary valve",
-      "right anterior segmental vein",
       "right anterior tibial vein",
       "right ascending lumbar vein",
       "right axillary vein",
@@ -1471,32 +1531,26 @@
       "right brachiocephalic vein",
       "right cephalic vein",
       "right circumflex scapular vein",
-      "right colic vein",
       "right common iliac vein",
       "right deep femoral vein",
       "right deep palmar venous arch",
       "right external iliac vein",
       "right femoral vein",
       "right fibular vein",
-      "right gastric vein",
-      "right gastroepiploic vein",
       "right genicular vein",
       "right great saphenous vein",
       "right hepatic vein",
       "right iliolumbar vein",
       "right inferior epigastric vein",
       "right inferior gluteal vein",
-      "right inferior pulmonary vein",
       "right internal iliac vein",
       "right internal jugular vein",
       "right internal pudendal vein",
       "right internal thoracic vein",
-      "right lateral basal segmental vein",
       "right lateral circumflex femoral vein",
       "right lateral sacral vein",
       "right lateral thoracic vein",
       "right marginal vein",
-      "right medial basal segmental vein",
       "right medial brachial vein",
       "right medial circumflex femoral vein",
       "right median antebrachial vein",
@@ -1505,9 +1559,6 @@
       "right obturator vein",
       "right palmar metacarpal vein",
       "right popliteal vein",
-      "right portal vein",
-      "right posterior basal segmental vein",
-      "right posterior segmental vein",
       "right posterior tibial vein",
       "right radial vein",
       "right renal vein",
@@ -1521,36 +1572,189 @@
       "right superior epigastric vein",
       "right superior gluteal vein",
       "right superior intercostal vein",
-      "right superior pulmonary vein",
-      "right superior segmental vein",
       "right suprarenal vein",
       "right suprascapular vein",
       "right testicular vein",
       "right thoracodorsal vein",
       "right ulnar vein",
-      "septal leaflet of tricuspid valve",
-      "septal papillary muscle of right ventricle",
       "set of anterior intercostal veins",
       "set of dorsal digital veins",
       "set of perforating veins",
       "set of plantar digital veins",
-      "sigmoid vein",
       "small cardiac vein",
-      "splenic vein",
       "superficial dorsal vein of penis",
-      "superior lingular vein",
-      "superior mesenteric vein",
-      "superior part of medial segmental vein",
-      "superior part of right anterior segmental vein",
       "superior phrenic vein",
-      "superior rectal vein",
       "superior vena cava",
       "tributary of middle hepatic vein",
       "tributary of plantar venous arch",
       "trunk of left portal vein",
-      "trunk of right apical segmental vein",
-      "trunk of right portal vein",
-      "wall of right atrium"
+      "trunk of right portal vein"
+     ]
+    },
+    {
+     "id": "pulmonary-arteries",
+     "label": "Pulmonary arteries (blood low in oxygen)",
+     "source": "BodyParts3D 4.0",
+     "elements": 100,
+     "sourceTriangles": 48366,
+     "triangles": 24000,
+     "center": [
+      0.0062,
+      1.2597,
+      -0.0044
+     ],
+     "min": [
+      -0.1137,
+      1.0927,
+      -0.0798
+     ],
+     "max": [
+      0.1261,
+      1.4267,
+      0.071
+     ],
+     "elementNames": [
+      "accessory subsuperior branch of right posterior basal segmental artery",
+      "anterior branch of lateral segmental artery",
+      "anterior branch of right anterior segmental artery",
+      "anterior part of right apical segmental artery",
+      "apical part of right apical segmental artery",
+      "apical part of right posterior segmental artery",
+      "basal branch of right anterior basal segmental artery",
+      "inferior branch of medial segmental artery",
+      "inferior lingular artery",
+      "lateral branch of right anterior basal segmental artery",
+      "lateral branch of right lateral basal segmental artery",
+      "lateral branch of right superior segmental artery",
+      "laterobasal branch of right posterior basal segmental artery",
+      "left anterior basal segmental artery",
+      "left anterior segmental artery",
+      "left apical segmental artery",
+      "left lateral basal segmental artery",
+      "left medial basal segmental artery",
+      "left posterior basal segmental artery",
+      "left posterior segmental artery",
+      "left pulmonary artery",
+      "left superior segmental artery",
+      "medial branch of right superior segmental artery",
+      "mediobasal branch of right posterior basal segmental artery",
+      "posterior branch of lateral segmental artery",
+      "posterior branch of right anterior segmental artery",
+      "posterior part of right posterior segmental artery",
+      "pulmonary trunk",
+      "right anterior segmental artery",
+      "right pulmonary artery",
+      "right upper lobar artery",
+      "superior branch of medial segmental artery",
+      "superior branch of right superior segmental artery",
+      "superior lingular artery"
+     ]
+    },
+    {
+     "id": "pulmonary-veins",
+     "label": "Pulmonary veins (blood rich in oxygen)",
+     "source": "BodyParts3D 4.0",
+     "elements": 92,
+     "sourceTriangles": 23546,
+     "triangles": 20000,
+     "center": [
+      0.0034,
+      1.3196,
+      -0.0045
+     ],
+     "min": [
+      -0.1132,
+      1.2051,
+      -0.0773
+     ],
+     "max": [
+      0.12,
+      1.434,
+      0.0683
+     ],
+     "elementNames": [
+      "anterior part of lateral segmental vein",
+      "anterior part of right apical segmental vein",
+      "apical part of right apical segmental vein",
+      "inferior lingular vein",
+      "inferior part of medial segmental vein",
+      "inferior part of right anterior segmental vein",
+      "left anterior basal segmental vein",
+      "left anterior segmental vein",
+      "left apical segmental vein",
+      "left inferior pulmonary vein",
+      "left lateral basal segmental vein",
+      "left posterior basal segmental vein",
+      "left posterior segmental vein",
+      "left superior pulmonary vein",
+      "posterior part of lateral segmental vein",
+      "right anterior basal segmental vein",
+      "right anterior segmental vein",
+      "right inferior pulmonary vein",
+      "right lateral basal segmental vein",
+      "right medial basal segmental vein",
+      "right posterior basal segmental vein",
+      "right posterior segmental vein",
+      "right superior pulmonary vein",
+      "right superior segmental vein",
+      "superior lingular vein",
+      "superior part of medial segmental vein",
+      "superior part of right anterior segmental vein",
+      "trunk of right apical segmental vein"
+     ]
+    },
+    {
+     "id": "portal-veins",
+     "label": "Portal venous system",
+     "source": "BodyParts3D 4.0",
+     "elements": 37,
+     "sourceTriangles": 52266,
+     "triangles": 11998,
+     "center": [
+      -0.0002,
+      1.0855,
+      0.0103
+     ],
+     "min": [
+      -0.1008,
+      0.9295,
+      -0.0782
+     ],
+     "max": [
+      0.1005,
+      1.2416,
+      0.0988
+     ],
+     "elementNames": [
+      "anterior inferior segmental branch of right portal vein",
+      "anterior superior segmental branch of right portal vein",
+      "caudate lobe branch of left portal vein",
+      "caudate lobe branch of right portal vein",
+      "hepatic portal vein",
+      "ileal vein",
+      "ileocolic vein",
+      "inferior mesenteric vein",
+      "lateral inferior segmental branch of left portal vein",
+      "lateral superior segmental branch of left portal vein",
+      "left colic vein",
+      "left gastric vein",
+      "left gastroepiploic vein",
+      "left portal vein",
+      "medial inferior segmental branch of left portal vein",
+      "medial superior segmental branch of left portal vein",
+      "middle colic vein",
+      "pancreaticoduodenal vein",
+      "posterior inferior segmental branch of right portal vein",
+      "posterior superior segmental branch of right portal vein",
+      "pre-hepatic portal vein",
+      "right colic vein",
+      "right gastric vein",
+      "right gastroepiploic vein",
+      "right portal vein",
+      "sigmoid vein",
+      "splenic vein",
+      "superior mesenteric vein",
+      "superior rectal vein"
      ]
     }
    ]
@@ -1560,44 +1764,36 @@
    "parts": [
     {
      "id": "brain",
-     "label": "Brain",
-     "elements": 105,
-     "sourceTriangles": 482780,
-     "triangles": 45592,
+     "label": "Cerebrum and deep nuclei",
+     "source": "BodyParts3D 4.0",
+     "elements": 76,
+     "sourceTriangles": 295864,
+     "triangles": 50000,
      "center": [
       -0.0001,
-      1.6228,
+      1.6501,
       -0.021
      ],
      "min": [
       -0.0705,
-      1.5367,
-      -0.1112
+      1.5916,
+      -0.1111
      ],
      "max": [
       0.0704,
-      1.7089,
+      1.7086,
       0.0692
      ],
      "elementNames": [
       "anterior commissure",
       "anterior part of left superior temporal gyrus",
       "anterior part of right superior temporal gyrus",
-      "brachium of left inferior colliculus",
-      "brachium of left superior colliculus",
-      "brachium of right inferior colliculus",
-      "brachium of right superior colliculus",
-      "central canal of spinal cord",
-      "cerebellum",
-      "cerebral aqueduct",
-      "choroid plexus of cerebral hemisphere",
       "commissure of fornix of forebrain",
       "corpus callosum",
-      "fourth ventricle",
       "habenula",
       "hypothalamus",
-      "interpeduncular fossa",
       "lamina terminalis",
+      "left amygdala",
       "left angular gyrus",
       "left caudate nucleus",
       "left cingulate gyrus",
@@ -1605,13 +1801,11 @@
       "left fusiform gyrus",
       "left globus pallidus",
       "left hippocampus",
-      "left inferior colliculus",
       "left inferior frontal gyrus",
       "left inferior temporal gyrus",
       "left insula",
       "left internal capsule",
       "left lateral geniculate body",
-      "left lateral ventricle",
       "left medial geniculate body",
       "left middle frontal gyrus",
       "left middle temporal gyrus",
@@ -1622,21 +1816,16 @@
       "left putamen",
       "left stria medullaris of thalamus",
       "left stria terminalis",
-      "left superior colliculus",
       "left superior frontal gyrus",
       "left superior parietal lobule",
       "left supramarginal gyrus",
       "left thalamus",
       "mammillary body",
-      "medulla oblongata",
-      "midbrain",
-      "optic chiasm",
       "orbital gyrus",
-      "peduncle of midbrain",
-      "pons",
       "posterior commissure",
       "posterior part of left superior temporal gyrus",
       "posterior part of right superior temporal gyrus",
+      "right amygdala",
       "right angular gyrus",
       "right caudate nucleus",
       "right cingulate gyrus",
@@ -1644,13 +1833,11 @@
       "right fusiform gyrus",
       "right globus pallidus",
       "right hippocampus",
-      "right inferior colliculus",
       "right inferior frontal gyrus",
       "right inferior temporal gyrus",
       "right insula",
       "right internal capsule",
       "right lateral geniculate body",
-      "right lateral ventricle",
       "right medial geniculate body",
       "right middle frontal gyrus",
       "right middle temporal gyrus",
@@ -1660,39 +1847,160 @@
       "right precentral gyrus",
       "right putamen",
       "right stria medullaris of thalamus",
-      "right superior colliculus",
       "right superior frontal gyrus",
       "right superior parietal lobule",
       "right supramarginal gyrus",
       "right thalamus",
       "septum of telencephalon",
       "stria terminalis",
-      "tentorium cerebelli",
-      "third ventricle",
       "tuber cinereum",
       "white matter of left cerebral hemisphere",
       "white matter of right cerebral hemisphere"
      ]
     },
     {
-     "id": "eyes",
-     "label": "Eyes",
-     "elements": 38,
-     "sourceTriangles": 303940,
-     "triangles": 14004,
+     "id": "cerebellum",
+     "label": "Cerebellum",
+     "source": "BodyParts3D 4.0",
+     "elements": 2,
+     "sourceTriangles": 47700,
+     "triangles": 11999,
      "center": [
-      -0.0001,
-      1.5897,
-      0.0426
+      -0.0,
+      1.592,
+      -0.0605
      ],
      "min": [
-      -0.0472,
-      1.5658,
-      0.0197
+      -0.0533,
+      1.5653,
+      -0.0887
+     ],
+     "max": [
+      0.0533,
+      1.6186,
+      -0.0323
+     ],
+     "elementNames": [
+      "cerebellum"
+     ]
+    },
+    {
+     "id": "brainstem",
+     "label": "Brainstem",
+     "source": "BodyParts3D 4.0",
+     "elements": 18,
+     "sourceTriangles": 58358,
+     "triangles": 7999,
+     "center": [
+      -0.0,
+      1.5833,
+      -0.0255
+     ],
+     "min": [
+      -0.0213,
+      1.5426,
+      -0.0495
+     ],
+     "max": [
+      0.0212,
+      1.6239,
+      -0.0015
+     ],
+     "elementNames": [
+      "brachium of left inferior colliculus",
+      "brachium of left superior colliculus",
+      "brachium of right inferior colliculus",
+      "brachium of right superior colliculus",
+      "interpeduncular fossa",
+      "left inferior colliculus",
+      "left superior colliculus",
+      "medulla oblongata",
+      "midbrain",
+      "peduncle of midbrain",
+      "pons",
+      "right inferior colliculus",
+      "right superior colliculus"
+     ]
+    },
+    {
+     "id": "ventricles",
+     "label": "Ventricles of the brain",
+     "source": "BodyParts3D 4.0",
+     "elements": 9,
+     "sourceTriangles": 58980,
+     "triangles": 7999,
+     "center": [
+      -0.0,
+      1.5971,
+      -0.0285
+     ],
+     "min": [
+      -0.0388,
+      1.5366,
+      -0.0832
+     ],
+     "max": [
+      0.0387,
+      1.6575,
+      0.0262
+     ],
+     "elementNames": [
+      "central canal of spinal cord",
+      "cerebral aqueduct",
+      "choroid plexus of cerebral hemisphere",
+      "fourth ventricle",
+      "interventricular foramen",
+      "left lateral ventricle",
+      "right lateral ventricle",
+      "third ventricle"
+     ]
+    },
+    {
+     "id": "dura",
+     "label": "Tentorium cerebelli (dura mater)",
+     "source": "BodyParts3D 4.0",
+     "elements": 1,
+     "sourceTriangles": 21924,
+     "triangles": 1999,
+     "center": [
+      -0.0322,
+      1.6027,
+      -0.0513
+     ],
+     "min": [
+      -0.0627,
+      1.5856,
+      -0.095
+     ],
+     "max": [
+      -0.0017,
+      1.6198,
+      -0.0077
+     ],
+     "elementNames": [
+      "tentorium cerebelli"
+     ]
+    },
+    {
+     "id": "eyes",
+     "label": "Eyes and lacrimal apparatus",
+     "source": "BodyParts3D 4.0",
+     "elements": 36,
+     "sourceTriangles": 300038,
+     "triangles": 12000,
+     "center": [
+      -0.0004,
+      1.5895,
+      0.0517
+     ],
+     "min": [
+      -0.0477,
+      1.5652,
+      0.0379
      ],
      "max": [
       0.0469,
-      1.6135,
+      1.6138,
       0.0656
      ],
      "elementNames": [
@@ -1705,7 +2013,6 @@
       "left lacrimal canaliculus",
       "left lacrimal gland",
       "left lacrimal lake",
-      "left lacrimal nerve",
       "left lacrimal sac",
       "left lens",
       "left nasolacrimal duct",
@@ -1720,7 +2027,6 @@
       "right lacrimal canaliculus",
       "right lacrimal gland",
       "right lacrimal lake",
-      "right lacrimal nerve",
       "right lacrimal sac",
       "right lens",
       "right nasolacrimal duct",
@@ -1736,35 +2042,36 @@
     },
     {
      "id": "nerves",
-     "label": "Cranial nerves of the orbit",
-     "elements": 38,
-     "sourceTriangles": 46076,
-     "triangles": 5999,
+     "label": "Optic pathway and nerves of the orbit",
+     "source": "BodyParts3D 4.0",
+     "elements": 40,
+     "sourceTriangles": 51000,
+     "triangles": 8000,
      "center": [
-      -0.0,
+      0.0,
       1.6113,
       0.0267
      ],
      "min": [
-      -0.0384,
+      -0.0434,
       1.5839,
       -0.0312
      ],
      "max": [
-      0.0384,
+      0.0435,
       1.6387,
-      0.0847
+      0.0846
      ],
      "elementNames": [
       "communicating branch of left nasociliary nerve with left ciliary ganglion",
       "communicating branch of right nasociliary nerve with right ciliary ganglion",
       "inferior branch of left oculomotor nerve",
       "inferior branch of right oculomotor nerve",
-      "left amygdala",
       "left anterior ethmoidal nerve",
       "left ciliary ganglion",
       "left frontal nerve",
       "left infratrochlear nerve",
+      "left lacrimal nerve",
       "left long ciliary nerve",
       "left nasociliary nerve",
       "left ophthalmic nerve",
@@ -1774,11 +2081,12 @@
       "left supra-orbital nerve",
       "left supratrochlear nerve",
       "left trochlear nerve",
-      "right amygdala",
+      "optic chiasm",
       "right anterior ethmoidal nerve",
       "right ciliary ganglion",
       "right frontal nerve",
       "right infratrochlear nerve",
+      "right lacrimal nerve",
       "right long ciliary nerve",
       "right nasociliary nerve",
       "right ophthalmic nerve",
@@ -1792,6 +2100,94 @@
       "superior branch of left oculomotor nerve",
       "superior branch of right oculomotor nerve"
      ]
+    },
+    {
+     "id": "spinal-cord",
+     "label": "Spinal cord",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 30,
+     "sourceTriangles": 16358,
+     "triangles": 9000,
+     "center": [
+      0.0001,
+      1.3268,
+      -0.052
+     ],
+     "min": [
+      -0.0073,
+      1.1047,
+      -0.0772
+     ],
+     "max": [
+      0.0075,
+      1.5488,
+      -0.0268
+     ],
+     "elementNames": [
+      "VH_M_C1_segment_of_cervical_spinal_cord",
+      "VH_M_C2_segment_of_cervical_spinal_cord",
+      "VH_M_C3_segment_of_cervical_spinal_cord",
+      "VH_M_C4_segment_of_cervical_spinal_cord",
+      "VH_M_C5_segment_of_cervical_spinal_cord",
+      "VH_M_C6_segment_of_cervical_spinal_cord",
+      "VH_M_C7_segment_of_cervical_spinal_cord",
+      "VH_M_C8_segment_of_cervical_spinal_cord",
+      "VH_M_eighth_thoracic_spinal_cord_segment",
+      "VH_M_eleventh_thoracic_spinal_cord_segment",
+      "VH_M_fifth_lumbar_spinal_cord_segment",
+      "VH_M_fifth_sacral_spinal_cord_segment",
+      "VH_M_fifth_thoracic_spinal_cord_segment",
+      "VH_M_first_lumbar_spinal_cord_segment",
+      "VH_M_first_sacral_spinal_cord_segment",
+      "VH_M_first_thoracic_spinal_cord_segment",
+      "VH_M_fourth_lumbar_spinal_cord_segment",
+      "VH_M_fourth_sacral_spinal_cord_segment",
+      "VH_M_fourth_thoracic_spinal_cord_segment",
+      "VH_M_ninth_thoracic_spinal_cord_segment",
+      "VH_M_second_lumbar_spinal_cord_segment",
+      "VH_M_second_sacral_spinal_cord_segment",
+      "VH_M_second_thoracic_spinal_cord_segment",
+      "VH_M_seventh_thoracic_spinal_cord_segment",
+      "VH_M_sixth_thoracic_spinal_cord_segment",
+      "VH_M_tenth_thoracic_spinal_cord_segment",
+      "VH_M_third_lumbar_spinal_cord_segment",
+      "VH_M_third_sacral_spinal_cord_segment",
+      "VH_M_third_thoracic_spinal_cord_segment",
+      "VH_M_twelfth_thoracic_spinal_cord_segment"
+     ],
+     "lengthCm": 45.6,
+     "fit": {
+      "method": "carried level by level (C2\u2013L3) from the reference vertebral canal into this body's canal and centred in it; upper end placed inside the lower end of this body's medulla oblongata",
+      "lowerEndAtVertebra": "L2",
+      "upperEndInsideMedullaMm": 4.6,
+      "minClearanceFromBoneMm": 1.0,
+      "verticesTouchingBone": 0,
+      "maxOffsetFromCanalCentreMm": 1.2,
+      "crossSectionScaleByLevel": [
+       1.0,
+       1.07,
+       0.97,
+       0.93,
+       0.89,
+       1.07,
+       1.13,
+       1.13,
+       1.13,
+       1.05,
+       1.02,
+       0.97,
+       1.02,
+       1.06,
+       1.12,
+       1.12,
+       1.12,
+       1.15,
+       1.15,
+       1.15,
+       1.11,
+       1.15
+      ]
+     }
     }
    ]
   },
@@ -1799,15 +2195,67 @@
    "file": "respiratory.glb",
    "parts": [
     {
+     "id": "larynx",
+     "label": "Cartilages of the nose and larynx",
+     "source": "BodyParts3D 4.0",
+     "elements": 27,
+     "sourceTriangles": 45380,
+     "triangles": 9999,
+     "center": [
+      -0.0,
+      1.5281,
+      0.0493
+     ],
+     "min": [
+      -0.0194,
+      1.4651,
+      -0.0094
+     ],
+     "max": [
+      0.0194,
+      1.5911,
+      0.1079
+     ],
+     "elementNames": [
+      "cricoid cartilage",
+      "epiglottis",
+      "hyo-epiglottic ligament",
+      "left arytenoid cartilage",
+      "left conus elasticus",
+      "left corniculate cartilage",
+      "left cuneiform cartilage",
+      "left lateral nasal cartilage",
+      "left lateral thyrohyoid ligament",
+      "left major alar cartilage",
+      "left thyrohyoid membrane",
+      "left vocal ligament",
+      "median cricothyroid ligament",
+      "median thyrohyoid ligament",
+      "right arytenoid cartilage",
+      "right conus elasticus",
+      "right corniculate cartilage",
+      "right cuneiform cartilage",
+      "right lateral nasal cartilage",
+      "right lateral thyrohyoid ligament",
+      "right major alar cartilage",
+      "right thyrohyoid membrane",
+      "right vocal ligament",
+      "septal nasal cartilage",
+      "thyro-epiglottic ligament",
+      "thyroid cartilage"
+     ]
+    },
+    {
      "id": "airway",
-     "label": "Larynx, trachea and bronchial tree",
-     "elements": 120,
-     "sourceTriangles": 98344,
-     "triangles": 26000,
+     "label": "Trachea and bronchial tree",
+     "source": "BodyParts3D 4.0",
+     "elements": 101,
+     "sourceTriangles": 66466,
+     "triangles": 29999,
      "center": [
       0.0038,
-      1.397,
-      0.0136
+      1.3383,
+      -0.0018
      ],
      "min": [
       -0.1159,
@@ -1816,68 +2264,51 @@
      ],
      "max": [
       0.1235,
-      1.5909,
-      0.1076
+      1.4736,
+      0.0769
      ],
      "elementNames": [
-      "cricoid cartilage",
-      "epiglottis",
       "inferior lingular bronchial tree",
       "lateral segmental bronchial tree",
       "left anterior basal segmental bronchial tree",
       "left anterior segmental bronchial tree",
       "left apical segmental bronchial tree",
-      "left arytenoid cartilage",
-      "left conus elasticus",
-      "left corniculate cartilage",
-      "left cuneiform cartilage",
       "left lateral basal segmental bronchial tree",
-      "left lateral nasal cartilage",
       "left main bronchus",
-      "left major alar cartilage",
       "left medial basal segmental bronchial tree",
       "left posterior basal segmental bronchial tree",
       "left posterior segmental bronchial tree",
       "left superior segmental bronchial tree",
-      "left thyrohyoid membrane",
       "medial segmental bronchial tree",
       "right anterior basal segmental bronchial tree",
       "right anterior segmental bronchial tree",
       "right apical segmental bronchial tree",
-      "right arytenoid cartilage",
-      "right conus elasticus",
-      "right corniculate cartilage",
-      "right cuneiform cartilage",
       "right lateral basal segmental bronchial tree",
-      "right lateral nasal cartilage",
       "right main bronchus proper",
-      "right major alar cartilage",
       "right medial basal segmental bronchial tree",
       "right posterior basal segmental bronchial tree",
       "right posterior segmental bronchial tree",
       "right superior segmental bronchial tree",
-      "right thyrohyoid membrane",
-      "septal nasal cartilage",
       "superior lingular bronchial tree",
-      "thyroid cartilage",
       "trachea"
      ]
     },
     {
      "id": "diaphragm",
      "label": "Diaphragm",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 68522,
-     "triangles": 5999,
+     "triangles": 9999,
      "center": [
-      -0.0,
-      1.1674,
-      0.0149
+      -0.0002,
+      1.1673,
+      0.0148
      ],
      "min": [
-      -0.1216,
+      -0.1219,
       1.064,
-      -0.0748
+      -0.0749
      ],
      "max": [
       0.1216,
@@ -1887,6 +2318,306 @@
      "elementNames": [
       "diaphragm"
      ]
+    },
+    {
+     "id": "lung-right-upper",
+     "label": "Right lung \u2014 upper lobe",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 4,
+     "sourceTriangles": 149696,
+     "triangles": 6998,
+     "center": [
+      -0.0549,
+      1.3705,
+      0.0025
+     ],
+     "min": [
+      -0.11,
+      1.3043,
+      -0.0758
+     ],
+     "max": [
+      0.0002,
+      1.4367,
+      0.0809
+     ],
+     "elementNames": [
+      "VH_M_hilum_upper_R",
+      "VH_M_right_anterior_bronchopulmonary_segment",
+      "VH_M_right_apical_bronchopulmonary_segment",
+      "VH_M_right_posterior_bronchopulmonary_segment"
+     ],
+     "volumeCm3": 590,
+     "fit": {
+      "method": "affine fit into this body's pleural space, then conformed to the chest wall, diaphragm and mediastinum",
+      "overlapDice": 0.839,
+      "scale": [
+       0.996,
+       1.028,
+       0.939
+      ],
+      "rotationDeg": [
+       -2.4,
+       0.3,
+       -1.4
+      ],
+      "ownSegmentalBronchiInThisLobe": 0.911,
+      "ownSegmentalBronchiInAnotherLobe": 0.0,
+      "ownSegmentalBronchiOutsidePleuralSpace": 0.023,
+      "lung": {
+       "fittedCm3": 1754,
+       "cutCm3": 312,
+       "grownCm3": 146,
+       "addedAroundOwnBronchiCm3": 3.1,
+       "finalCm3": 1588,
+       "lowerBorderBelowRib": {
+        "midclavicular": 5,
+        "midaxillary": 6,
+        "scapular": 9
+       }
+      }
+     }
+    },
+    {
+     "id": "lung-right-middle",
+     "label": "Right lung \u2014 middle lobe",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 3,
+     "sourceTriangles": 113952,
+     "triangles": 5000,
+     "center": [
+      -0.0581,
+      1.2853,
+      0.0249
+     ],
+     "min": [
+      -0.1162,
+      1.234,
+      -0.0505
+     ],
+     "max": [
+      0.0,
+      1.3365,
+      0.1002
+     ],
+     "elementNames": [
+      "VH_M_hilum_middle_R",
+      "VH_M_right_lateral_bronchopulmonary_segment",
+      "VH_M_right_medial_bronchopulmonary_segment"
+     ],
+     "volumeCm3": 351,
+     "fit": {
+      "method": "affine fit into this body's pleural space, then conformed to the chest wall, diaphragm and mediastinum",
+      "overlapDice": 0.839,
+      "scale": [
+       0.996,
+       1.028,
+       0.939
+      ],
+      "rotationDeg": [
+       -2.4,
+       0.3,
+       -1.4
+      ],
+      "ownSegmentalBronchiInThisLobe": 0.919,
+      "ownSegmentalBronchiInAnotherLobe": 0.05,
+      "ownSegmentalBronchiOutsidePleuralSpace": 0.027,
+      "lung": {
+       "fittedCm3": 1754,
+       "cutCm3": 312,
+       "grownCm3": 146,
+       "addedAroundOwnBronchiCm3": 3.1,
+       "finalCm3": 1588,
+       "lowerBorderBelowRib": {
+        "midclavicular": 5,
+        "midaxillary": 6,
+        "scapular": 9
+       }
+      }
+     }
+    },
+    {
+     "id": "lung-right-lower",
+     "label": "Right lung \u2014 lower lobe",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 6,
+     "sourceTriangles": 198948,
+     "triangles": 8000,
+     "center": [
+      -0.0632,
+      1.277,
+      -0.0207
+     ],
+     "min": [
+      -0.1266,
+      1.1892,
+      -0.0891
+     ],
+     "max": [
+      0.0002,
+      1.3648,
+      0.0477
+     ],
+     "elementNames": [
+      "VH_M_hilum_lower_R",
+      "VH_M_right_anterior_basal_bronchopulmonary_segment",
+      "VH_M_right_lateral_basal_bronchopulmonary_segment",
+      "VH_M_right_medial_basal_bronchopulmonary_segment",
+      "VH_M_right_posterior_basal_bronchopulmonary_segment",
+      "VH_M_right_superior_bronchopulmonary_segment"
+     ],
+     "volumeCm3": 647,
+     "fit": {
+      "method": "affine fit into this body's pleural space, then conformed to the chest wall, diaphragm and mediastinum",
+      "overlapDice": 0.839,
+      "scale": [
+       0.996,
+       1.028,
+       0.939
+      ],
+      "rotationDeg": [
+       -2.4,
+       0.3,
+       -1.4
+      ],
+      "ownSegmentalBronchiInThisLobe": 0.813,
+      "ownSegmentalBronchiInAnotherLobe": 0.05,
+      "ownSegmentalBronchiOutsidePleuralSpace": 0.085,
+      "lung": {
+       "fittedCm3": 1754,
+       "cutCm3": 312,
+       "grownCm3": 146,
+       "addedAroundOwnBronchiCm3": 3.1,
+       "finalCm3": 1588,
+       "lowerBorderBelowRib": {
+        "midclavicular": 5,
+        "midaxillary": 6,
+        "scapular": 9
+       }
+      }
+     }
+    },
+    {
+     "id": "lung-left-upper",
+     "label": "Left lung \u2014 upper lobe (with the lingula)",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 6,
+     "sourceTriangles": 223068,
+     "triangles": 8500,
+     "center": [
+      0.0587,
+      1.3198,
+      0.0167
+     ],
+     "min": [
+      0.0013,
+      1.2033,
+      -0.0666
+     ],
+     "max": [
+      0.1161,
+      1.4364,
+      0.1001
+     ],
+     "elementNames": [
+      "VH_M_hilum_upper_L",
+      "VH_M_left_anterior_bronchopulmonary_segment",
+      "VH_M_left_apical_bronchopulmonary_segment",
+      "VH_M_left_lingula_inferior_bronchopulmonary_segment",
+      "VH_M_left_lingula_superior_bronchopulmonary_segment",
+      "VH_M_left_posterior_bronchopulmonary_segment"
+     ],
+     "volumeCm3": 663,
+     "fit": {
+      "method": "affine fit into this body's pleural space, then conformed to the chest wall, diaphragm and mediastinum",
+      "overlapDice": 0.761,
+      "scale": [
+       0.953,
+       1.108,
+       0.941
+      ],
+      "rotationDeg": [
+       -0.9,
+       -11.2,
+       -2.6
+      ],
+      "ownSegmentalBronchiInThisLobe": 0.812,
+      "ownSegmentalBronchiInAnotherLobe": 0.0,
+      "ownSegmentalBronchiOutsidePleuralSpace": 0.074,
+      "lung": {
+       "fittedCm3": 1854,
+       "cutCm3": 589,
+       "grownCm3": 129,
+       "addedAroundOwnBronchiCm3": 2.7,
+       "finalCm3": 1393,
+       "lowerBorderBelowRib": {
+        "midclavicular": 6,
+        "midaxillary": 7,
+        "scapular": 9
+       }
+      }
+     }
+    },
+    {
+     "id": "lung-left-lower",
+     "label": "Left lung \u2014 lower lobe",
+     "source": "Human Reference Atlas, Visible Human Male (fitted to this body)",
+     "elements": 6,
+     "sourceTriangles": 183800,
+     "triangles": 7998,
+     "center": [
+      0.0724,
+      1.2858,
+      -0.0168
+     ],
+     "min": [
+      0.0167,
+      1.191,
+      -0.0889
+     ],
+     "max": [
+      0.128,
+      1.3807,
+      0.0553
+     ],
+     "elementNames": [
+      "VH_M_hilum_lower_L",
+      "VH_M_left_anterior_basal_bronchopulmonary_segment",
+      "VH_M_left_lateral_basal_bronchopulmonary_segment",
+      "VH_M_left_medial_basal_bronchopulmonary_segment",
+      "VH_M_left_posetrior_basal_bronchopulmonary_segment",
+      "VH_M_left_superior_bronchopulmonary_segment"
+     ],
+     "volumeCm3": 730,
+     "fit": {
+      "method": "affine fit into this body's pleural space, then conformed to the chest wall, diaphragm and mediastinum",
+      "overlapDice": 0.761,
+      "scale": [
+       0.953,
+       1.108,
+       0.941
+      ],
+      "rotationDeg": [
+       -0.9,
+       -11.2,
+       -2.6
+      ],
+      "ownSegmentalBronchiInThisLobe": 0.89,
+      "ownSegmentalBronchiInAnotherLobe": 0.011,
+      "ownSegmentalBronchiOutsidePleuralSpace": 0.059,
+      "lung": {
+       "fittedCm3": 1854,
+       "cutCm3": 589,
+       "grownCm3": 129,
+       "addedAroundOwnBronchiCm3": 2.7,
+       "finalCm3": 1393,
+       "lowerBorderBelowRib": {
+        "midclavicular": 6,
+        "midaxillary": 7,
+        "scapular": 9
+       }
+      }
+     }
     }
    ]
   },
@@ -1895,39 +2626,66 @@
    "parts": [
     {
      "id": "mouth",
-     "label": "Tongue and salivary glands",
-     "elements": 8,
-     "sourceTriangles": 6560,
-     "triangles": 4999,
+     "label": "Tongue, lips and gums",
+     "source": "BodyParts3D 4.0",
+     "elements": 4,
+     "sourceTriangles": 5630,
+     "triangles": 5000,
      "center": [
-      -0.0,
+      -0.0001,
       1.5335,
       0.0506
      ],
      "min": [
-      -0.0377,
+      -0.0378,
       1.5091,
       0.0097
      ],
      "max": [
       0.0376,
-      1.5579,
+      1.558,
       0.0916
      ],
      "elementNames": [
       "gingiva of lower jaw",
       "gingiva of upper jaw",
+      "lip",
+      "tongue"
+     ]
+    },
+    {
+     "id": "salivary-glands",
+     "label": "Salivary glands (submandibular and sublingual)",
+     "source": "BodyParts3D 4.0",
+     "elements": 4,
+     "sourceTriangles": 930,
+     "triangles": 930,
+     "center": [
+      0.0,
+      1.5277,
+      0.0403
+     ],
+     "min": [
+      -0.0309,
+      1.5166,
+      0.0178
+     ],
+     "max": [
+      0.0309,
+      1.5389,
+      0.0629
+     ],
+     "elementNames": [
       "left sublingual gland",
       "left submandibular gland",
-      "lip",
       "right sublingual gland",
-      "right submandibular gland",
-      "tongue"
+      "right submandibular gland"
      ]
     },
     {
      "id": "esophagus",
      "label": "Esophagus",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 578,
      "triangles": 578,
@@ -1953,6 +2711,7 @@
     {
      "id": "stomach",
      "label": "Stomach",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 1810,
      "triangles": 1810,
@@ -1978,23 +2737,24 @@
     {
      "id": "liver",
      "label": "Liver",
-     "elements": 11,
-     "sourceTriangles": 137766,
-     "triangles": 8998,
+     "source": "BodyParts3D 4.0",
+     "elements": 10,
+     "sourceTriangles": 137338,
+     "triangles": 14000,
      "center": [
-      -0.0098,
+      -0.0097,
       1.1836,
-      0.022
+      0.0221
      ],
      "min": [
-      -0.1147,
-      1.1059,
+      -0.1145,
+      1.106,
       -0.0574
      ],
      "max": [
-      0.0951,
+      0.0952,
       1.2612,
-      0.1014
+      0.1017
      ],
      "elementNames": [
       "caudate lobe of liver",
@@ -2005,30 +2765,30 @@
       "hepatovenous segment v",
       "hepatovenous segment vi",
       "hepatovenous segment vii",
-      "hepatovenous segment viii",
-      "left duct of caudate lobe of liver"
+      "hepatovenous segment viii"
      ]
     },
     {
      "id": "biliary",
      "label": "Gallbladder and bile ducts",
-     "elements": 17,
-     "sourceTriangles": 14470,
-     "triangles": 4000,
+     "source": "BodyParts3D 4.0",
+     "elements": 18,
+     "sourceTriangles": 14898,
+     "triangles": 4999,
      "center": [
-      -0.0165,
+      -0.0164,
       1.1691,
       0.0261
      ],
      "min": [
       -0.0912,
       1.0977,
-      -0.0452
+      -0.0454
      ],
      "max": [
       0.0583,
       1.2406,
-      0.0974
+      0.0975
      ],
      "elementNames": [
       "anterior inferior tributary of right hepatic biliary tree",
@@ -2039,6 +2799,7 @@
       "gallbladder",
       "lateral inferior tributary of left hepatic biliary tree",
       "lateral superior tributary of left hepatic biliary tree",
+      "left duct of caudate lobe of liver",
       "left hepatic duct",
       "medial inferior tributary of left hepatic biliary tree",
       "medial superior tributary of left hepatic biliary tree",
@@ -2050,21 +2811,22 @@
     {
      "id": "pancreas",
      "label": "Pancreas",
+     "source": "BodyParts3D 4.0",
      "elements": 4,
      "sourceTriangles": 16962,
-     "triangles": 2999,
+     "triangles": 4000,
      "center": [
-      0.0088,
-      1.1193,
+      0.0089,
+      1.1194,
       0.0201
      ],
      "min": [
-      -0.0558,
+      -0.056,
       1.0825,
-      -0.0054
+      -0.0055
      ],
      "max": [
-      0.0735,
+      0.0737,
       1.1562,
       0.0456
      ],
@@ -2078,30 +2840,30 @@
     {
      "id": "small-intestine",
      "label": "Small intestine",
-     "elements": 57,
-     "sourceTriangles": 54332,
-     "triangles": 16382,
+     "source": "BodyParts3D 4.0",
+     "elements": 56,
+     "sourceTriangles": 16058,
+     "triangles": 16058,
      "center": [
-      0.0106,
-      1.0192,
-      0.0426
+      0.0104,
+      1.0193,
+      0.0429
      ],
      "min": [
       -0.0864,
-      0.8832,
-      0.0028
+      0.8834,
+      0.0031
      ],
      "max": [
-      0.1077,
+      0.1073,
       1.1552,
-      0.0825
+      0.0827
      ],
      "elementNames": [
       "distal part of ileum",
       "distal part of jejunum",
       "duodenum",
       "ileocecal junction",
-      "mesentery of small intestine",
       "middle part of ileum",
       "middle part of jejunum",
       "proximal part of ileum",
@@ -2111,34 +2873,61 @@
     {
      "id": "large-intestine",
      "label": "Large intestine",
-     "elements": 10,
-     "sourceTriangles": 62310,
-     "triangles": 13003,
+     "source": "BodyParts3D 4.0",
+     "elements": 8,
+     "sourceTriangles": 59438,
+     "triangles": 14000,
      "center": [
-      -0.0042,
+      -0.004,
       0.9892,
-      0.0035
+      0.0032
      ],
      "min": [
-      -0.1262,
-      0.8358,
-      -0.0893
+      -0.1264,
+      0.8354,
+      -0.0896
      ],
      "max": [
-      0.1178,
-      1.1426,
-      0.0962
+      0.1183,
+      1.1429,
+      0.096
      ],
      "elementNames": [
       "appendix",
       "ascending colon",
       "descending colon",
-      "mesoappendix",
       "rectum",
       "taenia libera",
       "taenia mesocolica",
       "taenia omentalis",
-      "transverse colon",
+      "transverse colon"
+     ]
+    },
+    {
+     "id": "mesentery",
+     "label": "Mesentery and mesocolon",
+     "source": "BodyParts3D 4.0",
+     "elements": 3,
+     "sourceTriangles": 41146,
+     "triangles": 6000,
+     "center": [
+      0.0053,
+      1.02,
+      0.0156
+     ],
+     "min": [
+      -0.0825,
+      0.8983,
+      -0.0495
+     ],
+     "max": [
+      0.0932,
+      1.1417,
+      0.0807
+     ],
+     "elementNames": [
+      "mesentery of small intestine",
+      "mesoappendix",
       "transverse mesocolon"
      ]
     }
@@ -2150,9 +2939,10 @@
     {
      "id": "kidneys",
      "label": "Kidneys",
+     "source": "BodyParts3D 4.0",
      "elements": 2,
      "sourceTriangles": 5292,
-     "triangles": 4999,
+     "triangles": 5000,
      "center": [
       0.0021,
       1.1067,
@@ -2176,23 +2966,24 @@
     {
      "id": "ureters",
      "label": "Ureters",
+     "source": "BodyParts3D 4.0",
      "elements": 2,
      "sourceTriangles": 3986,
-     "triangles": 1499,
+     "triangles": 2499,
      "center": [
       0.0039,
-      1.0199,
-      -0.0109
+      1.02,
+      -0.0107
      ],
      "min": [
-      -0.0722,
+      -0.0721,
       0.8893,
-      -0.0406
+      -0.0404
      ],
      "max": [
-      0.0801,
-      1.1505,
-      0.0189
+      0.08,
+      1.1507,
+      0.019
      ],
      "elementNames": [
       "left ureter",
@@ -2202,6 +2993,7 @@
     {
      "id": "bladder",
      "label": "Bladder and urethra",
+     "source": "BodyParts3D 4.0",
      "elements": 2,
      "sourceTriangles": 666,
      "triangles": 666,
@@ -2233,9 +3025,10 @@
     {
      "id": "adrenals",
      "label": "Adrenal glands",
+     "source": "BodyParts3D 4.0",
      "elements": 2,
      "sourceTriangles": 6290,
-     "triangles": 2000,
+     "triangles": 3000,
      "center": [
       0.0071,
       1.155,
@@ -2244,12 +3037,12 @@
      "min": [
       -0.0619,
       1.1236,
-      -0.0377
+      -0.0376
      ],
      "max": [
-      0.0761,
-      1.1863,
-      0.0016
+      0.0762,
+      1.1864,
+      0.0015
      ],
      "elementNames": [
       "left adrenal gland",
@@ -2259,13 +3052,14 @@
     {
      "id": "pituitary",
      "label": "Pituitary gland",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 1164,
-     "triangles": 599,
+     "triangles": 800,
      "center": [
       -0.0,
-      1.6072,
-      0.0051
+      1.6071,
+      0.005
      ],
      "min": [
       -0.0062,
@@ -2284,12 +3078,13 @@
     {
      "id": "pineal",
      "label": "Pineal gland",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 580,
-     "triangles": 400,
+     "triangles": 498,
      "center": [
       0.0001,
-      1.6222,
+      1.6221,
       -0.0359
      ],
      "min": [
@@ -2314,6 +3109,7 @@
     {
      "id": "spleen",
      "label": "Spleen",
+     "source": "BodyParts3D 4.0",
      "elements": 1,
      "sourceTriangles": 1330,
      "triangles": 1330,
@@ -2339,9 +3135,10 @@
     {
      "id": "thymus",
      "label": "Thymus",
+     "source": "BodyParts3D 4.0",
      "elements": 2,
      "sourceTriangles": 2080,
-     "triangles": 1500,
+     "triangles": 2000,
      "center": [
       -0.0008,
       1.3718,
@@ -2370,9 +3167,10 @@
     {
      "id": "male-organs",
      "label": "Male reproductive organs",
+     "source": "BodyParts3D 4.0",
      "elements": 12,
      "sourceTriangles": 7184,
-     "triangles": 6000,
+     "triangles": 6999,
      "center": [
       0.0099,
       0.8535,
@@ -2406,17 +3204,14 @@
    ]
   }
  },
- "unassigned": [
-  "inferior oblique part of left longus colli",
-  "superior oblique part of left longus colli",
-  "vertical intermediate part of left longus colli",
-  "interventricular foramen",
-  "left aryepiglotticus",
-  "oblique part of left cricothyroid",
-  "straight part of left cricothyroid",
-  "right aryepiglotticus",
-  "oblique part of right cricothyroid",
-  "straight part of right cricothyroid",
-  "xiphoid process"
- ]
+ "notDrawn": {
+  "cavities of the heart (spaces inside the walls)": [
+   "cavity of left atrium",
+   "cavity of left ventricle",
+   "cavity of right atrium",
+   "cavity of right ventricle"
+  ]
+ },
+ "unassigned": [],
+ "version": "d1497e71"
 }

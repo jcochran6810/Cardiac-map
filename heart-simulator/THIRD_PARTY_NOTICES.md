@@ -89,17 +89,37 @@ trademarks of their respective owner.
 
 ## BodyParts3D (body atlas anatomy)
 
-The 3D body models in `public/models/body/*.glb` are derived from **BodyParts3D 4.0**.
+The 3D body models in `public/models/body/*.glb` are derived from **BodyParts3D 4.0**, except the lungs and the
+spinal cord (next section).
 
 > BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 
 - Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
 - Source: Database Center for Life Science (DBCLS), Research Organization of Information and Systems, Japan —
-  the BodyParts3D / Anatomography archive (`dbarchive.biosciencedbc.jp`, element parts, "is-a" and "part-of" trees).
-- Changes made: element meshes were grouped into body systems and parts by their FMA names, merged, simplified
-  (triangle decimation), converted from millimetres / Z-up to metres / Y-up, and compressed (meshopt). Shapes and
-  positions were not edited. The build is reproducible with `scripts/build-body-atlas.py`.
+  the BodyParts3D / Anatomography archive (`dbarchive.biosciencedbc.jp`, element parts and the "is-a" tree).
+- Changes made: element meshes were grouped into body systems and parts by their own FMA names and types, merged,
+  simplified (triangle decimation), converted from millimetres / Z-up to metres / Y-up, and compressed (meshopt).
+  Shapes and positions were not edited. The build is reproducible with `scripts/build-body-atlas.py`.
 - The attribution is also shown in the app (body atlas → "About this model").
+
+## Human Reference Atlas, Visible Human Male (lungs and spinal cord of the body atlas)
+
+BodyParts3D has no lungs and no spinal cord. The five lung lobes (in `public/models/body/respiratory.glb`) and the
+spinal cord (in `public/models/body/nervous.glb`) are derived from the **3D Reference Organ Set for Male, v1.10**.
+
+> Browne, Kristen, and Heidi Schlehlein. *3D Reference Organ Set for Male, v1.10*. HuBMAP CCF 3D Reference Object
+> Library. https://doi.org/10.48539/HBM833.WZWN.425
+
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+- Source: HuBMAP Consortium, Human Reference Atlas, `cdn.humanatlas.io` (`ref-organ/united-male`, file
+  `3d-vh-m-united.glb`), built from the Visible Human Male data set of the U.S. National Library of Medicine.
+- Changes made: **the shapes were changed.** The lungs were split into lobes along their own fissures, then moved,
+  turned, stretched and trimmed to fill the pleural space of the BodyParts3D body; the spinal cord was carried level
+  by level into that body's vertebral canal. Both were simplified and compressed. The method and its measurements are
+  in `scripts/atlas_fit.py` and `../docs/full-body/ANATOMY_ASSET_REGISTER.md`. These are a second donor's organs
+  fitted to another body; the authors of the source did not make or endorse this fit.
+- The attribution and this note are shown in the app (body atlas → "About this model", and when a lung or the
+  spinal cord is tapped).
 
 Details, per-part counts and known gaps: `../docs/full-body/ANATOMY_ASSET_REGISTER.md`.
 

@@ -11,7 +11,7 @@ import { useGraph } from '@/platform/ui/useGraph';
 import { searchNodes } from '@/platform/search';
 import { KIND_LABEL } from '@/platform/knowledge/registry';
 import { useMediaQuery, PHONE_QUERY } from '@/lib/device';
-import { ATLAS, ATLAS_GAPS, BODY_LAYERS, LABEL_COLUMNS, LAYERS_OF_SYSTEM, LAYER_LABEL, LAYER_PRESETS, type LayerSet } from './atlasData';
+import { ATLAS, ATLAS_GAPS, BODY_LAYERS, LABEL_COLUMNS, LAYERS_OF_SYSTEM, LAYER_LABEL, LAYER_PRESETS, PART_BY_KEY, isFitted, type LayerSet } from './atlasData';
 import SexDifferences from '@/platform/ui/SexDifferences';
 import type { AnchorScreen, AtlasView, BodySceneApi } from './BodyScene';
 
@@ -104,7 +104,7 @@ function PlatformSearch() {
 // ─── The 3D stage with its labels ────────────────────────────────────────
 
 function Stage({ layers, focus, setHover, onPick }: {
-  layers: LayerSet; focus: SystemId | null; setHover: (s: SystemId | null) => void; onPick: (s: SystemId) => void;
+  layers: LayerSet; focus: SystemId | null; setHover: (s: SystemId | null) => void; onPick: (s: SystemId, part?: string) => void;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
   const stage = useRef<HTMLDivElement>(null);
@@ -279,6 +279,9 @@ export default function BodyAtlas() {
   const [layers, setLayers] = useState<LayerSet>(LAYER_PRESETS[0].layers);
   const [hover, setHover] = useState<SystemId | null>(null);
   const [picked, setPicked] = useState<SystemId | null>(null);
+  // the exact part of the model that was tapped ("<layer>/<part id>"), when the pick came from the body
+  const [pickedPart, setPickedPart] = useState<string | null>(null);
+  const pick = useCallback((s: SystemId | null, part?: string) => { setPicked(s); setPickedPart(part ?? null); }, []);
   useEffect(() => { setGl(webglWorks()); }, []);
 
   const tab: Tab = wantsSpecialties ? 'specialties' : listTab || gl === false ? 'systems' : 'body';
@@ -301,6 +304,7 @@ export default function BodyAtlas() {
 
   const tabs: [Tab, string][] = [['body', '3D body'], ['systems', 'Systems list'], ['specialties', 'Specialties']];
   const pickedSys = picked ? SYSTEM_BY_ID[picked] : null;
+  const tapped = pickedPart ? PART_BY_KEY[pickedPart] : null;
 
   return (
     <main className="flex-1 min-h-0 overflow-y-auto bg-cardiac-dark" aria-label="The human body">
@@ -358,7 +362,7 @@ export default function BodyAtlas() {
         <div id="atlas-panel" role="tabpanel" aria-labelledby={`atlas-tab-${tab}`} className="pt-4">
           {tab === 'body' && gl && (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-              <Stage layers={shown} focus={focus} setHover={setHover} onPick={setPicked} />
+              <Stage layers={shown} focus={focus} setHover={setHover} onPick={pick} />
               <aside className="space-y-4" aria-label="Layers and selection">
                 <section>
                   <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layers</h3>
@@ -402,6 +406,12 @@ export default function BodyAtlas() {
                   {pickedSys ? (
                     <div className="rounded-xl border border-slate-700 bg-cardiac-panel p-3">
                       <div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-white">{pickedSys.label}</span><Badge r={pickedSys.readiness} /></div>
+                      {tapped && (
+                        <p className="mt-1 text-xs leading-relaxed text-slate-200" data-testid="atlas-picked-part">
+                          You tapped: <strong className="font-semibold text-white">{tapped.label}</strong>
+                          {isFitted(tapped) && <span className="block text-slate-400">From a second donor, fitted into this body (see “About this model”).</span>}
+                        </p>
+                      )}
                       <p className="mt-1 text-xs leading-relaxed text-slate-300">{pickedSys.description}</p>
                       <div className="mt-3 flex gap-2">
                         <a
@@ -411,19 +421,19 @@ export default function BodyAtlas() {
                         >
                           Open {pickedSys.module}
                         </a>
-                        <button type="button" className="ui-button px-3 text-[13px]" onClick={() => setPicked(null)}>Clear</button>
+                        <button type="button" className="ui-button px-3 text-[13px]" onClick={() => pick(null)}>Clear</button>
                       </div>
                       <SexDifferences id={pickedSys.id} className="mt-3 border-t border-slate-700 pt-3" />
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400">Tap an organ on the body to see its system here, or use a label to open it straight away.</p>
+                    <p className="text-xs text-slate-400">Tap an organ on the body to see its name and its system here, or use a label to open it straight away.</p>
                   )}
                 </section>
 
                 <details className="rounded-lg border border-slate-700 bg-cardiac-panel">
                   <summary className="min-h-[44px] cursor-pointer px-3 py-3 text-sm text-slate-200">About this model</summary>
                   <div className="space-y-2 px-3 pb-3 text-xs leading-relaxed text-slate-300">
-                    <p>Anatomy: {ATLAS.source}. {ATLAS.attribution.replace('(c)', '©')}. Meshes were simplified for the web; shapes and positions are unchanged.</p>
+                    <p>Anatomy: {ATLAS.source}. {ATLAS.attribution.replace('(c)', '©')}. Meshes were simplified for the web; shapes and positions of the main dataset are unchanged.</p>
                     <ul className="list-disc space-y-1 pl-4">
                       {ATLAS_GAPS.map((g) => <li key={g}>{g}</li>)}
                     </ul>
