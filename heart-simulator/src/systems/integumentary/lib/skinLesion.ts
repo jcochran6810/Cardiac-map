@@ -212,7 +212,7 @@ export const LESIONS: Lesion[] = [
     howToTell: 'Close your eyes and run a finger over it: if you cannot find it by touch, it is flat.',
     confusedWith: ['patch', 'papule', 'petechiae'],
     contrast: 'A patch is the same thing but larger; a papule can be felt; petechiae are pinpoint dots of blood that do not blanch.',
-    layer: 'epidermis', drawing: { profile: 'flat', widthMm: 5, color: 'pigment' },
+    layer: 'epidermis', drawing: { profile: 'flat', widthMm: 4, color: 'pigment' },
   },
   {
     id: 'patch', term: 'Patch', plural: 'patches', kind: 'primary',
@@ -221,7 +221,8 @@ export const LESIONS: Lesion[] = [
     howToTell: 'It cannot be felt. If the area is raised, even slightly, it is a plaque.',
     confusedWith: ['macule', 'plaque', 'wheal'],
     contrast: 'A macule is smaller; a plaque is raised; a wheal is raised, swollen and gone within a day.',
-    layer: 'epidermis', drawing: { profile: 'flat', widthMm: 40, color: 'redness' }, linkId: 'find.erythema',
+    // redness is blood in widened vessels, and the epidermis has none: the color of a red patch lies in the upper dermis
+    layer: 'dermis', drawing: { profile: 'flat', widthMm: 40, color: 'redness' }, linkId: 'find.erythema',
   },
   {
     id: 'papule', term: 'Papule', plural: 'papules', kind: 'primary',
@@ -230,7 +231,7 @@ export const LESIONS: Lesion[] = [
     howToTell: 'You can feel it. Nothing clear or cloudy is visible inside it.',
     confusedWith: ['macule', 'vesicle', 'pustule'],
     contrast: 'A macule is flat; a vesicle holds clear fluid; a pustule holds visible pus.',
-    layer: 'dermis', drawing: { profile: 'dome', widthMm: 4, color: 'redness' },
+    layer: 'dermis', drawing: { profile: 'dome', widthMm: 3, color: 'redness' },
   },
   {
     id: 'plaque', term: 'Plaque', plural: 'plaques', kind: 'primary',

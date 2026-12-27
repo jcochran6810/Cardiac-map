@@ -163,6 +163,18 @@ describe('classifications and cases', () => {
     expect(drawingAltText(CASE_BY_ID['sacrum-bone-felt'])).toMatch(/reaches into the bone/);
     expect(drawingAltText(CASE_BY_ID['hip-darker-dark'])).toMatch(/dark brown skin/);
   });
+  it('describes a blister as fluid between the lifted epidermis and the dermis, never as a dome on top of intact skin', () => {
+    // NPIAP 2016: a serum-filled blister is stage 2 (partial thickness); the split is under the epidermis
+    const serum = drawingAltText(CASE_BY_ID['heel-serum-blister']);
+    const blood = drawingAltText(CASE_BY_ID['buttock-blood-blister-dark']);
+    expect(serum).toMatch(/epidermis is lifted off the dermis.*clear fluid fills the space between them/);
+    expect(blood).toMatch(/epidermis is lifted off the dermis.*dark blood fills the space between them/);
+    for (const alt of [serum, blood]) expect(alt).not.toMatch(/sits on the surface/);
+  });
+  it('describes a deep tissue injury as widest at the muscle–bone interface', () => {
+    // NPIAP 2016: deep tissue pressure injury results from pressure and shear at the bone–muscle interface
+    expect(drawingAltText(CASE_BY_ID['heel-purple-light'])).toMatch(/widest where the muscle meets the bone and narrows toward the surface/);
+  });
 });
 
 describe('drawing on another skin tone', () => {

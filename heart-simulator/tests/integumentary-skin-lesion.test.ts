@@ -46,11 +46,36 @@ describe('lesion vocabulary', () => {
     for (const large of ['patch', 'plaque', 'nodule', 'bulla'] as LesionId[]) expect(LESION_BY_ID[large].drawing.widthMm, large).toBeGreaterThanOrEqual(SIZE_CUTOFF_MM);
     expect(LESION_BY_ID.petechiae.drawing.widthMm).toBeLessThanOrEqual(PETECHIA_MAX_MM);
   });
+  it('draws a lesion at the size its written quiz finding states, and small ones small under either cut-off', () => {
+    const finding = (id: string) => QUIZ_ITEMS.filter((q) => q.id === id)[0].finding;
+    // the drawing shown in the quiz carries the finding as its text alternative, so the two have to agree
+    expect(finding('q-macule')).toMatch(/about 4 mm across/);
+    expect(LESION_BY_ID.macule.drawing.widthMm).toBe(4);
+    expect(finding('q-papule')).toMatch(/about 3 mm across/);
+    expect(LESION_BY_ID.papule.drawing.widthMm).toBe(3);
+    expect(finding('q-nodule')).toMatch(/about 15 mm across/);
+    expect(LESION_BY_ID.nodule.drawing.widthMm).toBe(15);
+    expect(finding('q-ulcer')).toMatch(/2 cm across/);
+    expect(LESION_BY_ID.ulcer.drawing.widthMm).toBe(20);
+    // some texts put the cut-off at 5 mm: the small lesions are drawn below that as well, so no drawing is in dispute
+    for (const small of ['macule', 'papule', 'vesicle', 'pustule'] as LesionId[]) expect(LESION_BY_ID[small].drawing.widthMm, small).toBeLessThan(SIZE_CUTOFF_ALT_MM);
+  });
   it('an erosion is drawn shallower than an ulcer', () => {
     expect(LESION_BY_ID.erosion.layer).toBe('epidermis');
     expect(LESION_BY_ID.ulcer.layer).toBe('dermis');
     expect(LESION_BY_ID.erosion.drawing.profile).toBe('shallow-loss');
     expect(LESION_BY_ID.ulcer.drawing.profile).toBe('deep-loss');
+  });
+  it('never places color that comes from blood in the epidermis, which has no blood vessels', () => {
+    // redness = blood inside widened dermal vessels; petechiae = blood leaked into the dermis
+    for (const l of LESIONS) {
+      if (l.drawing.color === 'redness' || l.drawing.color === 'blood') expect(['dermis', 'subcutaneous fat'], l.id).toContain(l.layer);
+    }
+    expect(LESION_BY_ID.patch.drawing.color).toBe('redness');
+    expect(LESION_BY_ID.patch.layer).toBe('dermis');
+    // a pigmented macule is the flat change that does lie in the epidermis
+    expect(LESION_BY_ID.macule.drawing.color).toBe('pigment');
+    expect(LESION_BY_ID.macule.layer).toBe('epidermis');
   });
 });
 

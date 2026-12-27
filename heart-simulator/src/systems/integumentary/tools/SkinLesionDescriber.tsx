@@ -51,11 +51,33 @@ function CrossSection({ lesion, tone, pressed }: { lesion: Lesion; tone: SkinTon
   const small = widthMm < SIZE_CUTOFF_MM;
   const basal = mixHex(t.skin, '#000000', 0.3);
   const dome = (w: number, h: number) => `M${CX - w / 2} ${SURFACE_Y}Q${CX} ${SURFACE_Y - 2 * h} ${CX + w / 2} ${SURFACE_Y}Z`;
+  /**
+   * Redness is blood in widened vessels of the upper dermis: the epidermis has no blood vessels. The vessels are drawn
+   * in the dermis (the same red on every skin tone, and emptied by pressure); the color seen through the epidermis is
+   * the tone's own.
+   */
+  const erythema = (x: number, w: number) => (<>
+    <rect x={x - w / 2} y={EPI_BOTTOM} width={w} height={7} rx={3} fill={C_BLOOD_DEEP} opacity={pressed ? 0.12 : 0.6} />
+    <rect x={x - w / 2} y={SURFACE_Y} width={w} height={EPI_BOTTOM - SURFACE_Y - 1.5} fill={pressed ? pressedColor('redness', tone) : lesionColor('redness', tone)} opacity={0.4} />
+  </>);
+  /**
+   * A pocket of fluid inside the epidermis: its upper part is lifted as the roof (thinner at the top) and its lowest
+   * part stays as the floor, so the fluid never lies on top of an intact epidermis.
+   */
+  const pocket = (w: number, h: number, fill: string) => {
+    const floor = EPI_BOTTOM - 3;
+    const top = SURFACE_Y - h + Math.max(2, Math.min(4, h * 0.25));
+    const inner = w - 6;
+    return (<>
+      <path d={dome(w, h)} fill={t.skin} />
+      <path d={`M${CX - inner / 2} ${floor}Q${CX} ${2 * top - floor} ${CX + inner / 2} ${floor}Z`} fill={fill} />
+    </>);
+  };
   let over: React.ReactNode = null;
   switch (profile) {
     case 'flat': {
       const w = small ? 20 : 110;
-      over = <rect x={CX - w / 2} y={SURFACE_Y} width={w} height={EPI_BOTTOM - SURFACE_Y} fill={c} />;
+      over = color === 'redness' ? erythema(CX, w) : <rect x={CX - w / 2} y={SURFACE_Y} width={w} height={EPI_BOTTOM - SURFACE_Y} fill={c} />;
       break;
     }
     case 'dome':
@@ -76,24 +98,22 @@ function CrossSection({ lesion, tone, pressed }: { lesion: Lesion; tone: SkinTon
         <ellipse cx={CX} cy={62} rx={27} ry={21} fill={C_MASS} stroke="#7c4a43" strokeWidth={1} />
       </>);
       break;
-    case 'fluid-dome': {
-      const w = small ? 20 : 92, h = small ? 8 : 15;
-      over = <path d={dome(w, h)} fill={c} stroke={t.skin} strokeWidth={2} strokeLinejoin="round" />;
+    case 'fluid-dome':
+      over = small ? pocket(24, 9, c) : pocket(100, 17, c);
       break;
-    }
     case 'pus-dome':
       over = (<>
-        <rect x={CX - 16} y={SURFACE_Y} width={32} height={EPI_BOTTOM - SURFACE_Y} fill={t.redness} />
-        <path d={dome(22, 9)} fill={c} stroke={t.skin} strokeWidth={2} strokeLinejoin="round" />
+        {erythema(CX, 40)}
+        {pocket(24, 9, c)}
       </>);
       break;
     case 'wheal':
       over = (<>
+        {erythema(CX - 59, 14)}
+        {erythema(CX + 59, 14)}
         <ellipse cx={CX} cy={EPI_BOTTOM + 7} rx={50} ry={7} fill={C_EDEMA} />
         <path d={dome(104, 6)} fill={mixHex(t.skin, '#ffffff', 0.22)} />
-        <rect x={CX - 52} y={SURFACE_Y} width={104} height={EPI_BOTTOM - SURFACE_Y} fill={mixHex(t.skin, '#ffffff', 0.22)} />
-        <rect x={CX - 62} y={SURFACE_Y} width={12} height={EPI_BOTTOM - SURFACE_Y} fill={c} />
-        <rect x={CX + 50} y={SURFACE_Y} width={12} height={EPI_BOTTOM - SURFACE_Y} fill={c} />
+        <rect x={CX - 52} y={SURFACE_Y} width={104} height={EPI_BOTTOM - SURFACE_Y - 1.5} fill={mixHex(t.skin, '#ffffff', 0.22)} />
       </>);
       break;
     case 'flakes':
@@ -170,8 +190,8 @@ function SurfaceView({ lesion, tone, pressed }: { lesion: Lesion; tone: SkinTone
         <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.3} fill="#ffffff" opacity={0.3} />
       </g>);
       case 'plateau': return (<g key={k}>
-        <ellipse cx={x + 1.5} cy={y + 2} rx={r * 1.3} ry={r * 0.9} fill={shade} />
-        <ellipse cx={x} cy={y} rx={r * 1.3} ry={r * 0.9} fill={c} stroke={mixHex(c, '#000000', 0.3)} strokeWidth={1.2} />
+        <ellipse cx={x + 1.5} cy={y + 2} rx={r} ry={r * 0.7} fill={shade} />
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.7} fill={c} stroke={mixHex(c, '#000000', 0.3)} strokeWidth={1.2} />
       </g>);
       case 'deep-dome': return (<g key={k}>
         <ellipse cx={x + 3} cy={y + 4} rx={r * 1.1} ry={r} fill={shade} />
@@ -184,13 +204,19 @@ function SurfaceView({ lesion, tone, pressed }: { lesion: Lesion; tone: SkinTone
         <ellipse cx={x - r * 0.3} cy={y - r * 0.35} rx={r * 0.3} ry={r * 0.18} fill="#ffffff" opacity={0.85} />
       </g>);
       case 'pus-dome': return (<g key={k}>
-        <circle cx={x} cy={y} r={r * 1.25} fill={t.redness} />
-        <circle cx={x} cy={y} r={r * 0.7} fill={c} />
+        {/* the pustule itself is `widthMm` across; the red ring is the inflamed skin round it */}
+        <circle cx={x} cy={y} r={r * 1.6} fill={t.redness} />
+        <circle cx={x} cy={y} r={r} fill={c} />
+        <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.25} fill="#ffffff" opacity={0.5} />
       </g>);
-      case 'wheal': return (<g key={k}>
-        <path d={`M${x - r * 1.5} ${y}q${r * 0.2} ${-r * 1.2} ${r * 1.3} ${-r}q${r * 1.4} ${-r * 0.3} ${r * 1.7} ${r * 0.8}q${r * 0.2} ${r * 1.2} ${-r * 1.4} ${r * 1.1}q${-r * 1.4} ${r * 0.3} ${-r * 1.6} ${-r * 0.9}z`} fill={c} />
-        <ellipse cx={x} cy={y} rx={r * 1.05} ry={r * 0.6} fill={lift} />
-      </g>);
+      case 'wheal': {
+        // q scales the irregular outline so that its greatest diameter is `widthMm` on the scale bar
+        const q = r / 1.5;
+        return (<g key={k}>
+          <path d={`M${x - q * 1.5} ${y}q${q * 0.2} ${-q * 1.2} ${q * 1.3} ${-q}q${q * 1.4} ${-q * 0.3} ${q * 1.7} ${q * 0.8}q${q * 0.2} ${q * 1.2} ${-q * 1.4} ${q * 1.1}q${-q * 1.4} ${q * 0.3} ${-q * 1.6} ${-q * 0.9}z`} fill={c} />
+          <ellipse cx={x} cy={y} rx={q * 1.05} ry={q * 0.6} fill={lift} />
+        </g>);
+      }
       case 'flakes': return (
         <g key={k} fill={c} stroke="#94a3b8" strokeWidth={0.6}>
           {FLAKES.map(([fx, fy, rot], i) => <path key={i} d="M-5 -2l7 -1l4 3l-6 3l-6 -1z" transform={`translate(${fx} ${fy}) rotate(${rot})`} />)}
@@ -201,13 +227,13 @@ function SurfaceView({ lesion, tone, pressed }: { lesion: Lesion; tone: SkinTone
         <g fill={mixHex(c, '#000000', 0.3)}><circle cx={x - 4} cy={y - 3} r={1.5} /><circle cx={x + 5} cy={y + 2} r={1.8} /><circle cx={x - 1} cy={y + 6} r={1.2} /></g>
       </g>);
       case 'shallow-loss': return (<g key={k}>
-        <ellipse cx={x} cy={y} rx={r * 1.2} ry={r * 0.85} fill={c} stroke={lift} strokeWidth={1.2} strokeDasharray="3 2" />
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.72} fill={c} stroke={lift} strokeWidth={1.2} strokeDasharray="3 2" />
         <ellipse cx={x - r * 0.3} cy={y - r * 0.3} rx={r * 0.35} ry={r * 0.12} fill="#ffffff" opacity={0.55} />
       </g>);
       case 'deep-loss': return (<g key={k}>
-        <ellipse cx={x} cy={y} rx={r * 1.25} ry={r} fill={shade} />
-        <ellipse cx={x} cy={y + 1} rx={r} ry={r * 0.78} fill={mixHex(c, '#000000', 0.45)} />
-        <ellipse cx={x} cy={y + 3} rx={r * 0.65} ry={r * 0.45} fill={c} />
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.8} fill={shade} />
+        <ellipse cx={x} cy={y + 1} rx={r * 0.8} ry={r * 0.62} fill={mixHex(c, '#000000', 0.45)} />
+        <ellipse cx={x} cy={y + 2.5} rx={r * 0.52} ry={r * 0.36} fill={c} />
       </g>);
       case 'dots': return null;
     }

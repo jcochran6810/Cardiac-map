@@ -662,7 +662,7 @@ const LAYER_WORDS: Record<LayerId, string> = { epidermis: 'the epidermis', dermi
 const BED_WORDS: Record<BedId, string> = { pink: 'pink, moist dermis', granulation: 'red granulation tissue', slough: 'yellow slough', eschar: 'black eschar', pale: 'a pale, dry surface' };
 const DISCOLOR_WORDS: Record<Exclude<WoundDrawing['discolor'], 'none'>, string> = {
   red: 'a red area in and under the skin',
-  purple: 'a deep purple area under the skin that extends down toward the bone',
+  purple: 'a deep purple area under the skin that is widest where the muscle meets the bone and narrows toward the surface',
   darker: 'an area darker than the skin beside it',
 };
 
@@ -671,8 +671,8 @@ export function drawingAltText(c: WoundCase): string {
   const d = c.drawing;
   const parts: string[] = [`Schematic cross-section of ${SKIN_TONES[c.skinTone].label} with five layers from the surface down: epidermis, dermis, fat, muscle and bone.`];
   if (d.surface === 'intact') parts.push('The skin surface is unbroken.');
-  if (d.surface === 'blister-serum') parts.push('A dome-shaped blister filled with clear fluid sits on the surface; the skin under it is otherwise unbroken.');
-  if (d.surface === 'blister-blood') parts.push('A dome-shaped blister filled with dark blood sits on the surface.');
+  if (d.surface === 'blister-serum') parts.push('A dome-shaped blister: the epidermis is lifted off the dermis as an unbroken roof, and clear fluid fills the space between them.');
+  if (d.surface === 'blister-blood') parts.push('A dome-shaped blister: the epidermis is lifted off the dermis as an unbroken roof, and dark blood fills the space between them.');
   if (d.surface === 'flap') parts.push('A thin flap of the top layer is lifted and folded back at one side of the wound.');
   if (d.discolor !== 'none') parts.push(`There is ${DISCOLOR_WORDS[d.discolor]}.`);
   if (d.crater) {

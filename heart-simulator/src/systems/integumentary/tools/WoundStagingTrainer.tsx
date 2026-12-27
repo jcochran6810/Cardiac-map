@@ -49,6 +49,10 @@ function CrossSection({ c }: { c: WoundCase }) {
   const covered = d.cover !== 'none';
   const bedColor = (b: BedId | undefined) => (b ? WOUND_BEDS[b].color : WOUND_BEDS.pink.color);
   const boneTop = bounds[bounds.length - 1].top;
+  const epidermisBottom = bounds[0].bottom;
+  const blister = d.surface === 'blister-serum' || d.surface === 'blister-blood';
+  /* how far the color change reaches past the wound edge; under a blister it has to show beside the blister */
+  const discolorMargin = blister ? 56 : 26;
   const beds: BedId[] = d.bed;
 
   return (
@@ -66,10 +70,12 @@ function CrossSection({ c }: { c: WoundCase }) {
         <line x1={LABEL_GUTTER - 6} x2={DRAWING_WIDTH} y1={SURFACE_Y} y2={SURFACE_Y} stroke="#94a3b8" strokeWidth={0.75} strokeDasharray="3 3" />
 
         {/* color change in and under the skin */}
-        {d.discolor === 'red' && <ellipse cx={cx} cy={SURFACE_Y + 14} rx={hw + 26} ry={15} fill="#ef4444" opacity={0.6} />}
-        {d.discolor === 'darker' && <ellipse cx={cx} cy={SURFACE_Y + 14} rx={hw + 26} ry={15} fill="#1c0f0a" opacity={0.5} />}
+        {/* the color change starts at the skin surface: it never rises above the surface line */}
+        {d.discolor === 'red' && <ellipse cx={cx} cy={SURFACE_Y + 15} rx={hw + discolorMargin} ry={15} fill="#ef4444" opacity={0.6} />}
+        {d.discolor === 'darker' && <ellipse cx={cx} cy={SURFACE_Y + 15} rx={hw + discolorMargin} ry={15} fill="#1c0f0a" opacity={0.5} />}
+        {/* deep tissue injury: the damage is widest where muscle is pressed against bone and narrows toward the skin */}
         {d.discolor === 'purple' && (
-          <path d={`M${cx - 34} ${SURFACE_Y} Q${cx - 52} ${(SURFACE_Y + boneTop) / 2} ${cx - 30} ${boneTop} L${cx + 30} ${boneTop} Q${cx + 52} ${(SURFACE_Y + boneTop) / 2} ${cx + 34} ${SURFACE_Y} Z`} fill="#581c87" opacity={0.62} />
+          <path d={`M${cx - 24} ${SURFACE_Y} C${cx - 26} ${SURFACE_Y + 40} ${cx - 54} ${boneTop - 44} ${cx - 54} ${boneTop} L${cx + 54} ${boneTop} C${cx + 54} ${boneTop - 44} ${cx + 26} ${SURFACE_Y + 40} ${cx + 24} ${SURFACE_Y} Z`} fill="#581c87" opacity={0.62} />
         )}
 
         {/* a healing wound: the space it once occupied, now filled with new tissue */}
@@ -112,9 +118,14 @@ function CrossSection({ c }: { c: WoundCase }) {
           </g>
         )}
 
-        {/* blister roof and contents */}
-        {(d.surface === 'blister-serum' || d.surface === 'blister-blood') && (
-          <path d={`M${cx - 26} ${SURFACE_Y + 1} Q${cx} ${SURFACE_Y - 30} ${cx + 26} ${SURFACE_Y + 1} Z`} fill={d.surface === 'blister-serum' ? '#f6e9a8' : '#5c1322'} stroke={tone.fill} strokeWidth={2.5} />
+        {/* blister: the epidermis is lifted off the dermis as a roof and the fluid lies between the two */}
+        {blister && (
+          <g>
+            {/* roof: the lifted epidermis, continuous with the epidermis at each side */}
+            <path d={`M${cx - 38} ${SURFACE_Y} Q${cx} ${SURFACE_Y - 44} ${cx + 38} ${SURFACE_Y} L${cx + 38} ${epidermisBottom} L${cx - 38} ${epidermisBottom} Z`} fill={tone.fill} />
+            {/* contents: resting on the dermis, under the roof */}
+            <path d={`M${cx - 30} ${epidermisBottom} Q${cx} ${epidermisBottom - 54} ${cx + 30} ${epidermisBottom} Z`} fill={d.surface === 'blister-serum' ? '#f6e9a8' : '#5c1322'} stroke="#0f172a" strokeOpacity={0.35} strokeWidth={0.75} />
+          </g>
         )}
         {/* skin flap folded back */}
         {d.surface === 'flap' && d.crater && (
