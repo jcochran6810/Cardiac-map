@@ -27,4 +27,25 @@ in `baseline/`. **Nothing listed as 🟡 or ⬜ counts as finished graphics.**
 3. A breathing animation driven by the ventilator / spirometry models (diaphragm and chest wall motion).
 4. Pathology overlays (pneumothorax, effusion, consolidation) authored and reviewed.
 
+## 2D tool drawings: accuracy pass, 2026-12-27
+
+Every drawing, chart and animation in the 35 body-system tools was opened in a browser and checked by AI reviewers
+against standard references; what was wrong, misleading or too crude to teach from was redrawn. **This is not a clinical
+review** — the points the reviewers could not settle are in `CLINICAL_REVIEW_QUEUE.md` ("Drawings and charts: AI
+accuracy pass").
+
+| System | Redrawn or corrected | Checked, left as it was |
+| --- | --- | --- |
+| Skin | burn chart to proportion; lesion and blister cross-sections; pressure-injury sections | — |
+| Bones and joints | limb with pulse and nerve points; fracture healing sections; fracture thumbnails and the oblique angle | — |
+| Brain and nerves | dermatome map on a body outline (ISNCSCI key points); pupils to scale; brain views with artery territories | — |
+| Muscles | neuromuscular junction; tiptoe figure; CK chart label | — |
+| Lungs | chest with ribs and lobes under each listening site; oxygen devices; chart labels | blood-gas map |
+| Digestive | abdominal regions on landmarks, organs on surface projections | GI bleed chart, liver panel chart |
+| Blood and labs | factor II label and antithrombin line; white cells to scale; typing wells | — |
+| Kidneys | long-looped nephron; Darrow–Yannet compartments; dipstick and sediment key | — |
+| Hormones | feedback line origin; DKA charts with axes; insulin time axis | — |
+| Immune | antibody classes with chains; cells drawn only when active | sepsis score tables (no drawings) |
+| Reproduction | fetal strip on standard paper; ovary and lining; lining stage at ovulation; fundal height (new) | hormone and pregnancy curve shapes |
+
 "For Codex" items for visual polish of what exists are in `fix_list.md`.

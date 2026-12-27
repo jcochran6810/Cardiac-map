@@ -11,6 +11,25 @@ Add new items at the top of their group. Use the format:
 
 ### Owner actions (dashboard steps — code can't do these)
 
+- [ ] 2026-12-27 — **Graphics accuracy pass: what only you can do** (work is on branch
+  `claude/vibrant-hypatia-hk6xan`, not live until you say "end session"):
+  1. **"100 % accurate" cannot be certified by software or AI.** The 3D body was rebuilt and the drawings in every
+     body-system tool were checked by AI against standard references and corrected, but no anatomist or clinician has
+     looked. Give `docs/full-body/CLINICAL_REVIEW_QUEUE.md` → "Drawings and charts: AI accuracy pass, 2026-12-27" and
+     → "Anatomy models (body atlas)" to your reviewers: they list every point the AI could not settle.
+  2. **Look at the new graphics on your phone and tablet** after the next preview or end session: the 3D body (turn on
+     Lungs, Brain, Skeleton; tap a lung lobe and the spinal cord), then one tool per system, for example Skin → Burn
+     surface area, Nerves → Dermatome map, Lungs → Lung sounds, Digestive → Abdominal pain map, Kidneys → Nephron,
+     Blood → Blood typing. Only emulated browsers were used.
+  3. **Know what the 3D lungs and spinal cord are:** they come from a second donor (the Visible Human Male, via the
+     Human Reference Atlas, CC BY 4.0) and were reshaped by software to fit this body, because the main dataset has
+     neither. The app says so when you tap them. If you want lungs and a cord that belong to the same body, that needs
+     a purchased or commissioned model (item 5 of the 2026-12-06 list below).
+  4. **Optional: let sessions read an open textbook.** The checks used the AI's knowledge of the references, not the
+     books. To let a session open OpenStax Anatomy and Physiology: in a Claude Code session, open the cloud
+     environment menu in the title bar → **Edit** → **Network access** → under **Allowed domains** add `openstax.org`
+     (leave "Allow package managers" ticked).
+
 - [ ] 2026-12-19 — **development-standards v1 follow-ups** (owner):
   1. Optional: set repo variable `CI_REUSE_GATE_RESULT` = `true` (Settings → Secrets and variables → Actions →
      Variables) so the push-to-main record run reuses the green gate on the identical commit.
@@ -34,10 +53,11 @@ Add new items at the top of their group. Use the format:
      session to swap in a heart of known licence. (`human-v1.glb` is MakeHuman, CC0, already recorded.)
   5. **Missing anatomy:** the atlas shows one body (BodyParts3D, from a male donor; the Male / Female switch was
      removed on 2026-12-06 at your request). Female reproductive organs and the breast are not in the 3D model: where
-     the sexes differ, the atlas lists both and links to the pages. The model also lacks a lung surface, ventricular
-     wall, thyroid, spinal cord, peripheral nerves and lymph nodes; children, pregnancy and variation are not shown
-     (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether to buy or commission models; no session will purchase
-     anything.
+     the sexes differ, the atlas lists both and links to the pages. Lung lobes and the spinal cord were added on
+     2026-12-27 from a second donor and fitted to this body by software (see the 2026-12-27 item above). Still missing:
+     pleura, thyroid, peripheral nerves, lymph nodes, pharynx, facial muscles; children, pregnancy and variation are
+     not shown (`docs/full-body/ANATOMY_ASSET_REGISTER.md`). Decide whether to buy or commission models; no session
+     will purchase anything.
   6. **Platform name:** the landing page says "CardioSim · whole body". Choose the product name.
   7. **Say "end session"** when you want this preview merged to the live site. All eleven new modules and the 34
      specialty pathways are built as drafts (roadmap: `docs/full-body/FULL_BODY_ROADMAP.md`).

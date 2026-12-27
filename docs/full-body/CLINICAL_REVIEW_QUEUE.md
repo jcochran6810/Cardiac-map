@@ -1327,6 +1327,53 @@ were not opened in a browser by their authors (review notes; register §M10–M1
 - Coagulation cascade lab (M38): DOAC, heparin and LMWH rows; fibrinogen and vWF rows; DIC; liver disease; TXA; XI / XII.
 - Design note: case ids (`<system>.case.*`) cannot be linked from tools (review notes).
 
+#### Drawings and charts: AI accuracy pass, 2026-12-27 (not a clinical review)
+
+Every tool was opened in a browser (1280 px and 390 px) and each drawing, chart and animation was compared by an AI
+reviewer with what standard references say (the reviewer's own knowledge of them; no source document was opened), and
+the drawings found wrong, misleading or too crude to teach from were redrawn. What changed is in the commit messages of
+2026-12-27 and in `GRAPHICS_PARITY_MATRIX.md`. **Nobody qualified has looked at the result.** The reviewers flagged
+these points as ones they could not settle; a clinician should decide each:
+
+- Burn chart (M25): how each rule-of-nines area is split into the tool's sub-regions (the 9s are standard, the splits
+  are the tool's own); a palm patch drawn as about 1 %.
+- Skin lesions (M27) and wound staging (M26): the colours used for redness on darker skin; the depth at which a blister
+  is drawn to split (within or below the epidermis); the deep-tissue-injury zone drawn widest at the muscle–bone
+  interface.
+- Dermatome map (M12): one scheme is used throughout (ISNCSCI key sensory points); the L4 / L5 boundary at the big toe
+  and the simplified buttock and saddle rings differ between published maps.
+- Stroke views (M11): where the ACA / MCA / PCA territory borders are drawn; the size of the internal capsule and
+  brainstem marks.
+- Pupils (M10): the timing of the drawn light response.
+- Neuromuscular junction (M21): the direction and size of the sodium and potassium arrows at the end plate.
+- Rhabdomyolysis chart (M20): the rate at which CK falls (already listed above).
+- Lung sounds (respiratory): the lobe outlines come from standard surface markings (lower border at the 6th, 8th and
+  10th ribs; oblique fissure from T3 to the 6th rib; horizontal fissure at the 4th costal cartilage) written from
+  memory and are right to about one rib; which lobe lies under the "middle zone" at the back.
+- Oxygen devices (respiratory): the valve flaps drawn on the non-rebreather mask; the proportions of each device.
+- Abdominal map (M18): the kidneys are listed under the regions of their surface projection (upper lumbar and
+  hypochondriac); the exact course of the transpyloric, subcostal and transtubercular planes on the drawn trunk.
+- Blood film (M37): each white cell's drawn size (books differ by a few micrometres); the basophil's nucleus.
+- Blood typing (M39): reagent dye colours (anti-A blue, anti-B yellow, anti-D clear) as "the usual convention".
+- Coagulation (M38): where the antithrombin brake is drawn to act.
+- Nephron (M13): "about 4 × plasma" at the papillary tip; where thin limbs change to thick.
+- Fluid compartments (M14): plasma drawn as a quarter of extracellular fluid (3.5 L in a 70 kg adult; many texts say 3 L).
+- Urinalysis (M15): pad colours and the pad order are those of one common ten-pad strip and are schematic; the sediment
+  sketches (14) are shape reminders, not to scale.
+- DKA charts (M30): the 3 mOsm/kg per hour limit line and the glucose target band (already listed above).
+- Hormone axis (M29): the log-linear pituitary response line drawn on the map (ACTH–cortisol as well as TSH–free T4).
+- Antibody and vaccine lab (M32): the booster peak is drawn only a little higher than the first response (about 2.5
+  against 2.2 on a linear scale); the antibody class drawings (chains, J chain, secretory component; IgE without a hinge).
+- Immune response timeline (M31): the days of the drawn peaks (IgM about day 13–14, IgG plateau by about day 21).
+- Sepsis screening trainer (M33): no drawings; tables read against SIRS, qSOFA and NEWS2 and left unchanged; whether
+  lactate thresholds should be taught as rules.
+- Fetal monitoring (M36): the grid is the North American paper (30–240 beats per minute, 3 cm per minute); the height
+  and divisions of the contraction channel on real paper.
+- Menstrual cycle (M34): the relative heights of the mid-cycle FSH rise and the luteal estradiol rise; the hCG rise
+  rate; the redrawn ovary and lining.
+- Pregnancy timeline (M35): the new fundal-height drawing (pubic symphysis about week 12, umbilicus 20, xiphoid 36,
+  about 1 cm per week from 20 to 36; 20 cm and 36 cm are teaching approximations); the term bands (ACOG 2013).
+
 ### Anatomy models (body atlas)
 
 From `review/AI_CHECK_anatomy_models.md` (automated orientation tests plus an AI read; **not an anatomical review**):
@@ -1335,10 +1382,20 @@ tests. One label was fixed (the female dataset's single "Lymph node (one referen
 
 **For a qualified anatomist:** part names against Terminologia Anatomica; part boundaries; relations between
 neighbouring organs; laterality of paired structures; whether each simplification (triangle budgets in
-`ANATOMY_ASSET_REGISTER.md`) keeps the shapes teachable; the reference node's vessels filed with the arteries (fix at the
-next rebuild); the two bodies are not a matched pair. Known gaps shown on screen: male — no thyroid, spinal cord,
-peripheral nerves, lymph nodes or breast, lungs as the airway tree; female — partial skeleton, no skeletal muscles,
-stomach, esophagus, thyroid, adrenal or pituitary. The CardioSim heart models' individual sources and licences are still
+`ANATOMY_ASSET_REGISTER.md`) keeps the shapes teachable; the two bodies are not a matched pair.
+
+**Rebuilt 2026-12-27** (`ANATOMY_ASSET_REGISTER.md` §1; one body is shown, the female body was withdrawn on
+2026-12-06): every one of the 2,230 drawn BodyParts3D elements is now filed by its own name and type (tendons,
+ligaments, cartilage, teeth, heart valves, pulmonary and portal vessels became parts of their own, coloured by what
+they are or carry); lung lobes and the spinal cord were added from a second donor (the Human Reference Atlas male,
+built from the Visible Human Male) and reshaped by software to fit this body. For the anatomist, in addition to the
+list above: (1) the fitted lungs — lobe shapes and fissures, the lower border one to two ribs higher than the textbook
+surface marking (the body was imaged breathed out), a tenth of this body's own small airways ending just outside the
+fitted lung surface, and a BodyParts3D bronchus that lies below its own diaphragm; (2) the fitted spinal cord — carried
+level by level into this body's canal, ending at L2, joined to the medulla by software; (3) the vessel colours
+(pulmonary arteries blue, pulmonary veins red, portal vein purple). Gaps listed on screen: no pleura, thyroid or
+parathyroid glands, peripheral nerves, lymph nodes or vessels, pharynx, parotid gland, coccyx, ear ossicles or facial
+muscles; no breast or female reproductive organs; children, pregnancy and variation are not shown. The CardioSim heart models' individual sources and licences are still
 not itemised (owner action in `fix_list.md`).
 
 ## Curriculum backlog (concepts mentioned that have no page yet — left unlinked, never fake links)
