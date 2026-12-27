@@ -16,34 +16,62 @@ const BANNER = 'Teaching model: simplified, not validated, not reviewed by a cli
 
 // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Where each check's numbered marker sits (m) and the point on the limb it refers to (t), in viewBox units */
+/**
+ * Where each check's numbered marker sits (m) and the point on the limb it refers to (t), in viewBox units.
+ *
+ * The arm is a left arm seen from the front with the palm toward the viewer and the thumb on top, so the thumb (radial)
+ * side is the upper edge and the little-finger (ulnar, inner) side is the lower edge. The leg is a left leg seen from its
+ * inner side with the toes pointing up, so the shin and the top of the foot are the upper/left edge, the calf is the
+ * lower edge and the sole is the right edge. Marker slots are chosen so that the leader lines do not cross.
+ */
 const SPOTS: Record<string, { m: [number, number]; t: [number, number] }> = {
   'arm.pain': { m: [30, 26], t: [0, 0] }, // target replaced by the injury site
-  'arm.passive-stretch': { m: [75, 26], t: [182, 96] },
-  'arm.pulse.radial': { m: [120, 26], t: [228, 91] },
-  'arm.sens.radial': { m: [165, 26], t: [248, 82] },
-  'arm.move.radial': { m: [210, 26], t: [260, 66] },
-  'arm.move.median': { m: [255, 26], t: [274, 87] },
-  'arm.sens.median': { m: [300, 26], t: [304, 86] },
-  'arm.pulse.brachial': { m: [75, 176], t: [116, 114] },
-  'arm.pulse.ulnar': { m: [120, 176], t: [228, 112] },
-  'arm.color-temp': { m: [165, 176], t: [252, 108] },
-  'arm.move.ulnar': { m: [210, 176], t: [284, 108] },
-  'arm.crt': { m: [255, 176], t: [305, 98] },
-  'arm.sens.ulnar': { m: [300, 176], t: [305, 118] },
+  'arm.passive-stretch': { m: [75, 26], t: [168, 101] }, // the flexor muscles on the front of the forearm
+  'arm.pulse.radial': { m: [120, 26], t: [227, 93] }, // thumb side of the front of the wrist
+  'arm.sens.radial': { m: [165, 26], t: [257.5, 80.6] }, // the web between thumb and index finger (its back: see FAR_SIDE)
+  'arm.move.radial': { m: [210, 26], t: [262.6, 67.4] }, // the thumb, lifted
+  'arm.move.median': { m: [255, 26], t: [283, 88.5] }, // the index finger, bent to meet the thumb
+  'arm.sens.median': { m: [300, 26], t: [298.5, 88.5] }, // pad of the index finger
+  'arm.pulse.brachial': { m: [75, 176], t: [118, 106] }, // front of the elbow, on the inner side of the midline
+  'arm.pulse.ulnar': { m: [120, 176], t: [227, 107] }, // little-finger side of the front of the wrist
+  'arm.color-temp': { m: [165, 176], t: [252, 103] }, // the palm
+  'arm.move.ulnar': { m: [210, 176], t: [281, 106.5] }, // the fingers, spread
+  'arm.sens.ulnar': { m: [255, 176], t: [290.5, 115.2] }, // pad of the little finger
+  'arm.crt': { m: [300, 176], t: [302, 97.5] }, // a fingertip pad
   'leg.pain': { m: [30, 26], t: [0, 0] },
-  'leg.passive-stretch': { m: [75, 26], t: [190, 86] },
-  'leg.sens.superficial-peroneal': { m: [120, 26], t: [256, 82] },
-  'leg.pulse.dorsalis-pedis': { m: [165, 26], t: [258, 70] },
-  'leg.move.peroneal': { m: [210, 26], t: [262, 58] },
-  'leg.sens.deep-peroneal': { m: [255, 26], t: [267, 50] },
-  'leg.crt': { m: [300, 26], t: [273, 48] },
-  'leg.pulse.popliteal': { m: [75, 176], t: [128, 121] },
-  'leg.pulse.posterior-tibial': { m: [165, 176], t: [250, 114] },
-  'leg.color-temp': { m: [210, 176], t: [267, 102] },
-  'leg.move.tibial': { m: [255, 176], t: [275, 118] },
-  'leg.sens.tibial': { m: [300, 176], t: [282, 84] },
+  'leg.passive-stretch': { m: [75, 26], t: [186, 96] }, // the muscles at the front of the shin
+  'leg.pulse.dorsalis-pedis': { m: [120, 26], t: [253.5, 82] }, // top of the foot, over the instep
+  'leg.sens.superficial-peroneal': { m: [165, 26], t: [260, 67] }, // top of the foot
+  'leg.sens.deep-peroneal': { m: [210, 26], t: [266, 54] }, // the web between the big toe and the second toe
+  'leg.move.peroneal': { m: [255, 26], t: [271, 46] }, // the big toe, pulled up
+  'leg.crt': { m: [300, 26], t: [277, 52] }, // pad of the big toe
+  'leg.pulse.popliteal': { m: [75, 176], t: [129, 117] }, // behind the knee
+  'leg.pulse.posterior-tibial': { m: [165, 176], t: [250.5, 111.5] }, // just behind the inner ankle bone
+  'leg.color-temp': { m: [210, 176], t: [266, 95] }, // the foot
+  'leg.sens.tibial': { m: [255, 176], t: [275.5, 100] }, // the sole
+  'leg.move.tibial': { m: [300, 176], t: [280, 63] }, // the ball of the foot, pushed down
 };
+/** Checks whose point lies on the far side of the limb in this view: drawn as an open ring */
+const FAR_SIDE: Record<string, boolean> = { 'arm.sens.radial': true };
+
+// The limb outlines, drawn for this page (viewBox 0 0 320 202).
+/** Left arm from the front: upper arm, elbow, forearm, wrist, palm with the thumb on top and four fingers */
+const ARM_OUTLINE =
+  'M8 77C34 72 62 74 86 78.5C100 81 110 81.5 122 81C142 79 162 81 184 86C204 90.5 220 90.5 232 89' // outer (thumb) side
+  + 'C236 88.4 241 85.2 244.2 81.3L261.7 60.3C263.5 58.2 266.6 57.9 268.7 59.7C270.8 61.5 271.1 64.6 269.3 66.7L256.8 81.7C255.8 83.2 257 84 259.5 84' // thumb and its web
+  + 'L300 84A4.5 4.5 0 0 1 300 93L303.5 93A4.5 4.5 0 0 1 303.5 102L300.5 102A4.5 4.5 0 0 1 300.5 111L292.5 111A4.25 4.25 0 0 1 292.5 119.5L270 119.5' // fingertips
+  + 'C260 121.5 248 118.5 240 115C236 113.2 234 111.5 232 111' // little-finger edge of the palm
+  + 'C220 111.5 204 114.5 184 117.5C162 121 142 122.5 124 120.5C110 119.5 98 120 86 121.5C62 124.5 34 126 8 124Z'; // inner side
+/** Lines inside the arm: between the fingers, the crease round the base of the thumb, the wrist and elbow creases */
+const ARM_DETAIL = 'M272 93L300 93M272 102L300.5 102M272 111L292.5 111M239 105C243 97 249 90 256 85.5M232.5 90.5C231.5 97 231.5 104 232.5 110M120.5 84.5C122.5 94 122.5 108 120.5 117.5';
+/** Left leg from its inner side: thigh, kneecap, shin, foot with the toes up, heel, calf, back of the knee */
+const LEG_OUTLINE =
+  'M8 74C48 68 92 70 118 76C124 73.5 132 73.5 137 77.5C150 80.5 200 85 244 91' // front of the thigh, kneecap, shin
+  + 'C249 88 252 80 255 70C258 60 261 52 264 48C266 42.5 276 41.5 278.5 47C280 52 281.5 58 281.5 64' // top of the foot, big toe
+  + 'C281.5 78 275.5 91 279.5 104C281 112 283.5 120.5 277.5 125.5C271.5 130 262 127.5 257 121.5C253 117 249 116 244 116.5' // sole, heel
+  + 'C220 119 200 125.5 172 126C154 126 140 122.5 130 121.5C92 126 48 132 8 130Z'; // calf, back of the knee, back of the thigh
+/** Lines inside the leg: the base of the big toe, the inner ankle bone (medial malleolus) and the lower edge of the kneecap */
+const LEG_DETAIL = 'M263.3 54.5L281 59.5M248.5 102.5A4.6 4.6 0 1 1 256.5 106.5M120 80C124 83 132 83 136.5 80.5';
 
 const SITE_POINT: Record<InjurySite, [number, number]> = {
   'upper-arm': [64, 100], elbow: [120, 100], wrist: [230, 100], 'lower-leg': [190, 101], ankle: [248, 103],
@@ -76,31 +104,28 @@ function LimbDrawing({ limb, site, dressing, numbers, flags, selected, onPick }:
   const [sx, sy] = SITE_POINT[site];
   const span = DRESSING_SPAN[site];
   const ids = Object.keys(numbers);
-  const description = `Schematic ${limb === 'arm' ? 'arm, shoulder on the left and hand on the right, palm facing you' : 'leg seen from the side, hip on the left and foot on the right with the toes pointing up'}. The injury is at ${SITE_WORDS[site]}. ${dressing ? `A ${dressing} covers part of the limb.` : 'Nothing is on the limb.'} Numbered markers match the numbered check buttons below the drawing. A tick means checked; after the debrief one exclamation mark means abnormal and two mean a danger sign.`;
+  const description = `Schematic ${limb === 'arm' ? 'left arm seen from the front, shoulder on the left and hand on the right, palm facing you and thumb on top' : 'left leg seen from its inner side, hip on the left and foot on the right with the toes pointing up'}. The injury is at ${SITE_WORDS[site]}. ${dressing ? `A ${dressing} covers part of the limb.` : 'Nothing is on the limb.'} Numbered markers match the numbered check buttons below the drawing. A tick means checked; after the debrief one exclamation mark means abnormal and two mean a danger sign.`;
   return (
     <svg viewBox="0 0 320 202" className="h-auto w-full" role="img" aria-label={description}>
-      <g fill={skin} stroke={line} strokeWidth={1.5} strokeLinejoin="round">
-        {limb === 'arm' ? (<>
-          <path d="M8 78 Q60 66 120 80 L120 120 Q60 134 8 126 Z" />
-          <path d="M120 80 Q180 76 236 88 L236 114 Q180 124 120 120 Z" />
-          <path d="M246 84 L258 62 Q264 57 267 65 L258 86 Z" />
-          <rect x="236" y="82" width="38" height="40" rx="8" />
-          {[83, 93, 103, 113].map((y) => <rect key={y} x="272" y={y} width="36" height="8" rx="4" />)}
-        </>) : (<>
-          <path d="M8 74 Q70 64 128 80 L128 122 Q70 136 8 130 Z" />
-          <path d="M128 80 Q190 78 252 90 L252 116 Q190 126 128 122 Z" />
-          <path d="M252 116 L252 90 L262 52 Q270 42 278 52 L283 100 Q285 123 268 123 Z" />
-        </>)}
-      </g>
+      <path d={limb === 'arm' ? ARM_OUTLINE : LEG_OUTLINE} fill={skin} stroke={line} strokeWidth={1.5} strokeLinejoin="round" />
+      <path d={limb === 'arm' ? ARM_DETAIL : LEG_DETAIL} fill="none" stroke={line} strokeWidth={0.8} strokeLinecap="round" opacity={0.6} />
       <g fontSize={8.5} fill={label}>
         {limb === 'arm'
-          ? (<><text x="10" y="150">shoulder</text><text x="108" y="140">elbow</text><text x="262" y="140">hand</text></>)
-          : (<><text x="10" y="152">hip</text><text x="116" y="142">knee</text><text x="288" y="118">sole</text></>)}
+          ? (<>
+            <text x="10" y="150">shoulder</text><text x="108" y="147">elbow</text><text x="257" y="152" textAnchor="middle">hand</text>
+          </>)
+          : (<>
+            <text x="10" y="152">hip</text><text x="116" y="150">knee</text><text x="293" y="106">sole</text>
+            <text x="150" y="92">shin</text><text x="150" y="119">calf</text>
+          </>)}
       </g>
       {dressing && (
         <g>
-          <rect x={span[0]} y={limb === 'arm' ? 68 : 40} width={span[1] - span[0]} height={limb === 'arm' ? 66 : 94} rx="6" fill="#e2e8f0" fillOpacity={0.14} stroke="#e2e8f0" strokeWidth={1.2} strokeDasharray="5 3" />
-          <text x={span[0] + 5} y={131} fontSize={8.5} fill="#e2e8f0">{dressing}</text>
+          {limb === 'arm'
+            ? <rect x={span[0]} y={68} width={span[1] - span[0]} height={66} rx="6" fill="#e2e8f0" fillOpacity={0.14} stroke="#e2e8f0" strokeWidth={1.2} strokeDasharray="5 3" />
+            /* the leg and the foot up to the base of the toes: the toes stay uncovered so that they can be checked */
+            : <path d={`M${span[0]} 64L240 78L246 60L288 60L288 138L${span[0]} 138Z`} fill="#e2e8f0" fillOpacity={0.14} stroke="#e2e8f0" strokeWidth={1.2} strokeDasharray="5 3" strokeLinejoin="round" />}
+          <text x={span[0] + 5} y={limb === 'arm' ? 131 : 135.5} fontSize={8.5} fill="#e2e8f0">{dressing}</text>
         </g>
       )}
       {/* the injury */}
@@ -119,7 +144,9 @@ function LimbDrawing({ limb, site, dressing, numbers, flags, selected, onPick }:
         const t = id === `${limb}.pain` ? [sx - 4, sy - 16] : spot.t;
         return (
           <g key={id} onClick={() => onPick(id)} style={{ cursor: 'pointer' }}>
-            <circle cx={t[0]} cy={t[1]} r={2.2} fill={flag === 'todo' ? label : MARKER_COLOR[flag]} />
+            {FAR_SIDE[id]
+              ? <circle cx={t[0]} cy={t[1]} r={2.6} fill={skin} stroke={flag === 'todo' ? label : MARKER_COLOR[flag]} strokeWidth={1.3} />
+              : <circle cx={t[0]} cy={t[1]} r={2.2} fill={flag === 'todo' ? label : MARKER_COLOR[flag]} />}
             <circle cx={spot.m[0]} cy={spot.m[1]} r={20} fill="transparent" />
             <circle cx={spot.m[0]} cy={spot.m[1]} r={13} fill={MARKER_COLOR[flag]} stroke={selected === id ? '#ffffff' : '#0f172a'} strokeWidth={selected === id ? 2.5 : 1} />
             <text x={spot.m[0]} y={spot.m[1] + 3.5} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="#ffffff">{numbers[id]}{MARKER_MARK[flag]}</text>
@@ -288,7 +315,7 @@ export default function NeurovascularExamTrainer() {
               <LimbDrawing limb={c.limb} site={c.site} dressing={phase.dressing} numbers={numbers} flags={flags} selected={selected} onPick={doCheck} />
             </div>
             <p className="mt-1 text-[11px] leading-snug text-slate-500">
-              Schematic drawing, not to scale. Zigzag: the injury. Dashed box: splint or cast. {c.limb === 'arm' ? 'The palm faces you, so the radial nerve area on the back of the hand is out of view.' : 'The leg is seen from the side with the patient lying on the back.'}
+              Schematic drawing, not to scale. Zigzag: the injury. Dashed box: splint or cast. {c.limb === 'arm' ? 'A left arm seen from the front: the palm faces you and the thumb is on top. Open ring: the radial nerve touch point, which is on the back of the hand in the web between thumb and index finger.' : 'A left leg seen from its inner side with the patient lying on the back: shin on top, calf below, toes pointing up.'}
             </p>
 
             <div className="mt-2 rounded-lg border border-slate-700 bg-slate-950/60 p-2 text-sm" aria-live="polite">

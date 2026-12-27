@@ -192,7 +192,8 @@ function BalancePanel({ state }: { state: RemodelingState }) {
 /* ───────────────────────── projection chart ───────────────────────── */
 
 function ProjectionChart({ chosen, reference, year, summary }: { chosen: ProjectionPoint[]; reference: ProjectionPoint[]; year: number; summary: string }) {
-  const W = 320, H = 170, L = 34, R = 56, T = 10, B = 24;
+  // the right margin has to hold the longer end label ("your settings") inside the drawing
+  const W = 320, H = 170, L = 34, R = 70, T = 10, B = 24;
   const lo = MASS_FLOOR, hi = MASS_CEILING;
   const x = (yr: number) => L + (yr / PROJECTION_YEARS) * (W - L - R);
   const y = (m: number) => T + (1 - (m - lo) / (hi - lo)) * (H - T - B);
@@ -226,54 +227,96 @@ function ProjectionChart({ chosen, reference, year, summary }: { chosen: Project
 /* ───────────────────────── fracture healing ───────────────────────── */
 
 function FractureDrawing({ stage, label }: { stage: HealingStageId; label: string }) {
-  const text = (x: number, y: number, t: string, anchor: 'start' | 'middle' = 'middle') => <text x={x} y={y} fontSize={9.5} fill="#cbd5e1" textAnchor={anchor}>{t}</text>;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const text = (x: number, y: number, t: string, anchor: 'start' | 'middle' | 'end' = 'middle') => <text x={x} y={y} fontSize={9.5} fill="#cbd5e1" textAnchor={anchor}>{t}</text>;
   const lead = (d: string) => <path d={d} fill="none" stroke="#94a3b8" strokeWidth={0.75} />;
-  const cortex = (
-    <g>
-      <rect x="14" y="48" width="292" height="44" rx="8" fill={C_BONE} />
-      <rect x="14" y="60" width="292" height="20" fill="#7f1d1d" opacity={0.55} />
-    </g>
-  );
-  let overlay: React.ReactNode = null;
+  // A straight piece of the shaft cut lengthwise: compact bone (cortex) above and below, the marrow cavity between
+  // them and the periosteum as a thin sheet on the outside. The break is at X0.
+  const X0 = 160, TOP = 48, BOTTOM = 92, CANAL_TOP = 59, CANAL_BOTTOM = 81;
+  const C_CLOT = '#991b1b', C_CARTILAGE = '#bfdbfe', C_WOVEN = '#d6cfb8', C_WOVEN_DARK = '#a8a08a', C_PERIOSTEUM = '#f59e0b';
+  // the gap is drawn wider in the soft-callus stage: the dead edges are being resorbed
+  const gap = stage === 'soft-callus' ? 9 : 6;
+  const jag = (x: number) => `L${x - 1} ${TOP}L${x + 3} 56L${x - 3} 64L${x + 3} 72L${x - 2} 82L${x + 2} ${BOTTOM}`;
+  const fragments = stage === 'remodeling'
+    ? [`M14 ${TOP}L306 ${TOP}L306 ${BOTTOM}L14 ${BOTTOM}Z`]
+    : [`M14 ${TOP}${jag(X0 - gap / 2)}L14 ${BOTTOM}Z`, `M306 ${TOP}${jag(X0 + gap / 2)}L306 ${BOTTOM}Z`];
+  // the spindle-shaped cuff round the break (clot, then callus): `half` is half its length, `bulge` its height over the bone
+  const arch = (half: number, y: number, peak: number) =>
+    `C${X0 - half * 0.5} ${y} ${X0 - half * 0.42} ${peak} ${X0} ${peak}C${X0 + half * 0.42} ${peak} ${X0 + half * 0.5} ${y} ${X0 + half} ${y}`;
+  const archBack = (half: number, y: number, peak: number) =>
+    `C${X0 + half * 0.5} ${y} ${X0 + half * 0.42} ${peak} ${X0} ${peak}C${X0 - half * 0.42} ${peak} ${X0 - half * 0.5} ${y} ${X0 - half} ${y}`;
+  const cuff = (half: number, bulge: number) => `M${X0 - half} ${TOP}${arch(half, TOP, TOP - bulge)}L${X0 + half} ${BOTTOM}${archBack(half, BOTTOM, BOTTOM + bulge)}Z`;
+  const size: Record<HealingStageId, [number, number]> = { inflammation: [40, 17], 'soft-callus': [48, 19], 'hard-callus': [46, 17], remodeling: [40, 4] };
+  const [half, bulge] = size[stage];
+  const cuffFill = stage === 'inflammation' ? C_CLOT : stage === 'soft-callus' ? C_CARTILAGE : stage === 'hard-callus' ? C_WOVEN : C_BONE;
+  const cuffStroke = stage === 'soft-callus' ? '#93c5fd' : stage === 'hard-callus' ? C_WOVEN_DARK : 'none';
+  const pores: [number, number][] = [[142, 43.5], [151, 38.5], [160, 36], [169, 38.5], [178, 43.5], [160, 43]];
+  let labels: React.ReactNode = null;
   switch (stage) {
     case 'inflammation':
-      overlay = (<>
-        <ellipse cx="160" cy="70" rx="30" ry="36" fill="#991b1b" opacity={0.9} />
-        <path d="M156 44l6 10l-7 9l7 9l-6 10l5 14" fill="none" stroke="#0f172a" strokeWidth={5} strokeLinejoin="round" />
-        {lead('M186 50L214 30')}{text(216, 32, 'blood clot (hematoma)', 'start')}
-        {lead('M158 100L130 122')}{text(128, 132, 'broken ends: bone here dies')}
+      labels = (<>
+        {lead('M182 38L232 24')}{text(314, 20, 'blood clot (hematoma)', 'end')}
+        {lead('M150 89L140 122')}{text(138, 132, 'broken ends: bone here dies')}
       </>);
       break;
     case 'soft-callus':
-      overlay = (<>
-        <ellipse cx="160" cy="70" rx="40" ry="40" fill="#bfdbfe" opacity={0.92} stroke="#93c5fd" />
-        <path d="M156 44l6 10l-7 9l7 9l-6 10l5 14" fill="none" stroke="#334155" strokeWidth={4} strokeLinejoin="round" />
-        {lead('M192 46L216 30')}{text(218, 32, 'soft callus: cartilage', 'start')}
-        {lead('M160 104L140 122')}{text(138, 132, 'gap still open, edges resorbing')}
+      labels = (<>
+        {lead('M186 38L232 24')}{text(314, 20, 'soft callus: cartilage', 'end')}
+        {lead('M160 87L142 122')}{text(138, 132, 'gap still open, edges resorbing')}
       </>);
       break;
     case 'hard-callus':
-      overlay = (<>
-        <ellipse cx="160" cy="70" rx="42" ry="38" fill="#d6cfb8" stroke="#a8a08a" />
-        <g fill="#a8a08a">{[[140, 50], [176, 48], [150, 96], [182, 90], [128, 70], [192, 68], [162, 40], [164, 102]].map(([cx, cy]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={1.6} />)}</g>
-        <path d="M156 44l6 10l-7 9l7 9l-6 10l5 14" fill="none" stroke="#a8a08a" strokeWidth={1.5} strokeDasharray="3 3" strokeLinejoin="round" />
-        {lead('M194 48L216 30')}{text(218, 32, 'hard callus: woven bone', 'start')}
-        {lead('M160 96L140 122')}{text(138, 132, 'fracture line fading')}
+      labels = (<>
+        {lead('M184 39L228 24')}{text(314, 20, 'hard callus: woven bone', 'end')}
+        {lead('M160 87L142 122')}{text(138, 132, 'fracture line fading')}
       </>);
       break;
     case 'remodeling':
-      overlay = (<>
-        <path d="M124 48q36 -9 72 0v44q-36 9 -72 0z" fill={C_BONE} />
-        <rect x="120" y="60" width="80" height="20" fill="#7f1d1d" opacity={0.55} />
-        {lead('M180 44L214 30')}{text(216, 32, 'slight thickening remains', 'start')}
-        {lead('M160 70L140 122')}{text(138, 132, 'marrow cavity open again')}
+      labels = (<>
+        {lead('M172 45L226 24')}{text(314, 20, 'slight thickening remains', 'end')}
+        {lead('M160 72L142 122')}{text(138, 132, 'marrow cavity open again')}
       </>);
       break;
   }
   return (
     <svg viewBox="0 0 320 140" className="h-auto w-full" role="img" aria-label={label}>
-      {cortex}
-      {overlay}
+      <defs>
+        <clipPath id={`${uid}-bone`}>{fragments.map((d) => <path key={d} d={d} />)}</clipPath>
+        <clipPath id={`${uid}-canal`}><rect x={14} y={CANAL_TOP} width={292} height={CANAL_BOTTOM - CANAL_TOP} /></clipPath>
+      </defs>
+      {/* the cuff lies round the bone and shows through the gap between the broken ends */}
+      <path d={cuff(half, bulge)} fill={cuffFill} stroke={cuffStroke} strokeWidth={1} />
+      {stage === 'hard-callus' && (
+        <g fill={C_WOVEN_DARK}>
+          {pores.map(([x, y]) => <circle key={`t${x}-${y}`} cx={x} cy={y} r={1.4} />)}
+          {pores.map(([x, y]) => <circle key={`b${x}-${y}`} cx={x} cy={TOP + BOTTOM - y} r={1.4} />)}
+        </g>
+      )}
+      {/* the bone: cortex, then the marrow cavity inside it */}
+      {fragments.map((d) => <path key={d} d={d} fill={C_BONE} />)}
+      <g clipPath={`url(#${uid}-bone)`}>
+        <rect x={14} y={CANAL_TOP} width={292} height={CANAL_BOTTOM - CANAL_TOP} fill="#7f1d1d" opacity={0.55} />
+        {/* the bone next to the break has lost its blood supply */}
+        {stage === 'inflammation' && <rect x={X0 - 14} y={TOP} width={28} height={BOTTOM - TOP} fill="#475569" opacity={0.5} />}
+        {/* what fills the marrow cavity next to the break: clot, then cartilage, then woven bone */}
+        {stage !== 'remodeling' && (
+          <g clipPath={`url(#${uid}-canal)`}>
+            <ellipse cx={X0} cy={(TOP + BOTTOM) / 2} rx={stage === 'inflammation' ? 26 : 22} ry={16} fill={cuffFill} opacity={0.92} />
+            {stage === 'hard-callus' && <g fill={C_WOVEN_DARK}><circle cx={150} cy={66} r={1.4} /><circle cx={170} cy={75} r={1.4} /><circle cx={147} cy={76} r={1.4} /><circle cx={172} cy={65} r={1.4} /></g>}
+          </g>
+        )}
+      </g>
+      {/* the periosteum, lifted over the cuff; torn over the break at first */}
+      {/* each line is symmetrical about the break, so with pathLength 100 a gap in the middle is a tear over the break */}
+      <g fill="none" stroke={C_PERIOSTEUM} strokeWidth={1.4} strokeDasharray={stage === 'inflammation' ? '47 6 47' : undefined}>
+        <path pathLength={100} d={`M14 ${TOP - 1}L${X0 - half} ${TOP - 1}${arch(half, TOP - 1, TOP - bulge - 1)}L306 ${TOP - 1}`} />
+        <path pathLength={100} d={`M14 ${BOTTOM + 1}L${X0 - half} ${BOTTOM + 1}${arch(half, BOTTOM + 1, BOTTOM + bulge + 1)}L306 ${BOTTOM + 1}`} />
+      </g>
+      {/* fixed labels of the parts */}
+      <text x={20} y={56.5} fontSize={7.5} fill="#475569">compact bone</text>
+      <text x={20} y={72.5} fontSize={7.5} fill="#fee2e2">marrow cavity</text>
+      {lead(`M44 36L50 ${TOP - 1.5}`)}{text(14, 33, 'periosteum', 'start')}
+      {labels}
     </svg>
   );
 }

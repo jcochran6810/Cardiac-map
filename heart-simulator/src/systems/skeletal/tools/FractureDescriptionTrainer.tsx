@@ -18,10 +18,14 @@ const PANEL = 'rounded-xl border border-slate-600 bg-cardiac-panel p-3';
 const BONE_FILL = '#e2e8f0';
 const BONE_STROKE = '#334155';
 
+/** The square window of a thumbnail, centred on the level of the break (drawing units; the shaft is 26 wide) */
+const CLOSE_UP = { x: 36, size: 128 };
+
 /** The schematic drawing. Its text alternative describes the shapes without naming the answer. */
 function FractureSvg({ params, small = false }: { params: FractureParams; small?: boolean }) {
   const drawing = useMemo(() => drawFracture(params), [params]);
-  const v = drawing.viewBox;
+  // a thumbnail shows a close-up of the break: the whole bone at thumbnail size makes the break line too thin to see
+  const v = small ? { x: CLOSE_UP.x, y: drawing.level - CLOSE_UP.size / 2, width: CLOSE_UP.size, height: CLOSE_UP.size } : drawing.viewBox;
   return (
     <svg
       viewBox={`${v.x} ${v.y} ${v.width} ${v.height}`} role="img"
@@ -29,7 +33,7 @@ function FractureSvg({ params, small = false }: { params: FractureParams; small?
       className={small ? 'mx-auto h-24 w-auto' : 'mx-auto h-auto max-h-[420px] w-full max-w-[230px]'}
     >
       {drawing.fragments.map((f) => (
-        <path key={f.id} d={f.d} fill={BONE_FILL} fillOpacity={0.82} stroke={BONE_STROKE} strokeWidth={small ? 2.4 : 1.3} strokeLinejoin="round" />
+        <path key={f.id} d={f.d} fill={BONE_FILL} fillOpacity={0.82} stroke={BONE_STROKE} strokeWidth={small ? 1.8 : 1.3} strokeLinejoin="round" />
       ))}
       {!small && (
         <g fontSize={10} fill="#94a3b8" aria-hidden>
@@ -259,7 +263,7 @@ function Explore() {
       </div>
 
       <h3 className="mt-4 text-sm font-semibold text-white">Pattern gallery</h3>
-      <p className="text-xs text-slate-400">Each pattern as this tool draws it. Choose one to load it above.</p>
+      <p className="text-xs text-slate-400">Each pattern as this tool draws it, shown close up at the break. Choose one to load it above.</p>
       <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PATTERNS.map((p) => {
           const sample: FractureParams = { ...DEFAULT_PARAMS, pattern: p, site: p === 'avulsion' ? 'distal' : 'shaft', angulationDeg: p === 'greenstick' ? 20 : 0 };

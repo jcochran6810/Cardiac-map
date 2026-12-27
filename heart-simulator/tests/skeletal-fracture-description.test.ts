@@ -4,7 +4,7 @@ import {
   FRACTURE_CASES, FRACTURE_SOURCES, GREENSTICK_MIN_ANGLE_DEG, HANDOVER_ADDS, MAX_ANGULATION_DEG, MODEL_LIMITS, PATTERNS, PATTERNS_BY_SITE,
   PATTERN_CONFUSIONS, PATTERN_INFO, RELATED_PAGES, SHORTENING_UNITS, SITES, SITE_INFO, SITE_LEVEL, SKIN_INFO, TEACHING_BANNER,
   caseHandover, caseTruth, centroid, confusionHint, drawFracture, drawingBounds, geometryDescription, halfWidth, handoverSentence,
-  normalizeFracture, scoreDescription, shorteningPossible, trueDescription,
+  normalizeFracture, obliqueAngleToLongAxisDeg, scoreDescription, shorteningPossible, trueDescription,
   type BoneEnd, type FractureDescription, type FractureParams,
 } from '@/systems/skeletal/lib/fractureDescription';
 import { PLAN } from '@/systems/skeletal/plan';
@@ -214,6 +214,20 @@ describe('drawFracture', () => {
 });
 
 describe('words', () => {
+  it('states the slant of the drawn oblique line correctly', () => {
+    // measured on the drawing itself: the line climbs `rise` while it crosses the width of the shaft
+    const oblique = P({ pattern: 'oblique' });
+    const prox = drawingBounds([frag(oblique, 'proximal')]), dist = drawingBounds([frag(oblique, 'distal')]);
+    const rise = prox.maxY - dist.minY, width = BONE_GEOMETRY.shaftHalfWidth * 2;
+    const toLongAxis = (Math.atan2(width, rise) * 180) / Math.PI;
+    expect(obliqueAngleToLongAxisDeg()).toBeCloseTo(toLongAxis, 1);
+    expect(toLongAxis).toBeGreaterThan(35);
+    expect(toLongAxis).toBeLessThan(45);
+    // an oblique line lies 30 degrees or more from the transverse plane (AO/OTA); under 30 it is transverse
+    expect(90 - toLongAxis).toBeGreaterThanOrEqual(30);
+    expect(geometryDescription(oblique)).toMatch(/about 40 degrees to the long axis/);
+    expect(geometryDescription(oblique)).not.toMatch(/50 degrees/);
+  });
   it('describes the shapes without giving the answer away', () => {
     const giveaways = /transverse|oblique|spiral|comminut|segmental|greenstick|avuls|intra-articular|displaced|angulat|shortened|\bopen\b|closed/i;
     const seen: Record<string, string> = {};

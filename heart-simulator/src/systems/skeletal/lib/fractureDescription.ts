@@ -76,8 +76,15 @@ export const MAX_ANGULATION_DEG = 40;
 export const ANGULATION_STEP_DEG = 5;
 /** A greenstick fracture is drawn bent by at least this much, or it could not be seen */
 export const GREENSTICK_MIN_ANGLE_DEG = 10;
-/** Half the height an oblique line climbs across the bone (about 50° to the long axis) */
+/**
+ * Half the height an oblique line climbs across the bone. Across the 26-unit shaft the line climbs 30 units, so it lies
+ * about 50° from the transverse plane, which is about 40° from the long axis (see `obliqueAngleToLongAxisDeg`).
+ */
 export const OBLIQUE_HALF_RISE = 15;
+/** The angle, in degrees, between the drawn oblique break line and the long axis of the shaft */
+export function obliqueAngleToLongAxisDeg(): number {
+  return (Math.atan2(2 * BONE_GEOMETRY.shaftHalfWidth, 2 * OBLIQUE_HALF_RISE) * 180) / Math.PI;
+}
 /** Half the height of the long S-curved line used for a spiral fracture */
 export const SPIRAL_HALF_RISE = 36;
 /** Half the height of the shattered zone of a comminuted fracture */
@@ -561,7 +568,7 @@ export function geometryDescription(input: FractureParams): string {
   }
   const line: Record<'transverse' | 'oblique' | 'spiral' | 'comminuted' | 'segmental', string> = {
     transverse: `One short break line crosses ${where} at a right angle to the long axis.`,
-    oblique: `One short, straight break line crosses ${where} at a slant of about 50 degrees to the long axis.`,
+    oblique: `One short, straight break line crosses ${where} at a slant of about ${Math.round(obliqueAngleToLongAxisDeg() / 10) * 10} degrees to the long axis.`,
     spiral: `One long S-curved break line crosses ${where}; it is almost three times as long as the bone is wide and leaves long pointed ends.`,
     comminuted: `At ${where} the bone is in several pieces: three small pieces lie between the two main fragments.`,
     segmental: `Two separate break lines cross the shaft, well apart, with an unbroken length of shaft between them.`,
