@@ -47,10 +47,21 @@ function BrainSchematic({ selected, onSelect }: { selected: TerritoryId | null; 
     <text x={x} y={y} fontSize={8} fill="#94a3b8" textAnchor={anchor} style={{ pointerEvents: 'none' }}>{t}</text>
   );
   const lead = (d: string) => <path d={d} fill="none" stroke="#94a3b8" strokeWidth={0.75} />;
+  const line = (d: string, width = 1, dash?: string) => (
+    <path d={d} fill="none" stroke="#e2e8f0" strokeOpacity={0.75} strokeWidth={width} strokeLinecap="round" strokeDasharray={dash} style={{ pointerEvents: 'none' }} />
+  );
+  // an opaque backing, so that a structure lying behind does not show through a translucent territory
+  const under = (d: string) => <path d={d} fill="#0b1220" style={{ pointerEvents: 'none' }} />;
+  // One hemisphere seen from the side, front to the left: frontal pole, vertex, occipital pole, temporal lobe below.
+  const HEMISPHERE = 'M16 70C16 42 48 14 96 12C140 10 180 34 186 68C188 80 182 92 170 94C158 96 146 98 134 102C112 114 80 118 62 112C50 108 46 98 52 90C40 90 22 88 16 70Z';
+  // Brainstem (pons bulging forward, medulla below) and cerebellum tucked under the back of the hemisphere.
   const stemSide = (
     <>
-      {region('cerebellar', <ellipse cx="150" cy="118" rx="28" ry="15" />)}
-      {region('brainstem', <path d="M108 104L127 104L135 146L120 146Z" />)}
+      {under('M100 100C92 110 92 126 106 131L112 148L128 148L126 100Z')}
+      {region('brainstem', <path d="M100 100C92 110 92 126 106 131L112 148L128 148L126 100Z" />)}
+      {under('M122 112C124 100 150 96 172 100C186 104 186 122 172 130C152 139 126 132 122 112Z')}
+      {region('cerebellar', <path d="M122 112C124 100 150 96 172 100C186 104 186 122 172 130C152 139 126 132 122 112Z" />)}
+      {line('M130 112C146 106 164 106 178 112', 0.6)}{line('M128 120C146 114 166 114 180 119', 0.6)}
     </>
   );
   const frame = 'rounded-lg border border-slate-700 bg-slate-950/60 p-1';
@@ -58,40 +69,56 @@ function BrainSchematic({ selected, onSelect }: { selected: TerritoryId | null; 
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       <figure className={frame}>
-        <svg viewBox="0 0 200 150" className="h-auto w-full" role="img" aria-label="Outer (lateral) surface of one hemisphere, front to the left. The middle cerebral artery supplies most of the outer surface; the anterior cerebral artery a strip along the top and front edge; the posterior cerebral artery the back and underside. The cerebellum and brainstem lie below the back of the hemisphere.">
-          <defs><clipPath id={`${clip}-a`}><ellipse cx="100" cy="62" rx="82" ry="48" /></clipPath></defs>
-          {region('aca', <ellipse cx="100" cy="62" rx="82" ry="48" />)}
-          {region('mca', <ellipse cx="104" cy="80" rx="74" ry="50" />, { clipPath: `url(#${clip}-a)` })}
-          {region('pca', <circle cx="178" cy="94" r="34" />, { clipPath: `url(#${clip}-a)` })}
+        <svg viewBox="0 0 200 150" className="h-auto w-full" role="img" aria-label="Outer (lateral) surface of one hemisphere, front to the left. The middle cerebral artery supplies most of the outer surface, including the arm, hand and face areas of the motor strip in front of the central groove; the anterior cerebral artery a strip along the top edge from the front back to the parietal lobe; the posterior cerebral artery the occipital lobe at the back and the lower edge of the temporal lobe. The cerebellum and brainstem lie below the back of the hemisphere.">
+          <defs><clipPath id={`${clip}-a`}><path d={HEMISPHERE} /></clipPath></defs>
           {stemSide}
-          {label(100, 26, 'ACA')}{label(92, 70, 'MCA', 11)}{label(164, 86, 'PCA')}
-          {label(150, 121, 'Cerebellum', 7.5)}
-          {lead('M112 128L84 136')}{note(82, 139, 'Brainstem', 'end')}
+          {under(HEMISPHERE)}
+          {region('aca', <path d={HEMISPHERE} />)}
+          {region('mca', <path d="M20 122L28 78C28 52 56 27 96 25C132 24 158 40 164 64C160 80 150 92 140 95C118 103 86 109 64 105L40 124Z" />, { clipPath: `url(#${clip}-a)` })}
+          {region('pca', <path d="M200 46L164 64C160 80 150 92 140 95C118 103 86 109 64 105L62 128L200 128Z" />, { clipPath: `url(#${clip}-a)` })}
+          {/* lateral (Sylvian) groove and central groove; the motor strip lies just in front of the central groove */}
+          {line('M52 90C80 86 108 76 134 60', 1.2)}
+          {line('M108 13C104 32 96 54 90 72', 1.2)}
+          {label(60, 27, 'ACA', 8)}{label(132, 58, 'MCA', 11)}{label(173, 82, 'PCA', 8)}
+          {label(92, 39, 'arm', 6.5, 'end')}{label(88, 52, 'hand', 6.5, 'end')}{label(84, 66, 'face', 6.5, 'end')}
+          {lead('M108 13L118 6')}{note(120, 8, 'central groove')}
+          {label(152, 120, 'Cerebellum', 7.5)}
+          {lead('M104 126L84 136')}{note(82, 139, 'Brainstem', 'end')}
           {note(4, 147, 'front')}{note(196, 147, 'back', 'end')}
         </svg>
         <figcaption className={caption}>Lateral (outer) view</figcaption>
       </figure>
       <figure className={frame}>
-        <svg viewBox="0 0 200 150" className="h-auto w-full" role="img" aria-label="Inner (medial) surface of one hemisphere, front to the left. The anterior cerebral artery supplies the front two thirds of the inner surface, including the leg area; the posterior cerebral artery the occipital lobe at the back. A dashed circle marks the deep structures (internal capsule, thalamus) supplied by small penetrating arteries, where lacunar strokes occur.">
-          <defs><clipPath id={`${clip}-b`}><ellipse cx="100" cy="62" rx="82" ry="48" /></clipPath></defs>
-          {region('aca', <ellipse cx="100" cy="62" rx="82" ry="48" />)}
-          {region('pca', <circle cx="176" cy="88" r="50" />, { clipPath: `url(#${clip}-b)` })}
-          <path d="M58 72Q98 34 140 66" fill="none" stroke="#e2e8f0" strokeOpacity={0.6} strokeWidth={5} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
-          {region('lacunar', <circle cx="102" cy="82" r="15" strokeDasharray="3 2" />)}
+        <svg viewBox="0 0 200 150" className="h-auto w-full" role="img" aria-label="Inner (medial) surface of one hemisphere, front to the left. The anterior cerebral artery supplies the front two thirds of the inner surface, including the leg and foot area of the motor strip at the top; the posterior cerebral artery the occipital lobe at the back, with the visual cortex, and the underside of the temporal lobe; the middle cerebral artery only the tip of the temporal lobe. A dashed circle below the corpus callosum marks the deep structures (internal capsule, thalamus) supplied by small penetrating arteries, where lacunar strokes occur.">
+          <defs><clipPath id={`${clip}-b`}><path d={HEMISPHERE} /></clipPath></defs>
+          {under(HEMISPHERE)}
+          {region('aca', <path d={HEMISPHERE} />)}
+          {region('mca', <path d="M40 80L66 88L70 124L40 124Z" />, { clipPath: `url(#${clip}-b)` })}
+          {region('pca', <path d="M170 16L150 60C140 76 128 88 108 92L66 100L70 128L200 128L200 16Z" />, { clipPath: `url(#${clip}-b)` })}
+          {/* cut through the midline, the brainstem and cerebellum lie in front of the inner temporal lobe */}
           {stemSide}
-          {label(66, 44, 'ACA', 11)}{label(162, 80, 'PCA', 11)}
-          {label(150, 121, 'Cerebellum', 7.5)}
-          {lead('M92 94L70 124')}{note(4, 128, 'Deep: lacunar')}
+          {/* corpus callosum (front bend on the left), central groove reaching over the top edge, calcarine groove at the back */}
+          <path d="M66 78C58 56 92 44 122 50C140 54 148 66 140 76" fill="none" stroke="#e2e8f0" strokeOpacity={0.6} strokeWidth={5} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
+          {line('M108 13C108 18 106 22 104 26', 1.2)}
+          {line('M182 76C170 72 160 72 150 66', 1)}
+          {region('lacunar', <circle cx="104" cy="78" r="14" strokeDasharray="3 2" />)}
+          {label(74, 36, 'ACA', 11)}{label(168, 60, 'PCA', 9)}
+          {label(104, 35, 'leg, foot', 6.5)}{label(166, 86, 'vision', 6.5)}
+          {label(152, 120, 'Cerebellum', 7.5)}
+          {lead('M94 88L72 126')}{note(4, 130, 'Deep: lacunar')}
+          {lead('M56 104L40 112')}{note(4, 116, 'MCA (tip)')}
           {note(4, 147, 'front')}{note(196, 147, 'back', 'end')}
         </svg>
         <figcaption className={caption}>Medial (inner) view</figcaption>
       </figure>
       <figure className={frame}>
         <svg viewBox="0 0 200 150" className="h-auto w-full" role="img" aria-label="Brainstem seen from the front: midbrain at the top, pons in the middle, medulla at the bottom, supplied by the vertebral and basilar arteries. A cerebellar hemisphere lies behind it on each side, supplied by the cerebellar arteries. The patient's right is on the viewer's left.">
-          {region('cerebellar', <><ellipse cx="50" cy="78" rx="36" ry="27" /><ellipse cx="150" cy="78" rx="36" ry="27" /></>)}
-          {region('brainstem', <><path d="M84 16L116 16L113 48L87 48Z" /><ellipse cx="100" cy="66" rx="27" ry="19" /><path d="M89 84L111 84L107 132L93 132Z" /></>)}
-          {label(100, 35, 'Midbrain', 7.5)}{label(100, 69, 'Pons', 8.5)}{label(100, 108, 'Medulla', 7)}
-          {label(42, 81, 'Cerebellum', 7.5)}{label(158, 81, 'Cerebellum', 7.5)}
+          {region('cerebellar', <><path d="M84 52C56 40 16 52 14 80C12 104 44 116 80 104Z" /><path d="M116 52C144 40 184 52 186 80C188 104 156 116 120 104Z" /></>)}
+          {line('M22 70C40 62 62 62 80 68', 0.6)}{line('M20 84C40 76 62 78 80 84', 0.6)}{line('M178 70C160 62 138 62 120 68', 0.6)}{line('M180 84C160 76 138 78 120 84', 0.6)}
+          {region('brainstem', <><path d="M78 14L98 14L100 22L102 14L122 14L114 48L86 48Z" /><path d="M72 66C72 52 84 46 100 46C116 46 128 52 128 66C128 80 116 88 100 88C84 88 72 80 72 66Z" /><path d="M88 86L112 86C112 104 109 120 106 134L94 134C91 120 88 104 88 86Z" /></>)}
+          {line('M100 116L100 132', 0.6)}
+          {label(100, 37, 'Midbrain', 7)}{label(100, 70, 'Pons', 8.5)}{label(100, 112, 'Medulla', 6.5)}
+          {label(46, 96, 'Cerebellum', 7.5)}{label(154, 96, 'Cerebellum', 7.5)}
           {note(4, 147, 'patient\'s right')}{note(196, 147, 'patient\'s left', 'end')}
         </svg>
         <figcaption className={caption}>Brainstem and cerebellum (front)</figcaption>

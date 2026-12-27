@@ -132,7 +132,11 @@ export const reflexesForRoot = (root: RootId): ReflexInfo[] => REFLEXES.filter((
 export type MapView = 'front' | 'back';
 export type DistalZone = 'foot' | 'lowerLeg' | 'hand' | 'forearm';
 
-/** One rectangle of the schematic HALF body. x is the distance from the midline; the other half is its mirror image. */
+/**
+ * One rectangle of the schematic HALF body. x is the distance from the midline; the other half is its mirror image.
+ * The tool clips the rectangles to a body outline (arms by the sides, palms forward), so only the part inside the
+ * outline shows. Later rectangles lie on top of earlier ones.
+ */
 export interface MapRegion {
   view: MapView;
   root: RootId;
@@ -141,55 +145,151 @@ export interface MapRegion {
   zone?: DistalZone;
 }
 
-export const MAP_WIDTH = 150;
+export const MAP_WIDTH = 104;
 export const MAP_HEIGHT = 322;
-export const MAP_MIDLINE = 75;
+export const MAP_MIDLINE = 52;
+
+/**
+ * Landmarks of the drawn body, in the same units (y from the top; x from the midline). The bands are placed so that
+ * T4 lies on the nipple line and T10 on the navel, and the arm strips change at the elbow and the wrist.
+ */
+export const MAP_LANDMARKS = {
+  chin: 40, shoulderTop: 50, nippleY: 75.5, nippleX: 14, navelY: 117.5, groin: 135, crotch: 150,
+  elbow: 110, wrist: 150, fingertips: 182, knee: 222, ankle: 294, sole: 308,
+} as const;
 
 const TRUNK_ROOTS: RootId[] = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
-const TRUNK_TOP = 60;
-const TRUNK_BAND = 9;
-const TRUNK_HALF = 24;
+const TRUNK_TOP = 58;
+const TRUNK_BAND = 7;
+const TRUNK_HALF = 25;
+const ARM_INNER = 25;
+const ARM_MID = 32;
+const ARM_OUTER = 43;
 
 function sharedRegions(view: MapView): MapRegion[] {
   const out: MapRegion[] = [];
-  out.push({ view, root: 'C4', x: 0, y: 48, w: 42, h: 12 });
+  // C4: the "cape" over the top of the shoulders, down to the collarbones
+  out.push({ view, root: 'C4', x: 0, y: MAP_LANDMARKS.shoulderTop, w: ARM_OUTER, h: TRUNK_TOP - MAP_LANDMARKS.shoulderTop });
   TRUNK_ROOTS.forEach((root, i) => out.push({ view, root, x: 0, y: TRUNK_TOP + i * TRUNK_BAND, w: TRUNK_HALF, h: TRUNK_BAND }));
-  // arm in the anatomical position: the outer half is the thumb side
-  out.push({ view, root: 'C5', x: 35, y: 60, w: 7, h: 52 });
-  out.push({ view, root: 'T2', x: 28, y: 60, w: 7, h: 40 });
-  out.push({ view, root: 'T1', x: 28, y: 100, w: 7, h: 30, zone: 'forearm' });
-  out.push({ view, root: 'C6', x: 35, y: 112, w: 7, h: 53, zone: 'forearm' });
-  out.push({ view, root: 'C8', x: 28, y: 130, w: 7, h: 35, zone: 'forearm' });
-  out.push({ view, root: 'C8', x: 28, y: 165, w: 4.6, h: 20, zone: 'hand' });
-  out.push({ view, root: 'C7', x: 32.6, y: 165, w: 4.8, h: 20, zone: 'hand' });
-  out.push({ view, root: 'C6', x: 37.4, y: 165, w: 4.6, h: 20, zone: 'hand' });
+  // Arm in the anatomical position (palm forward): the outer strip is the thumb side.
+  // Outer strip: C5 from the shoulder to just below the elbow crease, then C6 down the forearm to the thumb.
+  out.push({ view, root: 'C5', x: ARM_MID, y: TRUNK_TOP, w: ARM_OUTER - ARM_MID, h: MAP_LANDMARKS.elbow + 2 - TRUNK_TOP });
+  out.push({ view, root: 'C6', x: ARM_MID, y: MAP_LANDMARKS.elbow + 2, w: ARM_OUTER - ARM_MID, h: MAP_LANDMARKS.wrist - MAP_LANDMARKS.elbow - 2, zone: 'forearm' });
+  // Inner strip: T2 from the armpit, T1 across the inner elbow, C8 down the inner forearm to the little finger.
+  out.push({ view, root: 'T2', x: ARM_INNER, y: TRUNK_TOP, w: ARM_MID - ARM_INNER, h: 30 });
+  out.push({ view, root: 'T1', x: ARM_INNER, y: 88, w: ARM_MID - ARM_INNER, h: MAP_LANDMARKS.elbow - 88 });
+  out.push({ view, root: 'T1', x: ARM_INNER, y: MAP_LANDMARKS.elbow, w: ARM_MID - ARM_INNER, h: 16, zone: 'forearm' });
+  out.push({ view, root: 'C8', x: ARM_INNER, y: 126, w: ARM_MID - ARM_INNER, h: MAP_LANDMARKS.wrist - 126, zone: 'forearm' });
+  // Hand: little and ring fingers C8, middle finger C7, index finger and thumb C6.
+  const hand = MAP_LANDMARKS.fingertips - MAP_LANDMARKS.wrist;
+  out.push({ view, root: 'C8', x: ARM_INNER, y: MAP_LANDMARKS.wrist, w: 5.4, h: hand, zone: 'hand' });
+  out.push({ view, root: 'C7', x: ARM_INNER + 5.4, y: MAP_LANDMARKS.wrist, w: 3.8, h: hand, zone: 'hand' });
+  out.push({ view, root: 'C6', x: ARM_INNER + 9.2, y: MAP_LANDMARKS.wrist, w: ARM_OUTER - ARM_INNER - 9.2, h: hand, zone: 'hand' });
   return out;
 }
 
+const LEG_HALF = 25;
+const LEG_MID = 12;
+const SHIN = MAP_LANDMARKS.ankle - MAP_LANDMARKS.knee - 6;
+const FOOT = MAP_LANDMARKS.sole - MAP_LANDMARKS.ankle;
+
 export const MAP_REGIONS: MapRegion[] = sharedRegions('front').concat([
-  { view: 'front', root: 'C2', x: 0, y: 36, w: 9, h: 4 },
-  { view: 'front', root: 'C3', x: 0, y: 40, w: 9, h: 8 },
-  { view: 'front', root: 'L1', x: 0, y: 159, w: 24, h: 10 },
-  { view: 'front', root: 'L2', x: 1, y: 169, w: 23, h: 36 },
-  { view: 'front', root: 'L3', x: 1, y: 205, w: 23, h: 35 },
-  { view: 'front', root: 'L4', x: 1, y: 240, w: 11.5, h: 60, zone: 'lowerLeg' },
-  { view: 'front', root: 'L5', x: 12.5, y: 240, w: 11.5, h: 60, zone: 'lowerLeg' },
-  { view: 'front', root: 'L4', x: 1, y: 300, w: 7.6, h: 14, zone: 'foot' },
-  { view: 'front', root: 'L5', x: 8.6, y: 300, w: 7.8, h: 14, zone: 'foot' },
-  { view: 'front', root: 'S1', x: 16.4, y: 300, w: 7.6, h: 14, zone: 'foot' },
+  // front of the neck, below the face (the face itself is the trigeminal nerve, not a spinal root)
+  { view: 'front', root: 'C2', x: 0, y: MAP_LANDMARKS.chin, w: 9, h: 5 },
+  { view: 'front', root: 'C3', x: 0, y: 45, w: 16, h: 5 },
+  { view: 'front', root: 'L1', x: 0, y: MAP_LANDMARKS.groin, w: LEG_HALF, h: 10 },
+  { view: 'front', root: 'L2', x: 0, y: 145, w: LEG_HALF, h: 40 },
+  { view: 'front', root: 'L3', x: 0, y: 185, w: LEG_HALF, h: MAP_LANDMARKS.knee + 6 - 185 },
+  { view: 'front', root: 'L4', x: 0, y: MAP_LANDMARKS.knee + 6, w: LEG_MID, h: SHIN, zone: 'lowerLeg' },
+  { view: 'front', root: 'L5', x: LEG_MID, y: MAP_LANDMARKS.knee + 6, w: LEG_HALF - LEG_MID, h: SHIN, zone: 'lowerLeg' },
+  // foot from the front: L5 over the top of the foot and the big toe, L4 at the inner ankle, S1 along the outer edge
+  { view: 'front', root: 'L5', x: 0, y: MAP_LANDMARKS.ankle, w: 16, h: FOOT, zone: 'foot' },
+  { view: 'front', root: 'L4', x: 0, y: MAP_LANDMARKS.ankle, w: 9.5, h: 6, zone: 'foot' },
+  { view: 'front', root: 'S1', x: 16, y: MAP_LANDMARKS.ankle, w: LEG_HALF - 16, h: FOOT, zone: 'foot' },
 ], sharedRegions('back'), [
-  { view: 'back', root: 'C2', x: 0, y: 8, w: 13, h: 28 },
-  { view: 'back', root: 'C3', x: 0, y: 36, w: 9, h: 12 },
-  { view: 'back', root: 'L1', x: 0, y: 159, w: 24, h: 6 },
-  { view: 'back', root: 'L2', x: 0, y: 165, w: 24, h: 6 },
-  { view: 'back', root: 'S2', x: 1, y: 171, w: 23, h: 69 },
-  { view: 'back', root: 'S3', x: 1, y: 173, w: 11, h: 19 },
-  { view: 'back', root: 'S4', x: 1, y: 176, w: 5, h: 6 },
-  { view: 'back', root: 'S5', x: 1, y: 182, w: 5, h: 6 },
-  { view: 'back', root: 'S2', x: 1, y: 240, w: 11.5, h: 60, zone: 'lowerLeg' },
-  { view: 'back', root: 'S1', x: 12.5, y: 240, w: 11.5, h: 60, zone: 'lowerLeg' },
-  { view: 'back', root: 'S1', x: 1, y: 300, w: 23, h: 14, zone: 'foot' },
+  { view: 'back', root: 'C2', x: 0, y: 4, w: 14, h: MAP_LANDMARKS.chin - 4 },
+  { view: 'back', root: 'C3', x: 0, y: MAP_LANDMARKS.chin, w: 16, h: MAP_LANDMARKS.shoulderTop - MAP_LANDMARKS.chin },
+  { view: 'back', root: 'L1', x: 0, y: MAP_LANDMARKS.groin, w: LEG_HALF, h: 5 },
+  { view: 'back', root: 'L2', x: 0, y: MAP_LANDMARKS.groin + 5, w: LEG_HALF, h: 5 },
+  // back of the thigh down to the hollow of the knee
+  { view: 'back', root: 'S2', x: 0, y: 145, w: LEG_HALF, h: MAP_LANDMARKS.knee + 6 - 145 },
+  // saddle area, centred just above the crotch: S3 on the inner buttock, S4 and S5 around the anus
+  // (the tool also shows these enlarged)
+  { view: 'back', root: 'S3', x: 0, y: 138, w: 9.5, h: 22 },
+  { view: 'back', root: 'S4', x: 0, y: 141.5, w: 5.5, h: 12 },
+  { view: 'back', root: 'S5', x: 0, y: 144.5, w: 2.5, h: 5.5 },
+  { view: 'back', root: 'S2', x: 0, y: MAP_LANDMARKS.knee + 6, w: LEG_MID, h: SHIN, zone: 'lowerLeg' },
+  { view: 'back', root: 'S1', x: LEG_MID, y: MAP_LANDMARKS.knee + 6, w: LEG_HALF - LEG_MID, h: SHIN, zone: 'lowerLeg' },
+  { view: 'back', root: 'S1', x: 0, y: MAP_LANDMARKS.ankle, w: LEG_HALF, h: FOOT, zone: 'foot' },
 ]);
+
+/** The part of the back view that the tool repeats enlarged, because S3 to S5 are too small to label at body scale. */
+export const MAP_SADDLE_INSET = { x: 11.5, y: 135.5, h: 27 } as const;
+
+/**
+ * Where each root is named on the map. x is the distance from the midline; `sides` says whether the name is written
+ * on both halves or once. A label with a target (tx, ty) sits outside the body and points at that spot.
+ * `inset` labels are written in the enlarged saddle view only.
+ */
+export interface MapLabel {
+  view: MapView;
+  root: RootId;
+  x: number; y: number;
+  sides: 'both' | 'once';
+  tx?: number; ty?: number;
+  inset?: boolean;
+}
+
+const armLabels = (view: MapView): MapLabel[] => [
+  { view, root: 'C4', x: 18, y: 56.6, sides: 'both' },
+  { view, root: 'C5', x: 34.8, y: 90, sides: 'both' },
+  { view, root: 'T2', x: 29.1, y: 80, sides: 'both' },
+  { view, root: 'T1', x: 29.2, y: 104, sides: 'both' },
+  { view, root: 'C6', x: 34.7, y: 134, sides: 'both' },
+  { view, root: 'C8', x: 29.3, y: 141, sides: 'both' },
+  { view, root: 'C6', x: 47.5, y: 163, sides: 'both', tx: 40.5, ty: 161 },
+  { view, root: 'C7', x: 35.5, y: 191.5, sides: 'both', tx: 32.3, ty: 178 },
+  { view, root: 'C8', x: 27.6, y: 187.5, sides: 'both', tx: 28.4, ty: 177 },
+];
+
+export const MAP_LABELS: MapLabel[] = armLabels('front').concat(
+  TRUNK_ROOTS.map((root, i): MapLabel => ({ view: 'front', root, x: 7, y: TRUNK_TOP + i * TRUNK_BAND + 5.3, sides: 'once' })),
+  [
+    { view: 'front', root: 'C2', x: 0, y: 44.3, sides: 'once' },
+    { view: 'front', root: 'C3', x: 0, y: 49.3, sides: 'once' },
+    { view: 'front', root: 'L1', x: 12, y: 142, sides: 'both' },
+    { view: 'front', root: 'L2', x: 12.5, y: 168, sides: 'both' },
+    { view: 'front', root: 'L3', x: 12.5, y: 208, sides: 'both' },
+    { view: 'front', root: 'L4', x: 8.9, y: 252, sides: 'both' },
+    { view: 'front', root: 'L5', x: 15.6, y: 252, sides: 'both' },
+    { view: 'front', root: 'L5', x: 10.5, y: 315, sides: 'both', tx: 11, ty: 304 },
+    { view: 'front', root: 'S1', x: 27.5, y: 304.5, sides: 'both', tx: 19, ty: 302 },
+  ],
+  armLabels('back'),
+  TRUNK_ROOTS.map((root, i): MapLabel => ({ view: 'back', root, x: 0, y: TRUNK_TOP + i * TRUNK_BAND + 5.3, sides: 'once' })),
+  [
+    { view: 'back', root: 'C2', x: 0, y: 25, sides: 'once' },
+    { view: 'back', root: 'C3', x: 0, y: 47, sides: 'once' },
+    { view: 'back', root: 'L1', x: 16, y: 139.2, sides: 'both' },
+    { view: 'back', root: 'L2', x: 16, y: 144.2, sides: 'both' },
+    { view: 'back', root: 'S2', x: 14.5, y: 196, sides: 'both' },
+    { view: 'back', root: 'S2', x: 8.9, y: 252, sides: 'both' },
+    { view: 'back', root: 'S1', x: 15.6, y: 252, sides: 'both' },
+    { view: 'back', root: 'S1', x: 10.5, y: 315, sides: 'both', tx: 11, ty: 304 },
+    { view: 'back', root: 'S3', x: 0, y: 140.8, sides: 'once', inset: true },
+    { view: 'back', root: 'S4', x: 0, y: 144, sides: 'once', inset: true },
+    { view: 'back', root: 'S5', x: 0, y: 148.2, sides: 'once', inset: true },
+  ],
+);
+
+/** The root drawn on top at a point of the half body (x from the midline), or null where nothing is drawn. */
+export function rootAt(view: MapView, x: number, y: number): RootId | null {
+  let found: RootId | null = null;
+  for (const r of MAP_REGIONS) {
+    if (r.view === view && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) found = r.root;
+  }
+  return found;
+}
 
 /* ------------------------------------------------------------------ lesions and findings */
 
@@ -471,7 +571,10 @@ export function lesionNotes(lesion: Lesion): string[] {
   return notes;
 }
 
-export const VARIATION_NOTE = 'Real dermatome maps differ between people and between published sources, and neighbouring dermatomes overlap. This map is a schematic of one commonly taught scheme, not an exact chart.';
+export const VARIATION_NOTE = 'Real dermatome maps differ between people and between published sources, and neighbouring dermatomes overlap. This map is a simplified schematic of one scheme, built around the key sensory points of the international spinal cord injury standard (ISNCSCI, the ASIA chart). It is not an exact chart.';
+
+/** Why the face is left blank on the map. */
+export const FACE_NOTE = 'The face is supplied by the trigeminal nerve (cranial nerve V), not by a spinal root, so it is left blank. C2 starts at the back of the head and under the jaw.';
 
 export const RELATED_IDS: string[] = [
   'anat.dermatomes-and-myotomes', 'anat.spinal-cord', 'phys.spinal-reflexes', 'phys.motor-pathways', 'phys.sensory-pathways',

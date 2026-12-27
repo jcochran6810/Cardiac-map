@@ -34,25 +34,40 @@ const stopSpace = (e: React.KeyboardEvent) => { if (e.key === ' ') e.stopPropaga
 
 const EYE_X: Record<Side, number> = { right: 70, left: 210 }; // the patient faces you: their right eye is on your left
 const PX_PER_MM = 2.4; // radius in drawing units per millimeter of diameter
+const IRIS_MM = 11.7; // visible iris diameter of an adult eye; the pupil is drawn to the same scale
+const EYE_HALF_WIDTH = 64;
+/** The opening between the eyelids. The lids cover the top and bottom edge of the iris, as in a real eye. */
+const eyeOpening = (x: number) => `M${x - EYE_HALF_WIDTH} 60Q${x} 12 ${x + EYE_HALF_WIDTH} 60Q${x} 108 ${x - EYE_HALF_WIDTH} 60Z`;
 
 function PupilDrawing({ pupils, light }: { pupils: PupilPair; light: Light }) {
   const view = pupilResponse(pupils, light);
+  const clip = `gp-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <svg viewBox="0 0 280 120" className="mx-auto block h-auto w-full max-w-[420px]" role="img" aria-label={`Drawing of the patient's two pupils, the patient facing you. ${describePupils(pupils, light)}`}>
+      <defs>
+        {SIDES.map((side) => <clipPath key={side} id={`${clip}-${side}`}><path d={eyeOpening(EYE_X[side])} /></clipPath>)}
+      </defs>
+      {/* the patient faces you, so the patient's right eye is on your left; the bridge of the nose lies between the eyes */}
+      <path d="M134 34Q140 62 133 96M146 34Q140 62 147 96" fill="none" stroke="#64748b" strokeWidth={1.2} strokeLinecap="round" />
+      <text x={6} y={16} fontSize={13} fontWeight={700} fill="#cbd5e1">R</text>
+      <text x={274} y={16} fontSize={13} fontWeight={700} fill="#cbd5e1" textAnchor="end">L</text>
       {SIDES.map((side) => {
         const x = EYE_X[side];
         const lit = light === side;
         return (
           <g key={side}>
             {lit && <path d={`M${x - 16} 0L${x + 16} 0L${x + 34} 52L${x - 34} 52Z`} fill="#fde68a" opacity={0.28} />}
-            <path d={`M${x - 58} 60Q${x} 12 ${x + 58} 60Q${x} 108 ${x - 58} 60Z`} fill="#e2e8f0" stroke={lit ? '#fde68a' : '#94a3b8'} strokeWidth={lit ? 2.5 : 1.5} />
-            <circle cx={x} cy={60} r={30} fill="#3b6b8f" stroke="#1e3a52" strokeWidth={1.5} />
-            <circle
-              cx={x} cy={60} r={view[side].mm * PX_PER_MM} fill="#020617"
-              className="motion-reduce:!transition-none"
-              style={{ transition: `r ${responseMs(pupils[side].reactivity)}ms ease-out` }}
-            />
-            <circle cx={x - 9} cy={50} r={3} fill="#f8fafc" opacity={0.7} />
+            <path d={eyeOpening(x)} fill="#e2e8f0" />
+            <g clipPath={`url(#${clip}-${side})`}>
+              <circle cx={x} cy={60} r={IRIS_MM * PX_PER_MM} fill="#3b6b8f" stroke="#1e3a52" strokeWidth={1.5} />
+              <circle
+                cx={x} cy={60} r={view[side].mm * PX_PER_MM} fill="#020617"
+                className="motion-reduce:!transition-none"
+                style={{ transition: `r ${responseMs(pupils[side].reactivity)}ms ease-out` }}
+              />
+              <circle cx={x - 9} cy={50} r={3} fill="#f8fafc" opacity={0.7} />
+            </g>
+            <path d={eyeOpening(x)} fill="none" stroke={lit ? '#fde68a' : '#94a3b8'} strokeWidth={lit ? 2.5 : 1.5} />
           </g>
         );
       })}
