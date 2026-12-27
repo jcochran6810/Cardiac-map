@@ -133,7 +133,8 @@ function Chart({ sim, cursor, onCursor }: { sim: Simulation; cursor: number; onC
         <line x1={PAD_L} x2={W - PAD_R} y1={smy(1)} y2={smy(1)} stroke={C_GRID} strokeWidth={0.5} />
         <line x1={PAD_L} x2={W - PAD_R} y1={smy(0.5)} y2={smy(0.5)} stroke={C_GRID} strokeWidth={0.5} />
         <line x1={PAD_L} x2={W - PAD_R} y1={smy(0)} y2={smy(0)} stroke={C_MUTED} strokeWidth={0.75} />
-        <text x={PAD_L - 5} y={smy(1) + 3} textAnchor="end" fontSize={10} fill={C_MUTED}>100%</text>
+        {/* a little smaller than the other numbers so that the four characters fit in the margin without being cut off */}
+        <text x={PAD_L - 4} y={smy(1) + 3} textAnchor="end" fontSize={9} fill={C_MUTED}>100%</text>
         <text x={PAD_L - 5} y={smy(0) + 3} textAnchor="end" fontSize={10} fill={C_MUTED}>0</text>
         {sim.events.map((e) => <line key={e.id} x1={sx(e.time)} x2={sx(e.time)} y1={smy(1)} y2={smy(0)} stroke={C_INK} strokeWidth={0.6} strokeDasharray="1 3" />)}
         <path d={`${paths.memory}L${sx(T_MAX)} ${smy(0)}L${sx(0)} ${smy(0)}Z`} fill={C_MEMORY} opacity={0.18} />
@@ -195,35 +196,125 @@ function ValuesTable({ sim }: { sim: Simulation }) {
 
 // ── Antibody classes ──
 
-/** One Y-shaped antibody unit, stem pointing down from (0,0); drawn inside a rotated group */
-function YUnit({ transform, color }: { transform: string; color: string }) {
+/** How one antibody unit is drawn: lengths of an arm and of the stem, stroke widths of the heavy and light chains, and their spacing */
+interface UnitShape { arm: number; stem: number; heavy: number; light: number; gap: number; offset: number }
+const UNIT_LARGE: UnitShape = { arm: 46, stem: 44, heavy: 5, light: 3, gap: 3.6, offset: 7.5 };
+const UNIT_MEDIUM: UnitShape = { arm: 26, stem: 22, heavy: 3.4, light: 2, gap: 2.4, offset: 5 };
+const UNIT_SMALL: UnitShape = { arm: 19, stem: 16, heavy: 2.6, light: 1.6, gap: 1.9, offset: 4 };
+/** angle between each arm and the line of the stem, in degrees */
+const ARM_ANGLE = 35;
+const C_BOND = '#e2e8f0';
+
+/**
+ * One antibody unit: two identical heavy chains (thick) and two identical light chains (thin).
+ * Each heavy chain runs from the tip of an arm, through the fork, down the stem; each light chain lies along the outside of one arm.
+ * The fork is at (0,0) and the stem points down; the unit is placed by `transform`. The outer part of each arm (the variable
+ * region, where antigen binds) is drawn paler; short pale bars are the disulfide bonds that hold the four chains together.
+ */
+function AntibodyUnit({ transform, color, shape }: { transform: string; color: string; shape: UnitShape }) {
+  const a = (ARM_ANGLE * Math.PI) / 180;
+  const tx = shape.arm * Math.sin(a), ty = -shape.arm * Math.cos(a);
+  const px = shape.offset * Math.cos(a), py = shape.offset * Math.sin(a);
+  const n = (v: number) => v.toFixed(1);
+  const sides: (1 | -1)[] = [1, -1];
+  const lightFrom = 0.14, variableFrom = 0.55, bondAt = 0.24;
   return (
-    <g transform={transform} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round">
-      <path d="M0 0v13" /><path d="M0 0l-7 -9" /><path d="M0 0l7 -9" />
-      <path d="M-3.5 -1.5l-6 -7.5M3.5 -1.5l6 -7.5" strokeWidth={1.2} />
+    <g transform={transform} fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {sides.map((k) => (
+        <g key={k}>
+          {/* heavy chain: arm, fork, stem */}
+          <path d={`M${n(k * (shape.gap + tx))} ${n(ty)}L${n(k * shape.gap)} 0V${n(shape.stem)}`} stroke={color} strokeWidth={shape.heavy} />
+          {/* light chain: along the outside of the arm only */}
+          <path d={`M${n(k * (shape.gap + tx + px))} ${n(ty + py)}L${n(k * (shape.gap + lightFrom * tx + px))} ${n(lightFrom * ty + py)}`} stroke={color} strokeWidth={shape.light} />
+          {/* variable region of both chains: the antigen-binding site is at the tip, between them */}
+          <path d={`M${n(k * (shape.gap + tx))} ${n(ty)}L${n(k * (shape.gap + variableFrom * tx))} ${n(variableFrom * ty)}`} stroke="#f8fafc" strokeOpacity={0.5} strokeWidth={shape.heavy} />
+          <path d={`M${n(k * (shape.gap + tx + px))} ${n(ty + py)}L${n(k * (shape.gap + variableFrom * tx + px))} ${n(variableFrom * ty + py)}`} stroke="#f8fafc" strokeOpacity={0.5} strokeWidth={shape.light} />
+          {/* bond between this heavy chain and its light chain */}
+          <path d={`M${n(k * (shape.gap + bondAt * tx))} ${n(bondAt * ty)}l${n(k * px)} ${n(py)}`} stroke={C_BOND} strokeWidth={Math.max(0.7, shape.heavy * 0.22)} />
+        </g>
+      ))}
+      {/* bonds between the two heavy chains, just below the fork */}
+      {[0.1, 0.24].map((f) => <path key={f} d={`M${n(-shape.gap)} ${n(f * shape.stem)}H${n(shape.gap)}`} stroke={C_BOND} strokeWidth={Math.max(0.7, shape.heavy * 0.22)} />)}
     </g>
   );
 }
 
+const DRAWING_NOTE: Record<AntibodyClassId, string> = {
+  IgM: 'Five units joined stem to stem in a ring by disulfide bonds and one J chain (green bar). The ten binding sites point outward.',
+  IgG: 'Thick lines: the two heavy chains. Thin lines: the two light chains. Pale tips: the variable regions, where antigen binds. Short pale bars: disulfide bonds.',
+  IgA: 'Two units joined stem to stem by a J chain (green bar), with the secretory component (violet, dashed) wrapped around the stems.',
+  IgE: 'One unit, built like IgG but with a longer stem and no flexible hinge. The stem is the part that attaches to mast cells and basophils.',
+  IgD: 'One unit, built like IgG: two heavy chains, two light chains, and a hinge between the arms and the stem.',
+};
+
+const VB_W = 180, VB_H = 130;
+
 function ClassDrawing({ c }: { c: AntibodyClass }) {
   const color = c.modelled ? (c.id === 'IgM' ? C_IGM : C_IGG) : C_INK;
   const label = c.units === 5 ? 'five Y-shaped units joined in a ring' : c.units === 2 ? 'two Y-shaped units joined tail to tail' : 'one Y-shaped unit';
+  const leader = { stroke: C_MUTED, strokeWidth: 0.7, fill: 'none' };
   let body: React.ReactNode;
   if (c.units === 5) {
+    // stems toward the center, arms (and all ten binding sites) outward
+    const CX = 90, CY = 60, HINGE_R = 26, inner = HINGE_R - UNIT_SMALL.stem;
+    const end = (degrees: number) => {
+      const r = (degrees * Math.PI) / 180;
+      return `${(CX + inner * Math.cos(r)).toFixed(1)} ${(CY + inner * Math.sin(r)).toFixed(1)}`;
+    };
+    // the inner ends of the five stems, clockwise from the top; the J chain closes the ring between the two lowest
+    const ends = [-90, -18, 54, 126, 198];
     body = (<>
-      <circle cx={40} cy={40} r={5} fill="none" stroke={C_MUTED} strokeWidth={1.2} />
-      {[0, 72, 144, 216, 288].map((a) => <YUnit key={a} color={color} transform={`rotate(${a} 40 40) translate(40 22)`} />)}
+      <path d={`M${end(ends[3])}L${end(ends[4])}L${end(ends[0])}L${end(ends[1])}L${end(ends[2])}`} fill="none" stroke={C_BOND} strokeWidth={0.9} strokeLinejoin="round" />
+      {[0, 72, 144, 216, 288].map((r) => <AntibodyUnit key={r} color={color} shape={UNIT_SMALL} transform={`rotate(${r} ${CX} ${CY}) translate(${CX} ${CY - HINGE_R})`} />)}
+      <path d={`M${end(ends[3])}L${end(ends[2])}`} stroke={C_PASSIVE} strokeWidth={3.4} strokeLinecap="round" />
+      <path d={`M${CX} ${CY + 11.5}V111`} {...leader} />
+      <text x={CX} y={121} fontSize={9} fill={C_INK} textAnchor="middle">J chain</text>
     </>);
   } else if (c.units === 2) {
+    const LEFT = 56, RIGHT = 124, Y = 62;
     body = (<>
-      <YUnit color={color} transform="rotate(-90 40 40) translate(40 16)" />
-      <YUnit color={color} transform="rotate(90 40 40) translate(40 16)" />
-      <circle cx={40} cy={40} r={3} fill={C_MUTED} />
+      <AntibodyUnit color={color} shape={UNIT_MEDIUM} transform={`translate(${LEFT} ${Y}) rotate(-90)`} />
+      <AntibodyUnit color={color} shape={UNIT_MEDIUM} transform={`translate(${RIGHT} ${Y}) rotate(90)`} />
+      <path d={`M${LEFT + UNIT_MEDIUM.stem + 1.5} ${Y}H${RIGHT - UNIT_MEDIUM.stem - 1.5}`} stroke={C_PASSIVE} strokeWidth={3.6} strokeLinecap="round" />
+      <ellipse cx={90} cy={Y} rx={29} ry={10.5} fill="none" stroke={C_MEMORY} strokeWidth={1.6} strokeDasharray="4 2.5" />
+      <path d={`M90 ${Y - 11.5}V31`} {...leader} />
+      <text x={90} y={27} fontSize={9} fill={C_INK} textAnchor="middle">secretory component</text>
+      <path d={`M90 ${Y + 2.5}V94`} {...leader} />
+      <text x={90} y={104} fontSize={9} fill={C_INK} textAnchor="middle">J chain</text>
     </>);
   } else {
-    body = <YUnit color={color} transform="translate(40 36) scale(1.5)" />;
+    // IgE has an extra constant domain in place of the hinge, so its stem is drawn longer and no hinge is named
+    const hinge = c.id !== 'IgE';
+    const shape: UnitShape = hinge ? UNIT_LARGE : { ...UNIT_LARGE, stem: UNIT_LARGE.stem + 8 };
+    const FORK_Y = hinge ? 62 : 58;
+    const stemEnd = FORK_Y + shape.stem;
+    body = (<>
+      <AntibodyUnit color={color} shape={shape} transform={`translate(90 ${FORK_Y})`} />
+      <text x={90} y={9} fontSize={8.5} fill={C_INK} textAnchor="middle">antigen binds at each tip</text>
+      <path d={`M62 12L58.5 ${FORK_Y - 41}`} {...leader} /><path d={`M118 12L121.5 ${FORK_Y - 41}`} {...leader} />
+      {/* the two parts of the unit */}
+      <path d={`M134 ${FORK_Y - 40}h4V${FORK_Y - 2}h-4`} {...leader} />
+      <text x={143} y={FORK_Y - 23} fontSize={9.5} fill={C_INK}>Fab</text>
+      <text x={143} y={FORK_Y - 13} fontSize={8} fill={C_MUTED}>each arm</text>
+      <path d={`M134 ${FORK_Y + 4}h4V${stemEnd}h-4`} {...leader} />
+      <text x={143} y={FORK_Y + 22} fontSize={9.5} fill={C_INK}>Fc</text>
+      <text x={143} y={FORK_Y + 32} fontSize={8} fill={C_MUTED}>the stem</text>
+      <text x={47} y={FORK_Y - 12} fontSize={8.5} fill={C_INK} textAnchor="end">light chain</text>
+      <path d={`M49 ${FORK_Y - 14.5}L63.5 ${FORK_Y - 17}`} {...leader} />
+      {hinge && (<>
+        <text x={52} y={FORK_Y + 10} fontSize={8.5} fill={C_INK} textAnchor="end">hinge</text>
+        <path d={`M54 ${FORK_Y + 7}L84.5 ${FORK_Y + 4}`} {...leader} />
+      </>)}
+      <text x={72} y={stemEnd - 8} fontSize={8.5} fill={C_INK} textAnchor="end">heavy chain</text>
+      <path d={`M74 ${stemEnd - 10.5}H83.5`} {...leader} />
+    </>);
   }
-  return <svg viewBox="0 0 80 80" className="h-20 w-20 shrink-0" role="img" aria-label={`Schematic of ${c.id}: ${label}`}>{body}</svg>;
+  return (
+    <figure className="mx-auto w-full max-w-[260px] shrink-0 sm:mx-0 sm:w-[216px]">
+      <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="h-auto w-full" role="img" aria-label={`Schematic of ${c.id}: ${label}. ${DRAWING_NOTE[c.id]}`}>{body}</svg>
+      <figcaption className="mt-1 text-[11px] leading-snug text-slate-400">{DRAWING_NOTE[c.id]}</figcaption>
+    </figure>
+  );
 }
 
 function AntibodyClasses() {
@@ -239,7 +330,7 @@ function AntibodyClasses() {
           <Button key={x.id} variant="outline" active={x.id === id} aria-pressed={x.id === id} onClick={() => setId(x.id)}>{x.id}</Button>
         ))}
       </div>
-      <div className="mt-3 flex gap-3" aria-live="polite">
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row" aria-live="polite">
         <ClassDrawing c={c} />
         <div className="min-w-0 flex-1 space-y-2 text-sm">
           <h3 className="font-semibold text-white">{c.id}{c.crossesPlacenta ? ' · crosses the placenta' : ''}</h3>

@@ -22,6 +22,11 @@ const CELL_COLOR: Record<CellId, string> = {
   tcell: '#38bdf8', plasma: '#f472b6', igm: '#2dd4bf', igg: '#a3e635', memory: '#e2e8f0',
 };
 
+/** size of each symbol in the key under the drawing, relative to its size in the drawing */
+const KEY_SCALE: Record<CellId, number> = {
+  barrier: 0.85, pathogen: 1.9, macrophage: 0.55, neutrophil: 1.3, dendritic: 1.1, tcell: 1.5, plasma: 1.4, igm: 1.5, igg: 1.5, memory: 1.7,
+};
+
 const SLIDER_STEPS = 1000;
 const PLAY_TICK_MS = 60;
 const PLAY_STEP = 4; // slider steps per tick: the whole course in about 15 s
@@ -31,26 +36,107 @@ const AXIS_TICKS: { hours: number; label: string }[] = [
   { hours: 336, label: '14' }, { hours: 504, label: '21' }, { hours: 672, label: '28' },
 ];
 
-/** Fixed, repeatable scatter of positions for the drawing (a tiny linear congruential generator; no randomness at run time) */
-function scatter(count: number, seed: number, x0: number, y0: number, w: number, h: number): { x: number; y: number }[] {
+/**
+ * Fixed, repeatable scatter of positions for the drawing (a tiny linear congruential generator; no randomness at run time).
+ * Symbols of one kind are kept at least `gap` apart so that two of them never sit on top of each other and read as one odd shape.
+ */
+function scatter(count: number, seed: number, x0: number, y0: number, w: number, h: number, gap: number): { x: number; y: number }[] {
   const out: { x: number; y: number }[] = [];
   let s = seed;
   const next = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
-  for (let i = 0; i < count; i++) out.push({ x: x0 + next() * w, y: y0 + next() * h });
+  const nearest = (p: { x: number; y: number }) => out.reduce((m, q) => Math.min(m, Math.hypot(p.x - q.x, p.y - q.y)), Infinity);
+  for (let i = 0; i < count; i++) {
+    // take the first candidate that is far enough from the earlier ones; if none of 60 is, take the most isolated one
+    let best = { x: x0 + next() * w, y: y0 + next() * h };
+    for (let tries = 1; tries < 60 && nearest(best) < gap; tries++) {
+      const candidate = { x: x0 + next() * w, y: y0 + next() * h };
+      if (nearest(candidate) > nearest(best)) best = candidate;
+    }
+    out.push(best);
+  }
   return out;
 }
 const POS = {
-  pathogen: scatter(24, 7, 14, 40, 172, 92),
-  neutrophil: scatter(10, 19, 18, 46, 164, 84),
-  cytokine: scatter(12, 31, 20, 40, 160, 90),
-  tissueT: scatter(6, 43, 24, 48, 150, 80),
-  igm: scatter(5, 59, 22, 44, 156, 84),
-  igg: scatter(9, 71, 18, 42, 164, 90),
-  nodeT: scatter(8, 83, 236, 62, 60, 34),
-  nodePlasma: scatter(6, 97, 236, 100, 60, 24),
-  nodeMemory: scatter(6, 113, 238, 128, 56, 18),
+  pathogen: scatter(24, 7, 14, 40, 172, 92, 10),
+  neutrophil: scatter(10, 19, 18, 46, 164, 84, 13),
+  cytokine: scatter(12, 31, 20, 40, 160, 90, 8),
+  tissueT: scatter(6, 43, 24, 48, 150, 80, 12),
+  igm: scatter(5, 59, 22, 44, 156, 84, 14),
+  igg: scatter(9, 71, 18, 42, 164, 90, 12),
+  nodeT: scatter(8, 83, 236, 62, 60, 34, 10),
+  nodePlasma: scatter(6, 97, 236, 100, 60, 24, 12),
+  nodeMemory: scatter(6, 113, 238, 128, 56, 18, 9.5),
 };
-const shown = (level: number, max: number) => (level <= 0 ? 0 : Math.max(1, Math.round(Math.min(1, level) * max)));
+/**
+ * How many symbols to draw. Nothing is drawn until `present` is true: the drawing shows a cell or an antibody only when the
+ * list under it (and the drawing's text alternative) says it is there, so a trace too small to matter is not drawn as one symbol.
+ */
+const shown = (present: boolean, level: number, max: number) => (!present || level <= 0 ? 0 : Math.max(1, Math.round(Math.min(1, level) * max)));
+/** cytokines have no line of their own in the list; they are drawn from the same level at which the model calls a response active */
+const CYTOKINES_SHOWN_FROM = 0.05;
+
+/**
+ * One symbol of the drawing, centered on (x, y). The key under the drawing uses the same shapes, so shape (not only color) tells the cells apart:
+ * macrophage: large irregular cell with a bean-shaped nucleus; neutrophil: round cell with a nucleus in three joined lobes;
+ * dendritic cell: star of branching arms; lymphocyte (T cell, memory cell): small round cell, almost all nucleus;
+ * plasma cell: oval cell with its nucleus pushed to one end; IgM: five units in a ring, drawn as a five-armed star; IgG: a single Y.
+ */
+function CellSymbol({ id, x, y, scale = 1, turn = 0 }: { id: CellId; x: number; y: number; scale?: number; turn?: number }) {
+  const c = CELL_COLOR[id];
+  const place = `translate(${x} ${y})${scale !== 1 ? ` scale(${scale})` : ''}${turn ? ` rotate(${turn})` : ''}`;
+  if (id === 'barrier') return <rect transform={place} x={-8.5} y={-6} width={17} height={12} rx={2} fill="#334155" stroke="#64748b" strokeWidth={1} />;
+  if (id === 'pathogen') return <rect transform={place} x={-3} y={-1.6} width={6} height={3.2} rx={1.6} fill={c} />;
+  if (id === 'macrophage') {
+    return (
+      <g transform={place}>
+        <path d="M-13 0q2 -12 13 -11q12 -1 13 10q3 11 -11 12q-13 2 -15 -11z" fill={c} fillOpacity={0.25} stroke={c} strokeWidth={1.5} />
+        <path d="M-4.5 -0.5c0 -4.5 9 -4.5 9 0c0 3.6 -2.6 4 -4.5 2.2c-1.9 1.8 -4.5 1.4 -4.5 -2.2z" fill={c} />
+      </g>
+    );
+  }
+  if (id === 'neutrophil') {
+    return (
+      <g transform={place}>
+        <circle r={5} fill={c} fillOpacity={0.3} stroke={c} strokeWidth={1.2} />
+        <path d="M-2.2 -0.7L0 1.5L2.2 -0.7" stroke={c} strokeWidth={0.8} fill="none" />
+        <circle cx={-2.2} cy={-0.7} r={1.35} fill={c} /><circle cx={0} cy={1.5} r={1.35} fill={c} /><circle cx={2.2} cy={-0.7} r={1.35} fill={c} />
+      </g>
+    );
+  }
+  if (id === 'dendritic') return <path transform={place} d="M-7 0l5 -2l2 -5l2 5l5 2l-5 2l-2 5l-2 -5z" fill={c} />;
+  if (id === 'tcell') {
+    return (
+      <g transform={place}>
+        <circle r={4} fill={c} fillOpacity={0.3} stroke={c} strokeWidth={1.2} />
+        <circle r={2.4} fill={c} fillOpacity={0.85} />
+      </g>
+    );
+  }
+  if (id === 'plasma') {
+    return (
+      <g transform={place}>
+        <ellipse rx={4.8} ry={3.3} fill={c} fillOpacity={0.3} stroke={c} strokeWidth={1.1} />
+        <circle cx={-2} cy={0} r={1.7} fill={c} />
+      </g>
+    );
+  }
+  if (id === 'igm') {
+    let d = '';
+    for (let k = 0; k < 5; k++) {
+      const a = ((-90 + k * 72) * Math.PI) / 180;
+      d += `M0 0L${(4.4 * Math.cos(a)).toFixed(1)} ${(4.4 * Math.sin(a)).toFixed(1)}`;
+    }
+    return <path transform={place} d={d} stroke={c} strokeWidth={1.3} fill="none" strokeLinecap="round" />;
+  }
+  if (id === 'igg') return <path transform={place} d="M0 5V0M0 0l-3 -4M0 0l3 -4" stroke={c} strokeWidth={1.4} fill="none" strokeLinecap="round" />;
+  // memory cell: a resting lymphocyte, drawn as an open ring
+  return (
+    <g transform={place}>
+      <circle r={3.2} fill="none" stroke={c} strokeWidth={1.4} />
+      <circle r={1.1} fill={c} />
+    </g>
+  );
+}
 
 function linePath(id: ScenarioId, trace: TraceId, axisMax: number): string {
   const curve = scenarioCurve(id);
@@ -74,12 +160,6 @@ function TissuePanel({ sample, cells, label }: { sample: Sample; cells: CellActi
     const gap = breached && (i === 4 || i === 5);
     epithelium.push(<rect key={i} x={6 + i * 19} y={16} width={17} height={12} rx={2} fill={gap ? 'none' : '#334155'} stroke={gap ? '#fb7185' : '#64748b'} strokeDasharray={gap ? '2 2' : undefined} strokeWidth={1} />);
   }
-  const igY = (p: { x: number; y: number }, i: number) => (
-    <path key={i} d={`M${p.x} ${p.y + 5}V${p.y}M${p.x} ${p.y}l-3 -4M${p.x} ${p.y}l3 -4`} stroke={CELL_COLOR.igg} strokeWidth={1.4} fill="none" strokeLinecap="round" />
-  );
-  const igStar = (p: { x: number; y: number }, i: number) => (
-    <path key={i} d={`M${p.x} ${p.y - 4}V${p.y + 4}M${p.x - 3.5} ${p.y - 2}L${p.x + 3.5} ${p.y + 2}M${p.x - 3.5} ${p.y + 2}L${p.x + 3.5} ${p.y - 2}`} stroke={CELL_COLOR.igm} strokeWidth={1.3} fill="none" strokeLinecap="round" />
-  );
   return (
     <svg viewBox="0 0 320 176" className="h-auto w-full" role="img" aria-label={label}>
       {/* tissue */}
@@ -91,36 +171,33 @@ function TissuePanel({ sample, cells, label }: { sample: Sample; cells: CellActi
       {text(100, 159, 'blood vessel', 'middle')}
       {/* resident macrophages */}
       {[{ x: 52, y: 84 }, { x: 142, y: 106 }].map((m, i) => (
-        <g key={i} opacity={by.macrophage.active ? 1 : 0.45}>
-          <path d={`M${m.x - 13} ${m.y}q2 -12 13 -11q12 -1 13 10q3 11 -11 12q-13 2 -15 -11z`} fill={CELL_COLOR.macrophage} fillOpacity={0.25} stroke={CELL_COLOR.macrophage} strokeWidth={1.5} />
-          <circle cx={m.x} cy={m.y} r={3.5} fill={CELL_COLOR.macrophage} />
-        </g>
+        <g key={i} opacity={by.macrophage.active ? 1 : 0.45}><CellSymbol id="macrophage" x={m.x} y={m.y} /></g>
       ))}
       {/* cytokines */}
-      {POS.cytokine.slice(0, shown(sample.cytokines, POS.cytokine.length)).map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={1.3} fill="#fde68a" />)}
+      {POS.cytokine.slice(0, shown(sample.cytokines >= CYTOKINES_SHOWN_FROM, sample.cytokines, POS.cytokine.length)).map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={1.3} fill="#fde68a" />)}
       {/* pathogen */}
-      {POS.pathogen.slice(0, shown(sample.pathogen, POS.pathogen.length)).map((p, i) => <rect key={i} x={p.x - 3} y={p.y - 1.6} width={6} height={3.2} rx={1.6} fill={CELL_COLOR.pathogen} transform={`rotate(${(i * 47) % 180} ${p.x} ${p.y})`} />)}
-      {/* neutrophils */}
-      {POS.neutrophil.slice(0, shown(sample.innate, POS.neutrophil.length)).map((p, i) => (
-        <g key={i}><circle cx={p.x} cy={p.y} r={5} fill={CELL_COLOR.neutrophil} fillOpacity={0.3} stroke={CELL_COLOR.neutrophil} strokeWidth={1.2} /><path d={`M${p.x - 2.5} ${p.y}q2.5 -3 5 0`} stroke={CELL_COLOR.neutrophil} strokeWidth={1.4} fill="none" /></g>
-      ))}
+      {POS.pathogen.slice(0, shown(by.pathogen.active, sample.pathogen, POS.pathogen.length)).map((p, i) => <CellSymbol key={i} id="pathogen" x={p.x} y={p.y} turn={(i * 47) % 180} />)}
+      {/* neutrophils that have left the blood */}
+      {POS.neutrophil.slice(0, shown(by.neutrophil.active, sample.innate, POS.neutrophil.length)).map((p, i) => <CellSymbol key={i} id="neutrophil" x={p.x} y={p.y} />)}
       {/* effector T cells that have reached the tissue */}
-      {POS.tissueT.slice(0, shown(by.tcell.level, POS.tissueT.length)).map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={4} fill={CELL_COLOR.tcell} fillOpacity={0.35} stroke={CELL_COLOR.tcell} strokeWidth={1.2} />)}
-      {POS.igm.slice(0, shown(sample.igm, POS.igm.length)).map(igStar)}
-      {POS.igg.slice(0, shown(by.igg.level * 1.5, POS.igg.length)).map(igY)}
+      {POS.tissueT.slice(0, shown(by.tcell.active, by.tcell.level, POS.tissueT.length)).map((p, i) => <CellSymbol key={i} id="tcell" x={p.x} y={p.y} />)}
+      {/* antibody in the tissue fluid */}
+      {POS.igm.slice(0, shown(by.igm.active, sample.igm, POS.igm.length)).map((p, i) => <CellSymbol key={i} id="igm" x={p.x} y={p.y} />)}
+      {POS.igg.slice(0, shown(by.igg.active, by.igg.level * 1.5, POS.igg.length)).map((p, i) => <CellSymbol key={i} id="igg" x={p.x} y={p.y} />)}
       {/* dendritic cell on its way to the node */}
       <g opacity={by.dendritic.active ? 1 : 0.3}>
         <path d="M200 60h22" stroke={CELL_COLOR.dendritic} strokeWidth={1.2} strokeDasharray="3 2" />
         <path d="M222 60l-5 -3v6z" fill={CELL_COLOR.dendritic} />
-        <path d="M206 60m-7 0l5 -2l2 -5l2 5l5 2l-5 2l-2 5l-2 -5z" fill={CELL_COLOR.dendritic} />
+        <CellSymbol id="dendritic" x={206} y={60} />
       </g>
       {/* lymph node */}
       {text(226, 9, 'Lymph node')}
       <path d="M266 14c34 0 50 32 50 72c0 44 -18 84 -50 84c-30 0 -40 -36 -40 -78c0 -40 10 -78 40 -78z" fill="#0f172a" stroke="#475569" strokeWidth={1.5} />
       {text(266, 54, 'T cells', 'middle')}
-      {POS.nodeT.slice(0, shown(by.tcell.level, POS.nodeT.length)).map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={3.5} fill={CELL_COLOR.tcell} fillOpacity={0.35} stroke={CELL_COLOR.tcell} strokeWidth={1.1} />)}
-      {POS.nodePlasma.slice(0, shown(by.plasma.level * 2, POS.nodePlasma.length)).map((p, i) => <ellipse key={i} cx={p.x} cy={p.y} rx={4.5} ry={3.2} fill={CELL_COLOR.plasma} fillOpacity={0.35} stroke={CELL_COLOR.plasma} strokeWidth={1.1} />)}
-      {POS.nodeMemory.slice(0, shown(sample.memory, POS.nodeMemory.length)).map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={3} fill="none" stroke={CELL_COLOR.memory} strokeWidth={1.4} />)}
+      {/* the few matching T cells are in the node from the start; they multiply once antigen has been presented */}
+      {POS.nodeT.slice(0, shown(by.tcell.level > 0, by.tcell.level, POS.nodeT.length)).map((p, i) => <CellSymbol key={i} id="tcell" x={p.x} y={p.y} scale={0.88} />)}
+      {POS.nodePlasma.slice(0, shown(by.plasma.active, by.plasma.level * 2, POS.nodePlasma.length)).map((p, i) => <CellSymbol key={i} id="plasma" x={p.x} y={p.y} />)}
+      {POS.nodeMemory.slice(0, shown(by.memory.active, sample.memory, POS.nodeMemory.length)).map((p, i) => <CellSymbol key={i} id="memory" x={p.x} y={p.y} />)}
       {text(266, 162, 'memory', 'middle')}
     </svg>
   );
@@ -264,7 +341,7 @@ export default function ImmuneResponseTimeline() {
         <div className="mt-2 grid gap-3 md:grid-cols-2">
           <div>
             <TissuePanel sample={sampleA} cells={cells} label={`Schematic drawing of the infected tissue and its lymph node. ${describeScene(scenarioId, sampleA)}`} />
-            <p className="text-[11px] text-slate-400">Schematic of {scenario.title.toLowerCase()}: the number of each symbol follows the model, not a cell count.</p>
+            <p className="text-[11px] text-slate-400">Schematic of {scenario.title.toLowerCase()}: the number of each symbol follows the model, not a cell count. Small pale dots are cytokines. The symbols are named in the list below.</p>
           </div>
           <div className="space-y-2 text-sm">
             <div>
@@ -287,7 +364,10 @@ export default function ImmuneResponseTimeline() {
         <ul className="mt-1 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
           {cells.map((c) => (
             <li key={c.id} className={`flex items-baseline gap-2 ${c.active ? 'text-slate-200' : 'text-slate-500'}`}>
-              <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.active ? CELL_COLOR[c.id] : 'transparent', border: `1px solid ${CELL_COLOR[c.id]}` }} />
+              {/* key: the same symbol as in the drawing, faint while that cell is quiet */}
+              <svg aria-hidden viewBox="-9 -9 18 18" className="h-[18px] w-[18px] shrink-0 self-center" opacity={c.active ? 1 : 0.4}>
+                <CellSymbol id={c.id} x={0} y={0} scale={KEY_SCALE[c.id]} />
+              </svg>
               <span><span className="font-medium">{c.label}</span>: {c.doing}{c.active ? '' : ' (quiet)'}</span>
             </li>
           ))}

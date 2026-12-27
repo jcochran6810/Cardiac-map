@@ -284,6 +284,26 @@ describe('immune response timeline: helpers', () => {
     for (const c of cellActivity(curve[5 * DAY], host)) { expect(c.level).toBeGreaterThanOrEqual(0); expect(c.level).toBeLessThanOrEqual(1); expect(c.doing.length).toBeGreaterThan(3); }
     const neutropenic = cellActivity(scenarioCurve('neutropenia')[3 * DAY], SCENARIO_BY_ID.neutropenia.host).filter((c) => c.id === 'neutrophil')[0];
     expect(neutropenic.level).toBeLessThan(0.2);
+    // On day 3 of a first infection nothing adaptive is drawn: no antibody, no plasma cells and no memory cells are active yet
+    // (the drawing shows a symbol only for what this list calls active)
+    const early = cellActivity(curve[3 * DAY], host);
+    for (const id of ['igm', 'igg', 'plasma', 'memory', 'tcell']) expect(early.filter((c) => c.id === id)[0].active, id).toBe(false);
+    expect(early.filter((c) => c.id === 'plasma')[0].doing).toBe('not yet formed');
+    // a vaccinated host starts with IgG kept up by long-lived plasma cells, so "not yet formed" would be wrong there
+    const vaccinated = cellActivity(scenarioCurve('vaccinated')[3 * DAY], SCENARIO_BY_ID.vaccinated.host);
+    expect(vaccinated.filter((c) => c.id === 'igg')[0].active).toBe(true);
+    expect(vaccinated.filter((c) => c.id === 'plasma')[0].doing).not.toBe('not yet formed');
+    expect(vaccinated.filter((c) => c.id === 'plasma')[0].doing).toMatch(/long-lived ones, mostly in the bone marrow, keep IgG in the blood|secreting antibody/);
+    // once the pathogen is cleared, the list must not say that the IgM still in the blood is "binding pathogen"
+    const afterClearance = curve.filter((c) => c.pathogen === 0 && c.igm >= 0.05);
+    expect(afterClearance.length).toBeGreaterThan(0);
+    for (const c of [afterClearance[0], afterClearance[afterClearance.length - 1]]) {
+      const igm = cellActivity(c, host).filter((a) => a.id === 'igm')[0];
+      expect(igm.active).toBe(true);
+      expect(igm.doing).not.toMatch(/binding pathogen/);
+      expect(igm.doing).toMatch(/no pathogen left to bind/);
+    }
+    expect(cellActivity(curve[8 * DAY], host).filter((a) => a.id === 'igm')[0].doing).toBe('binding pathogen and switching on complement');
     expect(describeScene('first-exposure', curve[0])).toMatch(/^First exposure, exposure \(hour 0\): pathogen load trace/);
     expect(describeScene('first-exposure', curve[8 * DAY])).toMatch(/t cells/);
   });
