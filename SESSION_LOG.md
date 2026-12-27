@@ -6,6 +6,50 @@ the next session.
 
 <!-- newest first: add each new entry directly below this line -->
 
+### 2026-12-27 — claude/vibrant-hypatia-hk6xan (graphics accuracy pass: 3D body rebuilt, tool drawings and three heart-module errors corrected)
+
+**Agent:** Claude
+
+**Asked:** "Update the graphics of all body systems and ensure that all images and animations are 1000% accurate", then
+"End session".
+
+**Branch:** started level with production at `0dd4c29`; production did not move.
+
+**Shipped:**
+
+- 3D body atlas rebuilt from its sources (`2e0924b`): every part filed by tissue class and coloured by it; lungs (five
+  lobes) and the spinal cord added from the Human Reference Atlas male organ set (Visible Human Male, CC BY 4.0) and
+  fitted to the BodyParts3D body by `scripts/atlas_fit.py`; 11 layers, 50 parts; manifests, asset register, notices and
+  the service worker's model cache updated.
+- The drawings, charts and animations of the 35 body-system tools were checked by AI reviewers and corrected, one
+  commit per system: skin `762ec3c`, bones `d830e1c`, nerves `b5b1eac`, muscles `bbf123a`, lungs `c650e3f`, digestive
+  `939cab7`, blood `76ce8b4`, kidneys `b742614`, glands `88576ed`, immune `c1b4e68`, reproductive `00ba384`.
+- Heart module (released): the bedside monitor draws every pacing spike and no SYNC markers on torsades (`1f3c39e`).
+  In the cut-open heart the valve seen from the front is tagged pulmonary (it was tagged aortic); the aortic tag and the
+  red ejection stream moved to the real aortic valve, the atrial septum tags moved onto the septum, and a lesson step
+  that asks for the aortic valve offers its name tag, because it cannot be tapped from the front (`97e97b7`).
+- Records (`f60e912`, `e4b0bee`): every point the AI could not settle, per tool and for the heart, in
+  `docs/full-body/CLINICAL_REVIEW_QUEUE.md`; a per-system table in `docs/full-body/GRAPHICS_PARITY_MATRIX.md`.
+
+**Verified:** typecheck ✅ · lint ✅ · tests ✅ (6,782 passed, 1 skipped) · build ✅ · e2e ✅ (124 passed, 21 skipped by
+design) · hook test ✅ (92) — the gate and the production deploy are reported in the step-9 reply. **Not verified:**
+"1000 % accurate" cannot be certified: no clinician or anatomist reviewed anything; the reviewers were AI working from
+their knowledge of standard references, with no source opened. Not looked at: 90 of the 114 angiograms, the
+multisystem-effects flowcharts, the Lab Explorer. Emulated browsers only, no real phone or tablet.
+
+**Files:** A: `heart-simulator/scripts/atlas_fit.py` · `heart-simulator/tests/service-worker-models.test.ts` · M:
+`heart-simulator/public/models/body/*` (11) · `public/sw.js` · `scripts/build-body-atlas.py` ·
+`src/platform/atlas/*` (4) · `src/systems/<11 systems>/{tools,lib}/*` (42) · `src/components/monitor/MonitorDisplay.tsx` ·
+`src/components/scene/FlowParticles.tsx` · `src/lib/anatomy/{landmarks,labelSets}.ts` · `src/lib/courses.ts` ·
+`src/lib/ecg/sweep.ts` · `src/lib/sim/defib.ts` · `src/data/courses/{heart-basics,cardiac-arrest}.ts` · `tests/*` (17) ·
+`README.md` · `THIRD_PARTY_NOTICES.md` · `docs/full-body/*` (5) · `SESSION_LOG.md` · `fix_list.md`
+
+**Follow-up:** fix_list.md: an owner item (give the review queue to reviewers; look on a real phone and tablet; what
+the fitted lungs and cord are), a Code item (camera angle for parts of the cut-open heart hidden from the front; tags
+off their structures; activation legends) and a Codex item (two small overlaps). The atlas still lacks pleura,
+thyroid, peripheral nerves, lymph nodes, pharynx and facial muscles; the lungs' lower border sits one to two ribs
+higher than the textbook surface marking.
+
 ### 2026-12-19 — claude/standard-v1 (development-standards v1: gate on request, previews on request, compact CLAUDE.md)
 
 **Agent:** Claude

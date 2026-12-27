@@ -11,19 +11,19 @@ Add new items at the top of their group. Use the format:
 
 ### Owner actions (dashboard steps — code can't do these)
 
-- [ ] 2026-12-27 — **Graphics accuracy pass: what only you can do** (work is on branch
-  `claude/vibrant-hypatia-hk6xan`, not live until you say "end session"):
+- [ ] 2026-12-27 — **Graphics accuracy pass: what only you can do** (landed on `main` with session
+  `claude/vibrant-hypatia-hk6xan`, 2026-12-27):
   1. **"100 % accurate" cannot be certified by software or AI.** The 3D body was rebuilt and the drawings in every
      body-system tool and in the heart module were checked by AI against standard references and corrected, but no
      anatomist or clinician has looked. Give `docs/full-body/CLINICAL_REVIEW_QUEUE.md` → "Drawings and charts: AI accuracy pass, 2026-12-27" and
      → "Anatomy models (body atlas)" to your reviewers: they list every point the AI could not settle.
-  2. **Look at the new graphics on your phone and tablet** after the next preview or end session: the 3D body (turn on
+  2. **Look at the new graphics on your phone and tablet** on the live site: the 3D body (turn on
      Lungs, Brain, Skeleton; tap a lung lobe and the spinal cord), then one tool per system, for example Skin → Burn
      surface area, Nerves → Dermatome map, Lungs → Lung sounds, Digestive → Abdominal pain map, Kidneys → Nephron,
      Blood → Blood typing. Only emulated browsers were used.
-  3. **A labelling error in the live heart was found and fixed on the branch:** in the cut-open heart the valve you
-     see from the front was tagged "aortic valve"; it is the pulmonary valve. It goes live at end session. Until then
-     the live site still shows the old tag.
+  3. **A labelling error in the released heart was found and fixed:** in the cut-open heart the valve you see from
+     the front was tagged "aortic valve"; it is the pulmonary valve. Open Anatomy → view **Sectioned** → **Labels** and
+     check the tags "PV" (front) and "AV" (behind it, beside the mitral valve). If a cardiologist disagrees, say so.
   4. **Know what the 3D lungs and spinal cord are:** they come from a second donor (the Visible Human Male, via the
      Human Reference Atlas, CC BY 4.0) and were reshaped by software to fit this body, because the main dataset has
      neither. The app says so when you tap them. If you want lungs and a cord that belong to the same body, that needs
@@ -331,6 +331,12 @@ Add new items at the top of their group. Use the format:
   Remove it, or keep it deliberately and say so in the README.
 
 ## Done
+
+- [x] 2026-12-27 — **Graphics accuracy pass** (session `claude/vibrant-hypatia-hk6xan`, see SESSION_LOG.md): the 3D
+  body atlas rebuilt with lungs and spinal cord added (`2e0924b`); the drawings of the body-system tools corrected in
+  all eleven modules (`762ec3c` … `00ba384`); heart module: pacing spikes and SYNC markers on the bedside monitor
+  (`1f3c39e`), the pulmonary / aortic valve tags and the ejection stream of the cut-open heart (`97e97b7`). AI-checked,
+  not clinically reviewed: open points in `docs/full-body/CLINICAL_REVIEW_QUEUE.md`.
 
 - [x] 2026-12-10 — **Vercel Web Analytics** (`fadd5c6`, session `claude/trusting-fermat-652vz1`): page views on
   the live site; switched on in the Vercel dashboard by the owner.
