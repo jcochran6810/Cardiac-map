@@ -67,27 +67,32 @@ function Figure({ movementId, progress, label }: { movementId: MovementId; progr
   }, []);
   const bands = bandsFor(movementId);
   const joint = sk[JOINT_POINT[movement.joint]];
+  // The foot never goes through the floor: when the foot points down the whole figure rises, as on tiptoe.
+  const restFoot = useMemo(() => { const r = skeleton(view, REST_POSE[view]); return Math.max(r.toe.y, r.heel.y); }, [view]);
+  const lift = Math.max(0, Math.max(sk.toe.y, sk.heel.y) - restFoot);
   return (
     <svg viewBox={`0 0 ${FIGURE_WIDTH} ${FIGURE_HEIGHT}`} className="mx-auto h-auto w-full max-w-[280px]" role="img" aria-label={label}>
       <line x1="10" y1={FIGURE_HEIGHT - 12} x2={FIGURE_WIDTH - 10} y2={FIGURE_HEIGHT - 12} stroke="#334155" strokeWidth={1} strokeDasharray="3 4" />
-      {front && <Bones sk={other} front faded />}
-      <g stroke={BONE} strokeLinecap="round" fill="none">
-        <line x1={sk.hipCentre.x} y1={sk.hipCentre.y} x2={sk.neck.x} y2={sk.neck.y} strokeWidth={front ? 16 : 11} />
-        {front && <line x1={other.shoulder.x} y1={other.shoulder.y} x2={sk.shoulder.x} y2={sk.shoulder.y} strokeWidth={8} />}
-        {front && <line x1={other.hip.x} y1={other.hip.y} x2={sk.hip.x} y2={sk.hip.y} strokeWidth={9} />}
+      <g transform={`translate(0 ${-lift})`}>
+        {front && <Bones sk={other} front faded />}
+        <g stroke={BONE} strokeLinecap="round" fill="none">
+          <line x1={sk.hipCentre.x} y1={sk.hipCentre.y} x2={sk.neck.x} y2={sk.neck.y} strokeWidth={front ? 16 : 11} />
+          {front && <line x1={other.shoulder.x} y1={other.shoulder.y} x2={sk.shoulder.x} y2={sk.shoulder.y} strokeWidth={8} />}
+          {front && <line x1={other.hip.x} y1={other.hip.y} x2={sk.hip.x} y2={sk.hip.y} strokeWidth={9} />}
+        </g>
+        <circle cx={sk.head.x} cy={sk.head.y} r={HEAD_RADIUS} fill="#1e293b" stroke={BONE} strokeWidth={3} />
+        {/* a small mark for the way the figure faces in the side view */}
+        {!front && <circle cx={sk.head.x + HEAD_RADIUS * 0.55} cy={sk.head.y - 1} r={1.4} fill="#cbd5e1" />}
+        <Bones sk={sk} front={front} />
+        {bands.map((b) => {
+          const l = bandLine(sk, b.spec);
+          const s = ROLE_STYLE[b.role];
+          return <line key={b.region.id} x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke={s.color} strokeWidth={4} strokeLinecap="round" strokeDasharray={s.dash} />;
+        })}
+        <circle cx={joint.x} cy={joint.y} r={5.5} fill="#0f172a" stroke="#f8fafc" strokeWidth={1.5} />
       </g>
-      <circle cx={sk.head.x} cy={sk.head.y} r={HEAD_RADIUS} fill="#1e293b" stroke={BONE} strokeWidth={3} />
-      {/* a small mark for the way the figure faces in the side view */}
-      {!front && <circle cx={sk.head.x + HEAD_RADIUS * 0.55} cy={sk.head.y - 1} r={1.4} fill="#cbd5e1" />}
-      <Bones sk={sk} front={front} />
-      {bands.map((b) => {
-        const l = bandLine(sk, b.spec);
-        const s = ROLE_STYLE[b.role];
-        return <line key={b.region.id} x1={l[0].x} y1={l[0].y} x2={l[1].x} y2={l[1].y} stroke={s.color} strokeWidth={4} strokeLinecap="round" strokeDasharray={s.dash} />;
-      })}
-      <circle cx={joint.x} cy={joint.y} r={5.5} fill="#0f172a" stroke="#f8fafc" strokeWidth={1.5} />
       <text x={FIGURE_WIDTH / 2} y={FIGURE_HEIGHT - 2} textAnchor="middle" fontSize={9} fill="#94a3b8">
-        {front ? 'front view (moving side on the right)' : 'side view (facing right)'}
+        {front ? 'front view, facing you (its left limb moves)' : 'side view (facing right)'}
       </text>
     </svg>
   );

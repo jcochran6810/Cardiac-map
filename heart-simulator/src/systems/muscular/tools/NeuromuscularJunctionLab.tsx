@@ -20,54 +20,116 @@ const C_BLOCKED = '#f59e0b';
 const C_MISSING = '#475569';
 const C_BAR = '#38bdf8';
 
+const C_ENZYME = '#a78bfa';
+const C_NOTE = '#94a3b8';
+const C_WARN = '#fbbf24';
+
+/** The fixed part of the drawing's text alternative: what is drawn, in the order the events happen. */
+const SYNAPSE_ORDER = 'Schematic of one neuromuscular junction, top to bottom, numbered in the order of events. 1: the nerve impulse arrives down the axon. 2: calcium enters the nerve terminal through voltage-gated channels. 3: vesicles fuse with the terminal membrane and release acetylcholine into the cleft. 4: acetylcholine opens receptors on the folded muscle membrane; sodium flows into the muscle fibre and a little potassium flows out, giving the end-plate potential. 5: acetylcholinesterase in the cleft breaks acetylcholine down.';
+
 /** A labelled schematic of one junction, drawn from the model's own counts so the picture always matches the numbers. */
 function SynapseDrawing({ view }: { view: SynapseView }) {
-  const dot = (cx: number, cy: number, fill: string, key: string, stroke?: string) =>
-    <circle key={key} cx={cx} cy={cy} r={3.4} fill={fill} stroke={stroke ?? fill} strokeWidth={stroke ? 1.2 : 0} />;
+  const arrowId = `nmj-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const text = (x: number, y: number, t: string, fill = C_NOTE, anchor: 'start' | 'middle' | 'end' = 'start') =>
+    <text x={x} y={y} fontSize={6} fill={fill} textAnchor={anchor}>{t}</text>;
+  const arrow = (x1: number, y1: number, x2: number, y2: number, color: string, dashed = false) => (
+    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={1.4} strokeDasharray={dashed ? '2 2' : undefined} markerEnd={`url(#${arrowId}-${color.slice(1)})`} />
+  );
+  // vesicles: two rows of four; the row docked at the membrane releases first
+  const COLS = DRAWN_VESICLES / 2;
+  const colX = (c: number) => 40 + c * 40;
   const vesicles: React.ReactNode[] = [];
+  const sites: React.ReactNode[] = [];
   for (let i = 0; i < DRAWN_VESICLES; i++) {
     const released = i < view.vesiclesReleasing;
+    const docked = i < COLS;
+    const cx = colX(i % COLS), cy = docked ? 51 : 34;
     vesicles.push(
-      <circle key={`v${i}`} cx={22 + (i % 4) * 14} cy={20 + Math.floor(i / 4) * 13} r={4.2}
-        fill={released ? C_ACH : 'none'} stroke={released ? C_ACH : C_MISSING} strokeWidth={1.4}
+      <circle key={`v${i}`} cx={cx} cy={cy} r={5.5}
+        fill={released ? C_ACH : 'none'} fillOpacity={0.85} stroke={released ? C_ACH : C_MISSING} strokeWidth={1.4}
         strokeDasharray={released ? undefined : '2 2'} />,
     );
+    if (docked) {
+      // release site on the terminal membrane under each docked vesicle
+      sites.push(released
+        ? <path key={`s${i}`} d={`M${cx - 4} 62 Q${cx} 67 ${cx + 4} 62`} fill="none" stroke={C_ACH} strokeWidth={1.4} />
+        : view.releaseSitesDisabled
+          ? <path key={`s${i}`} d={`M${cx - 3} 59 l6 6 M${cx + 3} 59 l-6 6`} fill="none" stroke={C_WARN} strokeWidth={1.4} />
+          : null);
+    }
   }
   const ach: React.ReactNode[] = [];
-  for (let i = 0; i < view.vesiclesReleasing; i++) ach.push(dot(20 + i * 7.5, 58, C_ACH, `a${i}`));
-
-  const receptors: React.ReactNode[] = [];
-  for (let i = 0; i < DRAWN_RECEPTORS; i++) {
-    const x = 14 + i * 16.8;
-    let fill = C_OPEN, label = 'open';
-    if (i >= view.receptorsOpen + view.receptorsBlocked) { fill = C_MISSING; label = 'missing'; }
-    else if (i >= view.receptorsOpen) { fill = C_BLOCKED; label = 'blocked'; }
-    receptors.push(
-      <g key={`r${i}`}>
-        <rect x={x} y={80} width={11} height={13} rx={2} fill={label === 'missing' ? 'none' : fill}
-          stroke={fill} strokeWidth={1.4} strokeDasharray={label === 'missing' ? '2 2' : undefined} />
-        {view.depolarisingAgent && label === 'open' && <circle cx={x + 5.5} cy={74} r={2.6} fill={C_BLOCKED} />}
-      </g>,
-    );
+  for (let i = 0; i < view.vesiclesReleasing; i++) {
+    ach.push(<circle key={`a${i}`} cx={colX(i % COLS) + (i < COLS ? -5 : 6)} cy={i < COLS ? 76 : 80.5} r={2.6} fill={C_ACH} />);
   }
   const enzymes: React.ReactNode[] = [];
   for (let i = 0; i < DRAWN_ENZYMES; i++) {
     const active = i < view.enzymesActive;
     enzymes.push(
-      <g key={`e${i}`}>
-        <path d={`M${30 + i * 28} 66 l5 3 l-5 3`} fill="none" stroke={active ? '#a78bfa' : C_MISSING}
-          strokeWidth={1.6} strokeDasharray={active ? undefined : '2 2'} />
+      <path key={`e${i}`} d={`M${26 + i * 36} 83 l5 3 l-5 3`} fill="none" stroke={active ? C_ENZYME : C_MISSING}
+        strokeWidth={1.6} strokeDasharray={active ? undefined : '2 2'} />,
+    );
+  }
+  // muscle membrane with junctional folds; one receptor on each crest
+  const recX = (i: number) => 19 + i * 18;
+  let membrane = 'M2 96';
+  for (let i = 0; i < DRAWN_RECEPTORS; i++) {
+    const x = recX(i);
+    membrane += ` L${x - 6} 96 L${x + 6} 96`;
+    if (i < DRAWN_RECEPTORS - 1) membrane += ` C${x + 7} 108 ${x + 11} 108 ${x + 12} 96`;
+  }
+  membrane += ' L198 96';
+  const receptors: React.ReactNode[] = [];
+  for (let i = 0; i < DRAWN_RECEPTORS; i++) {
+    const x = recX(i);
+    let fill = C_OPEN, state = 'open';
+    if (i >= view.receptorsOpen + view.receptorsBlocked) { fill = C_MISSING; state = 'missing'; }
+    else if (i >= view.receptorsOpen) { fill = C_BLOCKED; state = 'blocked'; }
+    receptors.push(
+      <g key={`r${i}`}>
+        <rect x={x - 4.5} y={90} width={9} height={11} rx={2} fill={state === 'missing' ? '#0b1220' : fill}
+          stroke={fill} strokeWidth={1.4} strokeDasharray={state === 'missing' ? '2 2' : undefined} />
+        {view.depolarisingAgent && state === 'open' && <circle cx={x} cy={86.5} r={2.6} fill={C_BLOCKED} />}
       </g>,
     );
   }
+  const open = view.receptorsOpen;
   return (
-    <svg viewBox="0 0 182 100" className="w-full h-auto" role="img" aria-label={view.description}>
-      <rect x="6" y="10" width="170" height="40" rx="6" fill="#0b1220" stroke="#1e293b" />
-      <rect x="6" y="78" width="170" height="18" rx="4" fill="#0b1220" stroke="#1e293b" />
-      <text x="10" y="18" fontSize="6.5" fill="#64748b">nerve terminal</text>
-      <text x="10" y="64" fontSize="6.5" fill="#64748b">cleft + enzyme</text>
-      <text x="10" y="76" fontSize="6.5" fill="#64748b">muscle membrane (receptors)</text>
-      {vesicles}{ach}{enzymes}{receptors}
+    <svg viewBox="0 0 200 150" className="w-full h-auto" role="img" aria-label={`${SYNAPSE_ORDER} ${view.description}`}>
+      <defs>
+        {[C_NOTE, C_MISSING, C_OPEN, C_WARN, '#e2e8f0'].map((c) => (
+          <marker key={c} id={`${arrowId}-${c.slice(1)}`} viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0 0L6 3L0 6Z" fill={c} />
+          </marker>
+        ))}
+      </defs>
+      {/* muscle fibre below the folded membrane */}
+      <path d={`${membrane} L198 148 L2 148 Z`} fill="#0b1220" stroke="none" />
+      {/* axon and nerve terminal */}
+      <path d="M86 0 L86 12 C60 14 14 18 12 44 C12 58 20 62 30 62 L170 62 C180 62 188 58 188 44 C186 18 140 14 114 12 L114 0" fill="#0b1220" stroke="#64748b" strokeWidth={1.2} />
+      <path d={membrane} fill="none" stroke="#64748b" strokeWidth={1.2} />
+      {/* 1: the impulse travels down the axon into the terminal */}
+      {arrow(100, 1, 100, 13, '#e2e8f0')}
+      {text(118, 8, '1 nerve impulse')}
+      {/* 2: calcium enters the terminal through voltage-gated channels in its membrane */}
+      <path d="M52 12.6 l3.6 5 M59 11.6 l3.6 5" fill="none" stroke={view.calciumEntryReduced ? C_WARN : '#e2e8f0'} strokeWidth={1.6} />
+      {arrow(59, 3, 57.5, 24, view.calciumEntryReduced ? C_MISSING : '#e2e8f0', view.calciumEntryReduced)}
+      {text(50, 8, view.calciumEntryReduced ? '2 less Ca²⁺ enters' : '2 Ca²⁺ enters', view.calciumEntryReduced ? C_WARN : C_NOTE, 'end')}
+      {text(100, 24, 'nerve terminal', '#64748b', 'middle')}
+      {vesicles}{sites}
+      {/* 3: acetylcholine crosses the cleft; 5: the enzyme in the cleft breaks it down */}
+      {text(4, 72, view.releaseSitesDisabled ? '3 release blocked' : '3 ACh released', view.releaseSitesDisabled ? C_WARN : C_NOTE)}
+      {text(196, 72, view.transmitterLingers ? '5 enzyme blocked: ACh stays' : '5 enzyme clears ACh', view.transmitterLingers ? C_WARN : C_NOTE, 'end')}
+      {ach}{enzymes}{receptors}
+      {/* 4: open receptors let sodium into the muscle fibre and a little potassium out */}
+      {open >= 1 && <>{arrow(recX(0), 104, recX(0), 118, C_OPEN)}{text(4, 126, 'Na⁺ in', C_OPEN)}</>}
+      {open >= 2 && <>
+        {arrow(recX(open - 1), 118, recX(open - 1), 105, C_NOTE)}
+        {open - 1 >= 8 ? text(recX(open - 1) + 4, 126, 'K⁺ out (less)', C_NOTE, 'end') : text(recX(open - 1) - 4, 126, 'K⁺ out (less)', C_NOTE)}
+      </>}
+      {text(4, 136, open >= 1 ? '4 ACh opens receptors' : '4 no receptor free to open', open >= 1 ? C_NOTE : C_WARN)}
+      {view.depolarisingAgent && text(196, 136, 'held open and depolarised', C_WARN, 'end')}
+      {text(100, 146, 'muscle fibre (folded end plate): end-plate potential', '#64748b', 'middle')}
     </svg>
   );
 }
@@ -190,6 +252,8 @@ export default function NeuromuscularJunctionLab() {
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{ background: C_BLOCKED }} />Receptor blocked / held open</li>
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-slate-500" style={{ background: 'transparent' }} />Receptor missing</li>
                 <li className="flex items-center gap-1.5"><span className="h-3 w-3" style={{ color: '#a78bfa' }}>▸</span>Working enzyme</li>
+                <li className="flex items-center gap-1.5"><span className="h-3 w-3" style={{ color: C_OPEN }}>↓</span>Ion flow through open receptors</li>
+                <li className="flex items-center gap-1.5"><span className="h-3 w-3" style={{ color: C_WARN }}>✕</span>Amber: where a disorder or drug acts</li>
               </ul>
             </div>
             <p className="mt-1 text-xs text-slate-400">{view.description}</p>

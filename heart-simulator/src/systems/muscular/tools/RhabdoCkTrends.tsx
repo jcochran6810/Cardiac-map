@@ -36,6 +36,27 @@ const pathOf = (meta: SeriesMeta, points: TrendPoint[]) =>
   points.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.hour).toFixed(1)} ${yOf(meta, seriesValue(p, meta.id)).toFixed(1)}`).join('');
 const DAY_TICKS = [0, 24, 48, 72, 96, 120];
 
+/**
+ * Where to write "usual range" so that no curve runs through the words: against the right or left end of the band,
+ * just above it, inside it (when it is tall enough) or just below it. Falls back to the first place tried.
+ */
+const LABEL_WIDTH = 52, LABEL_HEIGHT = 8;
+function usualLabelPlace(meta: SeriesMeta, curves: TrendPoint[][], usualTop: number, usualBottom: number): { x: number; y: number; anchor: 'start' | 'end' } {
+  const baselines: number[] = [Math.min(H - BOTTOM - 2, usualBottom - 3)];
+  if (usualBottom - usualTop >= LABEL_HEIGHT + 4) baselines.push((usualTop + usualBottom) / 2 + 3);
+  if (usualTop - LABEL_HEIGHT - 3 >= TOP) baselines.push(usualTop - 3);
+  if (usualBottom + LABEL_HEIGHT + 2 <= H - BOTTOM - 1) baselines.push(usualBottom + LABEL_HEIGHT + 1);
+  const clear = (x0: number, x1: number, y: number) => curves.every((points) => points.every((p) => {
+    const px = xOf(p.hour), py = yOf(meta, seriesValue(p, meta.id));
+    return px < x0 - 2 || px > x1 + 2 || py < y - LABEL_HEIGHT - 2 || py > y + 3;
+  }));
+  for (const y of baselines) {
+    if (clear(W - RIGHT - 2 - LABEL_WIDTH, W - RIGHT - 2, y)) return { x: W - RIGHT - 2, y, anchor: 'end' };
+    if (clear(LEFT + 2, LEFT + 2 + LABEL_WIDTH, y)) return { x: LEFT + 2, y, anchor: 'start' };
+  }
+  return { x: W - RIGHT - 2, y: baselines[0], anchor: 'end' };
+}
+
 function peakOf(points: TrendPoint[], id: SeriesId, sign: 1 | -1): TrendPoint {
   let best = points[0];
   for (let i = 1; i < points.length; i++) if (sign * seriesValue(points[i], id) > sign * seriesValue(best, id)) best = points[i];
@@ -61,6 +82,7 @@ function TrendChart({ meta, points, reference, events, hour }: {
   const value = seriesValue(now, meta.id);
   const band = bandOf(meta.id, value);
   const usualTop = yOf(meta, meta.usual[1]), usualBottom = yOf(meta, meta.usual[0]);
+  const label = usualLabelPlace(meta, reference ? [points, reference] : [points], usualTop, usualBottom);
   return (
     <figure className="min-w-0 rounded-lg border border-slate-700 bg-slate-950/50 p-2">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -69,7 +91,6 @@ function TrendChart({ meta, points, reference, events, hour }: {
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-auto w-full" role="img" aria-label={chartDescription(meta, points, hour, reference !== null)}>
         <rect x={LEFT} y={usualTop} width={W - LEFT - RIGHT} height={Math.max(2, usualBottom - usualTop)} fill="#334155" opacity={0.55} />
-        <text x={W - RIGHT - 2} y={Math.min(H - BOTTOM - 2, usualBottom - 3)} fontSize={9} fill="#94a3b8" textAnchor="end">usual range</text>
         <line x1={LEFT} y1={H - BOTTOM} x2={W - RIGHT} y2={H - BOTTOM} stroke="#475569" strokeWidth={1} />
         {DAY_TICKS.map((h) => (
           <g key={h}>
@@ -87,8 +108,9 @@ function TrendChart({ meta, points, reference, events, hour }: {
         <path d={pathOf(meta, points)} fill="none" stroke={C_RUN} strokeWidth={2.25} strokeLinejoin="round" />
         <line x1={xOf(now.hour)} y1={TOP - 2} x2={xOf(now.hour)} y2={H - BOTTOM} stroke="#f8fafc" strokeWidth={1} />
         <circle cx={xOf(now.hour)} cy={yOf(meta, value)} r={4} fill={C_RUN} stroke="#0f172a" strokeWidth={1.5} />
+        <text x={label.x} y={label.y} fontSize={9} fill="#94a3b8" textAnchor={label.anchor} stroke="#0b1220" strokeWidth={2.5} paintOrder="stroke">usual range</text>
       </svg>
-      <p className="text-[11px] leading-snug text-slate-400">Vertical axis: {meta.axis}.</p>
+      <p className="text-[11px] leading-snug text-slate-400">Vertical axis: {meta.axis}. Shaded band: the usual range.</p>
     </figure>
   );
 }
