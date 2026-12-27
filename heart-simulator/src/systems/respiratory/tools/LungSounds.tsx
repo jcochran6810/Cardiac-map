@@ -7,9 +7,9 @@ import { useGraph } from '@/platform/ui/useGraph';
 import type { KnowledgeGraph } from '@/platform/knowledge/registry';
 import {
   LUNG_SOUNDS, QUIZ_LENGTH, RATE_DEFAULT, RATE_MAX, RATE_MIN, SCENARIOS, SITES,
-  audioAvailable, breathSchedule, breathTiming, buildQuiz, describeSchedule, findingText, lungAudio, lungSound, reviewExam,
+  audioAvailable, breathSchedule, breathTiming, buildQuiz, chestPoint, describeSchedule, findingText, lobesOf, lungAudio, lungSound, reviewExam,
   scenarioById, siteSchedule, sitesOf, typicalIE,
-  type BreathTiming, type ChestView, type LungSoundId, type QuizItem, type ScenarioId, type SoundEvent,
+  type BreathTiming, type ChestView, type LobeId, type LungSoundId, type QuizItem, type ScenarioId, type SoundEvent,
 } from '@/systems/respiratory/lib/lungSounds';
 
 const STORE_KEY = 'cardiosim.resp.lungsounds';
@@ -140,41 +140,112 @@ function Timeline({ events, timing, live, className = '' }: { events: SoundEvent
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
- * The torso: an original schematic outline, front or back
+ * The torso: an original schematic, front or back, drawn to one scale (CHEST_DIAGRAM: 7.4 units to the cm, jugular
+ * notch at 150, 58). The lobes come from the library's surface markings; the bones are drawn here so that the same
+ * markings read true against them: the horizontal fissure runs in from the 4th costal cartilage, the lower border
+ * crosses the 6th rib in the midclavicular line and the 8th rib at the side, the oblique fissure starts beside the
+ * 3rd thoracic spinous process. Ribs are numbered from the first, which lies behind the collar bone.
  * ---------------------------------------------------------------------------------------------------------------- */
 
-const OUTLINE = 'M128 8 L128 42 Q126 58 98 64 Q56 72 46 104 Q40 132 44 172 L58 172 Q60 142 66 124 L70 250 Q72 300 80 342 L220 342 Q228 300 230 250 L234 124 Q240 142 242 172 L256 172 Q260 132 254 104 Q244 72 202 64 Q174 58 172 42 L172 8';
+const OUTLINE = 'M108 2 L108 14 Q106 30 70 35 Q30 39 12 43 Q4 45 4 54 L4 100 L28 100 Q30.5 110 31.6 122 L31.6 165 Q33 215 44 262 Q47 300 34 356 L266 356 Q253 300 256 262 Q267 215 268.4 165 L268.4 122 Q269.5 110 272 100 L296 100 L296 54 Q296 45 288 43 Q270 39 230 35 Q194 30 192 14 L192 2';
+
+type Cm = [number, number];
+type BodySide = 'right' | 'left';
+const BODY_SIDES: BodySide[] = ['right', 'left'];
+const at = (view: ChestView, side: BodySide, p: Cm) => chestPoint(view, side, p[0], p[1]).map((n) => n.toFixed(1)).join(' ');
+/** a curve from a to b that passes through `via` halfway along */
+const arc = (view: ChestView, side: BodySide, a: Cm, via: Cm, b: Cm) =>
+  `M${at(view, side, a)} Q${at(view, side, [(4 * via[0] - a[0] - b[0]) / 2, (4 * via[1] - a[1] - b[1]) / 2])} ${at(view, side, b)}`;
+/** a smooth line through the points */
+const curve = (view: ChestView, side: BodySide, points: Cm[]) => {
+  let d = `M${at(view, side, points[0])}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const end: Cm = i === points.length - 2 ? points[i + 1] : [(points[i][0] + points[i + 1][0]) / 2, (points[i][1] + points[i + 1][1]) / 2];
+    d += ` Q${at(view, side, points[i])} ${at(view, side, end)}`;
+  }
+  return d;
+};
+
+/** Front ribs 1–10 in cm (out from the midline, below the notch): at the breastbone or costal margin · lowest point · at the side */
+const FRONT_RIBS: [Cm, Cm, Cm][] = [
+  [[2.4, 1.7], [5.6, 1.9], [8.6, 0.3]],
+  [[1.8, 5], [6, 5.3], [9.8, 2.1]],
+  [[1.8, 7.6], [7, 8.3], [11.9, 4.9]],
+  [[1.9, 10], [8, 11], [13.2, 7.7]],
+  [[1.9, 12.2], [8.3, 13.8], [14, 10.5]],
+  [[1.9, 14], [8.3, 16.85], [14.2, 13.3]],
+  [[1.75, 15.5], [9, 19.8], [14.2, 16.2]],
+  [[7.2, 22], [11, 21.6], [14.2, 19]],
+  [[9.6, 24.7], [12.2, 24.2], [14.1, 21.8]],
+  [[12.2, 27.2], [13.5, 26.6], [13.9, 24.6]],
+];
+/** the lower edge of the rib cage, from the breastbone out to where the 10th rib takes over */
+const COSTAL_MARGIN: Cm[] = [[1.75, 15.7], [4.5, 18.9], [7.2, 22], [9.6, 24.7], [12.2, 27.2]];
+/** Back ribs 1–12: level of the vertebra each leaves (the notch is level with the disc between T2 and T3) · outer end */
+const BACK_RIBS: [number, Cm][] = [
+  [-3.5, [6.8, -2]], [-1.17, [9.8, 2.1]], [1.17, [11.9, 4.9]], [3.5, [13.2, 7.7]], [5.83, [14, 10.5]], [8.16, [14.2, 13.3]],
+  [10.5, [14.2, 16.2]], [12.8, [14.2, 19]], [15.15, [14.1, 21.8]], [17.5, [13.8, 24.6]], [19.8, [11.5, 25.6]], [22.1, [8, 26.3]],
+];
+/** Tips of the spinous processes, C7 to L5, cm below the notch; the four landmarks used in the text are drawn larger */
+const SPINOUS: number[] = [-4.6, -2.5, -0.3, 2, 4.5, 7, 9.5, 12, 14.3, 16.5, 18.6, 20.7, 22.8, 25.5, 28.8, 32.1, 35.4, 38.5];
+const SPINOUS_LANDMARKS = [0, 3, 7, 10]; // C7, T3, T7, T10
+/** Shoulder blade, arms by the sides: upper corner · root of its spine · lower tip (level with T7) · shoulder socket · upper edge */
+const SCAPULA: Cm[] = [[6.6, -0.6], [6, 2.2], [7.6, 12], [14.8, 3.6], [14.9, 1.2], [12, -0.5]];
+/** the spine of the shoulder blade runs from its root out to the acromion at the point of the shoulder */
+const ACROMION: Cm = [18.6, -1.3];
+
+const LOBE_STYLE: Record<'upper' | 'middle' | 'lower', { color: string; label: string }> = {
+  upper: { color: '#38bdf8', label: 'Upper lobe' },
+  middle: { color: '#fbbf24', label: 'Right middle lobe' },
+  lower: { color: '#a78bfa', label: 'Lower lobe' },
+};
+const lobeKind = (lobe: LobeId) => (lobe.indexOf('upper') > 0 ? 'upper' : lobe.indexOf('middle') > 0 ? 'middle' : 'lower');
 
 function Torso({ view }: { view: ChestView }) {
-  const ribs: number[] = [0, 1, 2, 3, 4, 5, 6];
   return (
     <svg viewBox="0 0 300 360" className="absolute inset-0 w-full h-full" aria-hidden focusable="false">
       <path d={OUTLINE} fill="#1e293b" stroke="#64748b" strokeWidth="2" strokeLinejoin="round" />
-      {/* the ribs, only suggested */}
-      {ribs.map((i) => {
-        const y = 92 + i * 21;
-        return (
-          <g key={i} stroke="#475569" strokeWidth="1.5" fill="none" strokeLinecap="round">
-            <path d={`M146 ${y} Q112 ${y - 7} ${80 - i} ${y + 15}`} />
-            <path d={`M154 ${y} Q188 ${y - 7} ${220 + i} ${y + 15}`} />
-          </g>
-        );
+      {/* the lobes, as they lie under the chest wall in quiet breathing */}
+      {lobesOf(view).map((l) => {
+        const color = LOBE_STYLE[lobeKind(l.lobe)].color;
+        return <polygon key={l.lobe} points={l.outline.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} fill={color} fillOpacity={0.2} stroke={color} strokeOpacity={0.85} strokeWidth="1.2" strokeLinejoin="round" />;
       })}
       {view === 'anterior' ? (
-        <g stroke="#64748b" strokeWidth="2" fill="none" strokeLinecap="round">
-          {/* collar bones, breastbone and the lower edge of the ribs */}
-          <path d="M146 74 Q120 64 92 70" />
-          <path d="M154 74 Q180 64 208 70" />
-          <path d="M150 76 L150 214" strokeWidth="5" stroke="#475569" />
-          <path d="M146 222 Q118 232 86 276" />
-          <path d="M154 222 Q182 232 214 276" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="#64748b" strokeWidth="1.4" opacity="0.75">
+            {BODY_SIDES.map((side) => FRONT_RIBS.map((r, i) => <path key={side + i} d={arc(view, side, r[0], r[1], r[2])} />))}
+          </g>
+          <g stroke="#64748b" strokeWidth="2">
+            {/* the lower edge of the ribs, the collar bones and the breastbone with its angle at the 2nd rib */}
+            {BODY_SIDES.map((side) => <path key={side} d={curve(view, side, COSTAL_MARGIN)} />)}
+            {BODY_SIDES.map((side) => <path key={side} d={arc(view, side, [2, 0.4], [9.6, -0.3], [18.2, -1.5])} strokeWidth="3" />)}
+            <path d="M130.8 58.5 Q150 65 169.2 58.5 L162.6 95 L164 150 L162.6 172.7 L150 189 L137.4 172.7 L136 150 L137.4 95 Z" fill="#334155" fillOpacity="0.85" strokeWidth="1.5" />
+            <path d="M137.4 95 H162.6 M137.4 172.7 H162.6" strokeWidth="1.2" />
+          </g>
         </g>
       ) : (
-        <g stroke="#64748b" strokeWidth="2" fill="none" strokeLinejoin="round">
-          {/* the spine and the shoulder blades */}
-          <path d="M150 14 L150 332" strokeWidth="4" strokeDasharray="5 5" stroke="#475569" />
-          <path d="M76 104 Q94 100 112 108 L106 164 Q86 156 76 104 Z" fill="#273449" />
-          <path d="M224 104 Q206 100 188 108 L194 164 Q214 156 224 104 Z" fill="#273449" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="#64748b" strokeWidth="1.4" opacity="0.75">
+            {BODY_SIDES.map((side) => BACK_RIBS.map((r, i) => {
+              const from: Cm = [1.5, r[0]];
+              return <path key={side + i} d={`M${at(view, side, from)} Q${at(view, side, [0.6 * r[1][0], r[0] + 0.3 * (r[1][1] - r[0])])} ${at(view, side, r[1])}`} />;
+            }))}
+          </g>
+          {/* the shoulder blades (arms by the sides: tip level with the 7th thoracic spine) and the spinous processes */}
+          <g stroke="#64748b" strokeWidth="1.6">
+            {BODY_SIDES.map((side) => (
+              <g key={side}>
+                <path d={`M${SCAPULA.map((p) => at(view, side, p)).join(' L')} Z`} fill="#334155" fillOpacity="0.45" />
+                <path d={`M${at(view, side, SCAPULA[1])} L${at(view, side, ACROMION)}`} strokeWidth="2.6" />
+              </g>
+            ))}
+          </g>
+          <g stroke="none">
+            {SPINOUS.map((y, i) => {
+              const big = SPINOUS_LANDMARKS.indexOf(i) >= 0;
+              return <circle key={y} cx="150" cy={(58 + 7.4 * y).toFixed(1)} r={big ? 3.2 : 2} fill={big ? '#cbd5e1' : '#64748b'} />;
+            })}
+          </g>
         </g>
       )}
     </svg>
@@ -472,6 +543,20 @@ function Chest({ graph, playing, audioOk, play, stop }: Player) {
               );
             })}
           </div>
+          <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-slate-300" aria-label="Colors of the lung lobes on the diagram">
+            {(view === 'anterior' ? (['upper', 'middle', 'lower'] as const) : (['upper', 'lower'] as const)).map((k) => (
+              <li key={k} className="flex items-center gap-1.5">
+                <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm border" style={{ backgroundColor: `${LOBE_STYLE[k].color}55`, borderColor: LOBE_STYLE[k].color }} />
+                {LOBE_STYLE[k].label}
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] leading-snug text-slate-400">
+            {view === 'anterior'
+              ? 'From the front the upper lobes fill most of the chest. The right middle lobe lies between the 4th and 6th ribs; on the left that place is the lingula of the upper lobe. The lower lobes reach the front only at the outer base.'
+              : 'From the back the lower lobes fill the chest from about the 3rd thoracic spine (the oblique fissure) down to the 10th; only the tops of the upper lobes show, and the middle lobe cannot be heard here. Larger dots on the spine: C7, T3, T7 (level with the tips of the shoulder blades) and T10.'}
+            {' '}Schematic of the usual surface markings in quiet breathing: they vary with build and move down with a deep breath.
+          </p>
         </div>
 
         <div className="space-y-3 min-w-0">
@@ -481,7 +566,7 @@ function Chest({ graph, playing, audioOk, play, stop }: Player) {
                 <h3 className="text-sm font-semibold text-white">
                   {playing === `site:${site.id}` ? 'Listening at' : 'Last listened at'} the {site.name}
                 </h3>
-                <p className="text-xs text-slate-400">Breathing {scenario.rate} times a minute.</p>
+                <p className="text-xs text-slate-400">Under the stethoscope: {site.under}. Breathing {scenario.rate} times a minute.</p>
                 {open && <p className="text-[13px] text-slate-200"><b>Heard here:</b> {findingText(scenario.sites[site.id])}.</p>}
                 {showDiagram ? (
                   <>

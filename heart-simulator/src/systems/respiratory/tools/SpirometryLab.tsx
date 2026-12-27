@@ -20,6 +20,8 @@ const GRID = '#1e293b';
 const AXIS = '#475569';
 const INK = '#cbd5e1';
 const MUTED = '#94a3b8';
+/** a dark edge round chart labels, so a curve passing behind one never runs through the letters */
+const HALO = { stroke: '#020617', strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
 interface Series { id: string; label: string; color: string; dash?: string; width: number; curve: SpiroCurve }
 
@@ -115,14 +117,14 @@ function FlowVolumeChart({ series, describedBy, readout = true }: { series: Seri
       <Plot w={360} h={300} xMin={0} xMax={xMax} yMin={yMin} yMax={yMax} xStep={1} yStep={2} xLabel="Volume exhaled (L)" yLabel="Flow (L/s)" describedBy={describedBy} title="Flow–volume loop" onHover={setHover}>
         {(sx, sy) => (
           <>
-            <text x={sx(xMax) - 2} y={sy(yMax) + 10} textAnchor="end" fontSize={10} fill={MUTED}>breathing out ↑</text>
-            <text x={sx(xMax) - 2} y={sy(yMin) - 4} textAnchor="end" fontSize={10} fill={MUTED}>breathing in ↓</text>
             {series.map((s) => (
               <g key={s.id} fill="none" stroke={s.color} strokeWidth={s.width} strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round">
                 <path d={path(s.curve.expVolume, s.curve.expFlow, sx, sy)} />
                 <path d={path(s.curve.inspVolume, s.curve.inspFlow, sx, sy)} />
               </g>
             ))}
+            <text x={sx(xMax) - 2} y={sy(yMax) + 10} textAnchor="end" fontSize={10} fill={MUTED} {...HALO}>breathing out ↑</text>
+            <text x={sx(xMax) - 2} y={sy(yMin) - 4} textAnchor="end" fontSize={10} fill={MUTED} {...HALO}>breathing in ↓</text>
             {hover !== null && hv && (hv.exp !== null || hv.insp !== null) && (
               <g>
                 <line x1={sx(hover)} x2={sx(hover)} y1={sy(yMax)} y2={sy(yMin)} stroke={AXIS} strokeWidth={1} strokeDasharray="2 2" />
@@ -162,14 +164,14 @@ function VolumeTimeChart({ series, marked, describedBy }: { series: Series[]; ma
             ))}
             {/* FVC: the final volume */}
             <line x1={sx(0)} x2={sx(xMax)} y1={sy(m.fvc)} y2={sy(m.fvc)} stroke={INK} strokeWidth={1} strokeDasharray="1 3" />
-            <text x={sx(xMax) - 3} y={sy(m.fvc) - 4} textAnchor="end" fontSize={10} fill={INK}>FVC {m.fvc.toFixed(2)} L</text>
+            <text x={sx(xMax) - 3} y={sy(m.fvc) - 4} textAnchor="end" fontSize={10} fill={INK} {...HALO}>FVC {m.fvc.toFixed(2)} L</text>
             {/* FEV1: the volume at one second */}
             {m.fet >= 1 && (
               <g>
                 <line x1={sx(1)} x2={sx(1)} y1={sy(0)} y2={sy(m.fev1)} stroke={INK} strokeWidth={1} strokeDasharray="1 3" />
                 <line x1={sx(0)} x2={sx(1)} y1={sy(m.fev1)} y2={sy(m.fev1)} stroke={INK} strokeWidth={1} strokeDasharray="1 3" />
                 <circle cx={sx(1)} cy={sy(m.fev1)} r={4} fill={C_MEASURED} stroke="#020617" strokeWidth={2} />
-                <text x={sx(1) + 7} y={sy(m.fev1) + 12} fontSize={10} fill={INK}>FEV1 {m.fev1.toFixed(2)} L at 1 s</text>
+                <text x={sx(1) + 7} y={sy(m.fev1) + 12} fontSize={10} fill={INK} {...HALO}>FEV1 {m.fev1.toFixed(2)} L at 1 s</text>
               </g>
             )}
             {hover !== null && hv !== null && (

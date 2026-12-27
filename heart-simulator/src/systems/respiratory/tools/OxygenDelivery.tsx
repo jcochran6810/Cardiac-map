@@ -16,120 +16,208 @@ const pct = (f: number) => `${Math.round(f * 100)}%`;
 const C_OXYGEN = '#0ea5e9';
 const C_AIR = '#64748b';
 
-/** Schematic line drawings (original, drawn for this page): a face from the front with the device on it, labelled */
-function DeviceDrawing({ id, title }: { id: OxygenDeviceId; title: string }) {
-  const stroke = '#cbd5e1', accent = '#38bdf8', label = '#94a3b8';
-  const face = (
+/**
+ * Schematic line drawings (original, drawn for this page): a head and shoulders from the front with the device on it.
+ * The picker shows the bare drawing; the facts panel shows the same drawing with its defining parts labelled
+ * (`labels`), at a size where the words can be read on a phone. Parts are drawn in the order the gas meets them;
+ * proportions are schematic. Venturi valves are left one color: valve colors differ between manufacturers.
+ */
+type DeviceTag = { lines: string[]; y: number; to: [number, number] };
+
+function DeviceDrawing({ id, title, labels = false }: { id: OxygenDeviceId; title: string; labels?: boolean }) {
+  const stroke = '#cbd5e1', accent = '#38bdf8', label = '#94a3b8', dark = '#0c4a6e';
+  // arrows for room air, in a color of their own so they are not read as part of the patient or the device
+  const air = '#fcd34d';
+  const body = (
     <g fill="none" stroke={stroke} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-      <ellipse cx="50" cy="50" rx="24" ry="30" />
-      <path d="M40 42h6M54 42h6" />
-      <path d="M50 46v9l-3 2" />
-      <path d="M43 66q7 4 14 0" />
+      <path d="M46.5 74v12q0 8 -10 12l-20 7M65.5 74v12q0 8 10 12l20 7" opacity={0.55} />
+      <ellipse cx="56" cy="46" rx="24" ry="30" />
+      <path d="M32.4 41q-4.5 1 -3.8 6.5q0.8 4.5 4.4 4M79.6 41q4.5 1 3.8 6.5q-0.8 4.5 -4.4 4" />
+      <path d="M45 38h7M60 38h7" />
+      <path d="M56 41v9M52 52.5q4 3 8 0" />
+      <path d="M49 63q7 4 14 0" />
     </g>
   );
-  const text = (x: number, y: number, t: string) => <text x={x} y={y} fontSize={8.5} fill={label}>{t}</text>;
-  const lead = (d: string) => <path d={d} fill="none" stroke={label} strokeWidth={0.75} />;
+  // a mask over the nose and mouth, lightly tinted so the face shows through it
+  const mask = <path d="M56 40q17 4 16 20q-2 13 -16 13q-14 0 -16 -13q-1 -16 16 -20z" fill={accent} fillOpacity={0.1} />;
+  const strap = <path d="M40.5 56L33 51M71.5 56L79 51" strokeWidth={1.2} />;
+  // narrow oxygen tubing running off to the supply, from a point under the chin
+  const supply = (from: string) => <path d={`${from}q0 22 30 22h46`} strokeWidth={1.5} />;
+  const line = { fill: 'none', stroke: accent, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const oxygenTubing: DeviceTag = { lines: ['oxygen tubing'], y: 129, to: [135, 126] };
   let device: React.ReactNode = null;
+  let tags: DeviceTag[] = [];
   switch (id) {
     case 'nasal-cannula':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinecap="round">
-          <path d="M24 50q10 10 23 8M76 50q-10 10 -23 8" /><path d="M47 58v-3M53 58v-3" /><path d="M47 58h6" />
-          <path d="M26 54q-4 22 24 40" strokeWidth={1.5} /><path d="M74 54q4 22 -24 40" strokeWidth={1.5} />
+      device = (
+        <g {...line}>
+          <path d="M53.5 56.5v-3M58.5 56.5v-3M49 57h14" />
+          <path d="M49 57q-9 1 -16 -9M63 57q9 1 16 -9" strokeWidth={1.5} />
+          <path d="M32.5 50q-2 20 19 34M79.5 50q2 20 -19 34" strokeWidth={1.5} />
+          <rect x="51" y="83" width="10" height="5" rx="2" fill={dark} strokeWidth={1.5} />
+          {supply('M56 88v16')}
         </g>
-        {lead('M54 57L92 40')}{text(94, 42, 'two prongs')}
-        {lead('M66 86L92 86')}{text(94, 89, 'oxygen tubing')}
-      </>);
+      );
+      tags = [
+        { lines: ['two soft prongs in the', 'nostrils'], y: 26, to: [60, 54] },
+        { lines: ['tubing over both ears'], y: 54, to: [81, 50] },
+        { lines: ['slide under the chin'], y: 88, to: [62, 86] },
+        oxygenTubing,
+      ];
       break;
     case 'simple-mask':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 44q16 4 15 20q-2 12 -15 12q-13 0 -15 -12q-1 -16 15 -20z" />
-          <path d="M50 76v18" strokeWidth={1.5} />
+      device = (
+        <g {...line}>
+          {mask}{strap}
+          <rect x="53" y="72" width="6" height="5" rx="1" fill={dark} strokeWidth={1.5} />
+          {supply('M56 77v27')}
+          <g fill={accent} stroke="none"><circle cx="45.5" cy="59" r="1.4" /><circle cx="45.5" cy="64" r="1.4" /><circle cx="66.5" cy="59" r="1.4" /><circle cx="66.5" cy="64" r="1.4" /></g>
         </g>
-        <g fill={accent}><circle cx="40" cy="62" r="1.6" /><circle cx="60" cy="62" r="1.6" /></g>
-        {lead('M61 62L92 48')}{text(94, 50, 'side holes:')}{text(94, 60, 'air in, breath out')}
-        {lead('M51 90L92 90')}{text(94, 93, 'oxygen in')}
-      </>);
+      );
+      tags = [
+        { lines: ['elastic strap'], y: 30, to: [78, 51] },
+        { lines: ['side holes: breath out,', 'room air in'], y: 60, to: [68.5, 61.5] },
+        oxygenTubing,
+      ];
       break;
     case 'venturi-mask':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 44q16 4 15 20q-2 12 -15 12q-13 0 -15 -12q-1 -16 15 -20z" />
-          <path d="M46 76v8h8v-8" strokeWidth={1.5} />
-          <rect x="43" y="84" width="14" height="10" rx="2" fill="#0c4a6e" />
-          <path d="M50 94v10" strokeWidth={1.5} />
+      device = (
+        <g {...line}>
+          {mask}{strap}
+          <g fill={accent} stroke="none"><circle cx="45.5" cy="61" r="1.8" /><circle cx="66.5" cy="61" r="1.8" /></g>
+          {supply('M56 104v0')}
+          <path d="M52 73v13M60 73v13M52 77h8M52 81.5h8" strokeWidth={1.2} />
+          <rect x="47" y="86" width="18" height="20" rx="2" fill={dark} />
+          {/* the openings in the valve wall, the air they let in, and the narrow jet the oxygen is forced through */}
+          <path d="M47 92v8M65 92v8" stroke="#020617" strokeWidth={2.6} strokeLinecap="butt" />
+          <path d="M53 105.5L56 96L59 105.5z" fill={accent} strokeWidth={1} />
+          <g stroke={air} strokeWidth={1.4}><path d="M29 96h14M39.5 93l3.5 3l-3.5 3" /><path d="M83 96h-14M72.5 93l-3.5 3l3.5 3" /></g>
         </g>
-        <path d="M34 89h8M58 89h8" stroke={stroke} strokeWidth={1} strokeDasharray="2 2" />
-        {lead('M58 86L92 70')}{text(94, 72, 'color-coded valve')}
-        {lead('M66 89L92 89')}{text(94, 92, 'room air drawn in')}
-        {text(94, 104, 'oxygen jet')}{lead('M51 101L92 101')}
-      </>);
+      );
+      tags = [
+        { lines: ['color-coded valve:', 'each gives one fraction'], y: 58, to: [66, 88] },
+        { lines: ['room air drawn in through', 'fixed openings'], y: 86, to: [83, 95.5] },
+        { lines: ['narrow oxygen jet'], y: 112, to: [59, 101] },
+        oxygenTubing,
+      ];
       break;
     case 'non-rebreather':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 44q16 4 15 20q-2 12 -15 12q-13 0 -15 -12q-1 -16 15 -20z" />
-          <path d="M44 78q-8 10 -3 24q9 6 18 0q5 -14 -3 -24z" fill="#0c4a6e" />
+      device = (
+        <g {...line}>
+          {mask}{strap}
+          <path d="M52 81q-10 8 -8 26q1 12 12 12q11 0 12 -12q2 -18 -8 -26z" fill={dark} />
+          <rect x="52" y="73" width="8" height="8" rx="1" fill={dark} strokeWidth={1.5} />
+          <path d="M60 79h4q8 0 8 10v22q0 15 16 15h44" strokeWidth={1.5} />
+          {/* one-way valves: a disc between the bag and the mask, and a flap over each side port */}
+          <path d="M53 77h6" stroke={stroke} strokeWidth={2} />
+          <g fill={stroke} stroke={accent} strokeWidth={1}><circle cx="45.5" cy="61" r="2.8" /><circle cx="66.5" cy="61" r="2.8" /></g>
         </g>
-        <g fill={stroke}><rect x="37" y="60" width="5" height="4" rx="1" /><rect x="58" y="60" width="5" height="4" rx="1" /></g>
-        {lead('M63 62L92 48')}{text(94, 50, 'one-way valves')}
-        {lead('M59 92L92 86')}{text(94, 88, 'reservoir bag:')}{text(94, 98, 'must stay inflated')}
-      </>);
+      );
+      tags = [
+        { lines: ['one-way flaps on the', 'side ports'], y: 40, to: [69.5, 60] },
+        { lines: ['one-way valve between', 'bag and mask'], y: 68, to: [60.5, 77] },
+        { lines: ['reservoir bag: must stay', 'inflated'], y: 96, to: [68, 104] },
+        oxygenTubing,
+      ];
       break;
     case 'high-flow-nasal':
-      device = (<>
-        <g fill="none" stroke={accent} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M26 52q12 8 21 6M74 52q-12 8 -21 6" strokeWidth={3.5} /><path d="M46 58v-4M54 58v-4" strokeWidth={3.5} /><path d="M46 58h8" strokeWidth={3.5} />
-          <path d="M74 54q6 24 -10 40" strokeWidth={3.5} />
-          <rect x="44" y="92" width="26" height="14" rx="2" strokeWidth={1.5} fill="#0c4a6e" />
+      device = (
+        <g {...line}>
+          <path d="M48 57q-8 0 -15 -8M64 57q8 0 15 -8" strokeWidth={1.3} />
+          <path d="M53.2 57v-3.5M58.8 57v-3.5M48 57.5h16" strokeWidth={3.6} />
+          <path d="M64 58q14 4 14 22q0 20 21 22" strokeWidth={4} />
+          <rect x="98" y="96" width="38" height="32" rx="3" fill={dark} strokeWidth={1.5} />
+          <rect x="103" y="101" width="15" height="8" rx="1" strokeWidth={1} />
+          <path d="M124 105h7M124 109h7" strokeWidth={1} />
+          <path d="M103 122v-6q0 -3 3 -3h8q3 0 3 3v6z" strokeWidth={1} />
         </g>
-        {lead('M55 56L92 40')}{text(94, 42, 'wide prongs')}
-        {lead('M77 74L92 68')}{text(94, 70, 'warmed, humid gas')}
-        {lead('M70 99L92 99')}{text(94, 102, 'blender + humidifier')}
-      </>);
+      );
+      tags = [
+        { lines: ['wide soft prongs'], y: 34, to: [61, 54.5] },
+        { lines: ['wide heated tube'], y: 70, to: [80.5, 78] },
+        { lines: ['machine: blends air and', 'oxygen, warms, humidifies'], y: 104, to: [137, 104] },
+      ];
       break;
     case 'bag-valve-mask':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 44q16 4 15 20q-2 12 -15 12q-13 0 -15 -12q-1 -16 15 -20z" />
-          <path d="M64 62h8" />
-          <ellipse cx="88" cy="62" rx="16" ry="10" fill="#0c4a6e" />
-          <path d="M104 62h6" /><path d="M110 54q14 8 0 16z" strokeWidth={1.5} />
+      device = (
+        <g {...line}>
+          {mask}
+          <path d="M72 58h5" />
+          <rect x="77" y="53" width="8" height="10" rx="1.5" fill={dark} strokeWidth={1.5} />
+          <ellipse cx="103" cy="58" rx="17" ry="11.5" fill={dark} />
+          <path d="M97 48q-3 10 0 20M109 48q3 10 0 20" strokeWidth={1} opacity={0.7} />
+          <rect x="120" y="54" width="4" height="8" rx="1" fill={dark} strokeWidth={1.5} />
+          <path d="M124 53q14 -3 14 5q0 8 -14 5z" fill={dark} strokeWidth={1.5} />
+          <path d="M122 62v12q0 12 12 12h5" strokeWidth={1.5} />
         </g>
-        {text(80, 40, 'self-inflating bag')}{lead('M92 43L90 52')}
-        {text(104, 84, 'reservoir')}{lead('M116 68L116 76')}
-        {text(72, 98, 'mask sealed by hand')}{lead('M60 74L74 90')}
-      </>);
+      );
+      tags = [
+        { lines: ['one-way valve'], y: 18, to: [81, 52] },
+        { lines: ['self-inflating bag'], y: 36, to: [108, 47.5] },
+        { lines: ['oxygen reservoir'], y: 60, to: [139, 57] },
+        { lines: ['oxygen in'], y: 89, to: [140, 86] },
+        { lines: ['mask sealed on the face', 'by hand'], y: 112, to: [65, 72] },
+      ];
       break;
     case 'cpap-niv':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 42q18 4 17 22q-2 14 -17 14q-15 0 -17 -14q-1 -18 17 -22z" />
-          <path d="M33 54L26 46M67 54L74 46M34 70L27 76M66 70L73 76" strokeWidth={1.5} />
-          <path d="M50 78q0 16 34 16" strokeWidth={3} />
-          <rect x="84" y="84" width="30" height="18" rx="2" strokeWidth={1.5} fill="#0c4a6e" />
+      device = (
+        <g {...line}>
+          <path d="M56 37q20 4 19 24q-2 15 -19 15q-17 0 -19 -15q-1 -20 19 -24z" fill={accent} fillOpacity={0.1} />
+          <path d="M56 42q15 3 14.5 18.5q-1.5 11 -14.5 11q-13 0 -14.5 -11q-0.5 -15.5 14.5 -18.5z" strokeWidth={1} opacity={0.7} />
+          <path d="M38.5 50L31 44M73.5 50L81 44M39.5 67L31.5 72M72.5 67L80.5 72" strokeWidth={1.6} />
+          <path d="M56 64v18q0 28 26 28h16" strokeWidth={3.6} />
+          <circle cx="56" cy="61" r="4" fill={dark} strokeWidth={1.5} />
+          <rect x="98" y="96" width="38" height="30" rx="3" fill={dark} strokeWidth={1.5} />
+          <rect x="103" y="101" width="16" height="8" rx="1" strokeWidth={1} />
+          <circle cx="128" cy="105" r="3.5" strokeWidth={1} />
         </g>
-        {lead('M72 47L92 40')}{text(94, 42, 'straps: tight seal')}
-        {text(86, 78, 'pressure machine')}
-      </>);
+      );
+      tags = [
+        { lines: ['straps: tight seal'], y: 30, to: [82, 44] },
+        { lines: ['tight-fitting mask'], y: 56, to: [76, 58] },
+        { lines: ['wide tubing'], y: 82, to: [62, 96] },
+        { lines: ['machine: sets the pressure'], y: 108, to: [137, 105] },
+      ];
       break;
     case 'invasive-ventilation':
-      device = (<>
-        <g fill="none" stroke={accent} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M50 68v-6" strokeWidth={3} /><path d="M50 68q2 22 34 22" strokeWidth={3} />
-          <rect x="84" y="78" width="32" height="24" rx="2" strokeWidth={1.5} fill="#0c4a6e" />
-          <path d="M89 92h5l3 -8l4 14l3 -6h7" strokeWidth={1.2} />
+      device = (
+        <g {...line}>
+          {/* seen through the neck: the windpipe, the vocal cords across its top and its division into two */}
+          <g stroke={stroke} strokeWidth={1.2} opacity={0.8}>
+            <path d="M51 84v38l-13 13M61 84v38l13 13M48 137l8 -9l8 9" />
+            <path d="M51 86.5h3.4M57.6 86.5h3.4" strokeWidth={1.6} />
+          </g>
+          <path d="M56 64v52" strokeWidth={3} strokeDasharray="3 2.5" strokeLinecap="butt" />
+          <ellipse cx="56" cy="102" rx="5" ry="4.2" fill={accent} fillOpacity={0.35} strokeWidth={1.2} />
+          <path d="M56 64q1 -7 9 -7h12" strokeWidth={3} />
+          <path d="M77 57q11 -6 23 -3M77 57q10 6 23 9" strokeWidth={2.2} />
+          <rect x="100" y="42" width="36" height="34" rx="3" fill={dark} strokeWidth={1.5} />
+          <path d="M105 58h5l3 -8l4 14l3 -6h10" strokeWidth={1.2} />
         </g>
-        {lead('M52 64L92 50')}{text(94, 52, 'tube in the trachea')}
-        {text(88, 72, 'ventilator')}
-      </>);
+      );
+      tags = [
+        { lines: ['ventilator and its circuit'], y: 26, to: [128, 41] },
+        { lines: ['tube passes between the', 'vocal cords'], y: 84, to: [62.5, 86.5] },
+        { lines: ['inflated cuff seals the', 'trachea'], y: 106, to: [62, 103] },
+        { lines: ['tip above the point where', 'the airway divides'], y: 128, to: [58.5, 116] },
+      ];
       break;
   }
+  const parts = tags.map((t) => t.lines.join(' ')).join('; ');
   return (
-    <svg viewBox="0 0 190 112" className="w-full h-auto" role="img" aria-label={`Schematic drawing: ${title}`}>
-      {face}
+    <svg
+      viewBox={labels ? '0 0 290 144' : '0 0 140 144'} role="img"
+      aria-label={labels ? `Schematic drawing: ${title}. Labelled parts: ${parts}.` : `Schematic drawing: ${title}`}
+      className={labels ? 'h-auto w-full' : 'mx-auto block h-32 w-32 md:h-36 md:w-36'}
+    >
+      {body}
       {device}
+      {labels && tags.map((t) => (
+        <g key={t.lines[0]}>
+          <path d={`M146 ${t.y - 3}L${t.to[0]} ${t.to[1]}`} fill="none" stroke={label} strokeWidth={0.75} />
+          {t.lines.map((s, i) => <text key={s} x={150} y={t.y + i * 10.5} fontSize={9.5} fill={label}>{s}</text>)}
+        </g>
+      ))}
     </svg>
   );
 }
@@ -223,7 +311,7 @@ function Facts({ device }: { device: OxygenDevice }) {
         <h2 className="text-base font-semibold text-white">{device.title}</h2>
         <span className="text-sm"><NodeLink id={device.linkId} graph={graph}>Open the full page</NodeLink></span>
       </div>
-      <div className="mx-auto w-full max-w-sm md:hidden"><DeviceDrawing id={device.id} title={device.title} /></div>
+      <div className="mx-auto w-full max-w-md"><DeviceDrawing id={device.id} title={device.title} labels /></div>
       {block('How it works', device.howItWorks)}
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-2">

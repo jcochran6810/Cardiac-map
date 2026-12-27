@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACOUSTICS, LUNG_SOUNDS, LUNG_SOUND_IDS, QUIZ_LENGTH, QUIZ_SOUNDS, SCENARIOS, SITES, SITE_IDS,
-  audible, breathSchedule, breathTiming, buildQuiz, describeSchedule, findingText, partnerOf, positionInPhase, reviewExam,
+  ACOUSTICS, CHEST_DIAGRAM, LOBES, LOBE_NAMES, LUNG_SOUNDS, LUNG_SOUND_IDS, QUIZ_LENGTH, QUIZ_SOUNDS, SCENARIOS, SITES, SITE_IDS,
+  audible, breathSchedule, breathTiming, buildQuiz, chestPoint, describeSchedule, findingText, lobeAt, lobesOf, partnerOf, positionInPhase, reviewExam,
   siteSchedule, sitesOf, typicalIE,
   type LungSoundId, type SoundEvent,
 } from '@/systems/respiratory/lib/lungSounds';
@@ -287,6 +287,88 @@ describe('auscultation sites', () => {
       if (a.id >= b.id || a.view !== b.view) continue;
       expect(Math.hypot((a.x - b.x) * 300, (a.y - b.y) * 360)).toBeGreaterThanOrEqual(48);
     }
+  });
+
+  it('the lobes are outlined by the standard surface markings: middle lobe only at the front right, lower lobes mainly at the back', () => {
+    const lobesIn = (view: 'anterior' | 'posterior') => lobesOf(view).map((l) => l.lobe).sort();
+    expect(lobesIn('anterior')).toEqual(['left-lower', 'left-upper', 'right-lower', 'right-middle', 'right-upper']);
+    expect(lobesIn('posterior')).toEqual(['left-lower', 'left-upper', 'right-lower', 'right-upper']);
+    // the diagram has one scale in both directions, so distances on it are true
+    const [x0, y0] = chestPoint('anterior', 'right', 0, 0);
+    const [x1, y1] = chestPoint('anterior', 'right', 10, 10);
+    expect(x0 - x1).toBeCloseTo(y1 - y0, 9);
+    expect(x0 - x1).toBeCloseTo(10 * CHEST_DIAGRAM.unitsPerCm, 9);
+    const front = (side: 'right' | 'left', out: number, down: number) => { const [x, y] = chestPoint('anterior', side, out, down); return lobeAt('anterior', x, y); };
+    const back = (side: 'right' | 'left', out: number, down: number) => { const [x, y] = chestPoint('posterior', side, out, down); return lobeAt('posterior', x, y); };
+    // midclavicular line (9 cm out): upper lobe above the 4th costal cartilage (10 cm below the notch), then on the
+    // right the middle lobe down to the 6th rib (17 cm), on the left still the upper lobe (lingula); no lung below that
+    expect(front('right', 9, 6)).toBe('right-upper');
+    expect(front('right', 9, 13)).toBe('right-middle');
+    expect(front('left', 9, 6)).toBe('left-upper');
+    expect(front('left', 9, 13)).toBe('left-upper');
+    expect(front('right', 9, 18)).toBeNull();
+    expect(front('left', 9, 18)).toBeNull();
+    // the apex rises above the collar bone; the left lung leaves a notch for the heart beside the breastbone
+    expect(front('right', 3.6, -2)).toBe('right-upper');
+    expect(front('right', 2.5, 13)).toBe('right-middle');
+    expect(front('left', 2.5, 13)).toBeNull();
+    // the lower lobes reach the front only at the outer base, down to the 8th rib at the side (19 cm)
+    expect(front('right', 12.5, 16)).toBe('right-lower');
+    expect(front('left', 12.5, 16)).toBe('left-lower');
+    expect(front('right', 12.5, 20)).toBeNull();
+    // from the back: upper lobe only above the oblique fissure, which starts beside the 3rd thoracic spine (2 cm);
+    // lower lobe from there to the 10th thoracic spine (18.5 cm)
+    for (const side of ['right', 'left'] as const) {
+      expect(back(side, 3, 0)).toBe(`${side}-upper`);
+      expect(back(side, 3, 6)).toBe(`${side}-lower`);
+      expect(back(side, 3, 17.5)).toBe(`${side}-lower`);
+      expect(back(side, 3, 20)).toBeNull();
+      // out at the side the fissure has come down to the 5th rib (10.5 cm): still upper lobe just above it
+      expect(back(side, 11, 7.5)).toBe(`${side}-upper`);
+      expect(back(side, 12, 12)).toBe(`${side}-lower`);
+    }
+    // the lower lobes show far more of themselves at the back than at the front, the upper lobes more at the front
+    const area = (o: [number, number][]) => Math.abs(o.reduce((sum, p, i) => sum + p[0] * o[(i + 1) % o.length][1] - o[(i + 1) % o.length][0] * p[1], 0)) / 2;
+    const areaOf = (view: 'anterior' | 'posterior', lobe: string) => area(LOBES.filter((l) => l.view === view && l.lobe === lobe)[0].outline);
+    expect(areaOf('posterior', 'right-lower')).toBeGreaterThan(3 * areaOf('anterior', 'right-lower'));
+    expect(areaOf('anterior', 'right-upper')).toBeGreaterThan(1.5 * areaOf('posterior', 'right-upper'));
+    // every outline stays on the diagram and on its own side of the midline
+    for (const l of LOBES) for (const [x, y] of l.outline) {
+      expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(CHEST_DIAGRAM.width);
+      expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(CHEST_DIAGRAM.height);
+      const viewerLeft = l.view === 'anterior' ? l.lobe.startsWith('right') : l.lobe.startsWith('left');
+      expect(x < CHEST_DIAGRAM.notchX).toBe(viewerLeft);
+    }
+  });
+
+  it('each site lies over the lobe it names, at least 1.5 cm inside its outline', () => {
+    const k = CHEST_DIAGRAM.unitsPerCm;
+    for (const s of SITES) {
+      const x = s.x * CHEST_DIAGRAM.width;
+      const y = s.y * CHEST_DIAGRAM.height;
+      if (s.side === 'midline') {
+        // the trachea: in the midline, above the jugular notch and above both lungs
+        expect(s.under).toBe('trachea');
+        expect(x).toBeCloseTo(CHEST_DIAGRAM.notchX, 9);
+        expect(y).toBeLessThan(CHEST_DIAGRAM.notchY);
+        expect(lobeAt(s.view, x, y)).toBeNull();
+        continue;
+      }
+      const lobe = lobeAt(s.view, x, y);
+      expect(lobe, s.id).not.toBeNull();
+      expect(s.under.startsWith(LOBE_NAMES[lobe!]), `${s.id}: ${s.under} vs ${lobe}`).toBe(true);
+      expect(lobe!.startsWith(s.side), s.id).toBe(true);
+      for (const [dx, dy] of [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) expect(lobeAt(s.view, x + dx * k, y + dy * k), `${s.id} moved ${dx}, ${dy} cm`).toBe(lobe);
+    }
+    const under = (id: string) => SITES.filter((s) => s.id === id)[0].under;
+    // the right middle lobe can be heard at one site only, at the front; the same place on the left is the lingula
+    expect(SITES.filter((s) => /middle lobe/.test(s.under)).map((s) => s.id)).toEqual(['a-rm']);
+    expect(under('a-lm')).toMatch(/^left upper lobe.*lingula/);
+    // at the back the middle and lower zones are both lower lobe; at the front only the lowest, outermost site is
+    for (const id of ['p-lm', 'p-ll', 'a-ll']) expect(under(id)).toBe('left lower lobe');
+    for (const id of ['p-rm', 'p-rl', 'a-rl']) expect(under(id)).toBe('right lower lobe');
+    for (const id of ['a-ru', 'p-ru']) expect(under(id)).toBe('right upper lobe');
+    for (const id of ['a-lu', 'p-lu']) expect(under(id)).toBe('left upper lobe');
   });
 
   it('listed top to bottom, side by side', () => {

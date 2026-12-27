@@ -128,6 +128,9 @@ function scales(b: Buf, k0: number, limit: number): Scales {
 
 interface DrawState { peep: number; limit: number; windowS: number }
 
+/** Ventilator convention, the opposite way up from a spirometry loop: flow INTO the patient is positive (drawn upwards) */
+const FLOW_DIRECTION: [string, string] = ['inspiration ↑', 'expiration ↓'];
+
 function drawWaves(canvas: HTMLCanvasElement, b: Buf, st: DrawState) {
   const { ctx, W, H } = fit(canvas);
   if (W < 60 || H < 90) return;
@@ -165,7 +168,7 @@ function drawWaves(canvas: HTMLCanvasElement, b: Buf, st: DrawState) {
 
   const band = (
     row: number, title: string, color: string, data: Float32Array, lo: number, hi: number,
-    extra?: (Y: (v: number) => number) => void,
+    extra?: (Y: (v: number) => number) => void, direction?: [string, string],
   ) => {
     const y0 = 2 + row * (bandH + gap);
     const y1 = y0 + bandH;
@@ -197,6 +200,12 @@ function drawWaves(canvas: HTMLCanvasElement, b: Buf, st: DrawState) {
     ctx.stroke();
     ctx.font = `600 11px ${FONT}`;
     haloText(ctx, title, left + 4, y0 + 11, color);
+    // which way is which: above the zero line gas is going into the patient, below it gas is coming out
+    if (direction && bandH >= 60) {
+      ctx.font = `10px ${FONT}`;
+      haloText(ctx, direction[0], right - 3 - ctx.measureText(direction[0]).width, y0 + 11, COLORS.text);
+      haloText(ctx, direction[1], right - 3 - ctx.measureText(direction[1]).width, y1 - 5, COLORS.text);
+    }
   };
 
   band(0, 'Pressure (cmH2O)', COLORS.paw, b.paw, sc.pMin, sc.pMax, (Y) => {
@@ -215,7 +224,7 @@ function drawWaves(canvas: HTMLCanvasElement, b: Buf, st: DrawState) {
     }
     ctx.setLineDash([]);
   });
-  band(1, 'Flow (L/min)', COLORS.flow, b.flow, sc.fMin, sc.fMax);
+  band(1, 'Flow (L/min)', COLORS.flow, b.flow, sc.fMin, sc.fMax, undefined, FLOW_DIRECTION);
   band(2, 'Volume (mL)', COLORS.vol, b.vol, sc.vMin, sc.vMax);
 
   // time axis: seconds before now
@@ -248,7 +257,7 @@ function drawLoops(canvas: HTMLCanvasElement, b: Buf) {
 
   const plot = (
     ox: number, oy: number, title: string, xTitle: string, color: string,
-    xs: Float32Array, ys: Float32Array, xLo: number, xHi: number, yLo: number, yHi: number,
+    xs: Float32Array, ys: Float32Array, xLo: number, xHi: number, yLo: number, yHi: number, direction?: [string, string],
   ) => {
     const padL = 38; const padR = 18; const padT = 20; const padB = 28;
     const X = (v: number) => ox + padL + ((v - xLo) / (xHi - xLo)) * (boxW - padL - padR);
@@ -287,10 +296,16 @@ function drawLoops(canvas: HTMLCanvasElement, b: Buf) {
     ctx.beginPath(); ctx.arc(X(xs[last]), Y(ys[last]), 3, 0, Math.PI * 2); ctx.fill();
     ctx.font = `600 11px ${FONT}`;
     haloText(ctx, title, ox + padL, oy + 12, color);
+    // in the corners the loop leaves free: top right (the breath in ends there) and bottom left (the breath out ends there)
+    if (direction) {
+      ctx.font = `10px ${FONT}`;
+      haloText(ctx, direction[0], ox + boxW - padR - 3 - ctx.measureText(direction[0]).width, oy + padT + 11, COLORS.text);
+      haloText(ctx, direction[1], ox + padL + 4, oy + boxH - padB - 5, COLORS.text);
+    }
   };
 
   plot(0, 0, 'Pressure–volume loop · volume (mL)', 'Pressure (cmH2O)', COLORS.paw, b.paw, b.vol, Math.min(0, sc.pMin), sc.pMax, sc.vMin, sc.vMax);
-  plot(sideBySide ? boxW : 0, sideBySide ? 0 : boxH, 'Flow–volume loop · flow (L/min)', 'Volume (mL)', COLORS.flow, b.vol, b.flow, sc.vMin, sc.vMax, sc.fMin, sc.fMax);
+  plot(sideBySide ? boxW : 0, sideBySide ? 0 : boxH, 'Flow–volume loop · flow (L/min)', 'Volume (mL)', COLORS.flow, b.vol, b.flow, sc.vMin, sc.vMax, sc.fMin, sc.fMax, FLOW_DIRECTION);
 }
 
 /* ───────────────────────────── small UI pieces ─────────────────────────────────────────────────────────────────── */
@@ -687,7 +702,8 @@ export default function VentilatorLab() {
       <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_20rem_21rem]">
         {/* ── screen: traces, actions, read-outs ── */}
         <section className="flex min-w-0 flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto" aria-label="Ventilator screen">
-          <div className="relative h-[44vh] min-h-[240px] shrink-0 short:h-[60vh] short:min-h-[200px] lg:h-auto lg:min-h-[280px] lg:flex-1">
+          {/* on a wide screen the traces take the spare height of the row, but never more than fits on the screen at once */}
+          <div className="relative h-[44vh] min-h-[240px] shrink-0 short:h-[60vh] short:min-h-[200px] lg:h-auto lg:max-h-[78vh] lg:min-h-[280px] lg:flex-1">
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" role="img" aria-label={canvasLabel} />
             {frozen && !reduced && <span className="absolute right-2 top-2 rounded border border-amber-400 bg-slate-950/90 px-2 py-0.5 text-[11px] font-semibold text-amber-200">Frozen</span>}
             {reduced && <span className="absolute right-2 top-2 rounded border border-slate-500 bg-slate-950/90 px-2 py-0.5 text-[11px] text-slate-200">Still picture (reduced motion)</span>}

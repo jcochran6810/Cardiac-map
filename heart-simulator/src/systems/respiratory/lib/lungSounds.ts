@@ -528,6 +528,8 @@ export interface AuscultationSite {
   /** 0 neck · 1 upper · 2 middle · 3 lower: the order to listen in, top to bottom */
   level: 0 | 1 | 2 | 3;
   name: string;
+  /** what lies under the stethoscope there: a lobe of a lung, or the trachea (see LOBES for the surface markings used) */
+  under: string;
   /** position on the torso diagram, 0–1 from its left and top edges (as the viewer sees it) */
   x: number;
   y: number;
@@ -537,21 +539,32 @@ export interface AuscultationSite {
  * Seven places on the front (seen from the front, the patient's right is on the viewer's left) and six on the back
  * (seen from behind, the patient's left is on the viewer's left), listed in the order they are examined:
  * top to bottom, comparing one side with the other at each level.
+ *
+ * Where they sit on the diagram (which is drawn to scale, see CHEST_DIAGRAM), and so which lobe is under each:
+ *   front  upper   about the 2nd rib and the space below it, near the midclavicular line: the upper lobes
+ *          middle  the 4th intercostal space, just inside the midclavicular line: the right MIDDLE lobe, and on the
+ *                  left the lingula, which is part of the upper lobe (the left lung has no middle lobe)
+ *          lower   the 6th–7th intercostal space at the anterior axillary line: the only part of the lower lobes
+ *                  that reaches the front
+ *   back   upper   beside the spine above the spine of the shoulder blade (about T2–T3): the upper lobes
+ *          middle  between the shoulder blades (about T5–T6): already the lower lobes, whose top is at about T3
+ *          lower   below the tip of the shoulder blade (about T8–T9): the lower lobes
+ * A test checks that each site lies inside the outline of the lobe it names.
  */
 export const SITES: AuscultationSite[] = [
-  { id: 'a-neck', view: 'anterior', side: 'midline', level: 0, name: 'trachea, front of the neck', x: 0.5, y: 0.115 },
-  { id: 'a-ru', view: 'anterior', side: 'right', level: 1, name: 'right upper zone, anterior', x: 0.355, y: 0.3 },
-  { id: 'a-lu', view: 'anterior', side: 'left', level: 1, name: 'left upper zone, anterior', x: 0.645, y: 0.3 },
-  { id: 'a-rm', view: 'anterior', side: 'right', level: 2, name: 'right middle zone, anterior', x: 0.33, y: 0.46 },
-  { id: 'a-lm', view: 'anterior', side: 'left', level: 2, name: 'left middle zone, anterior', x: 0.67, y: 0.46 },
-  { id: 'a-rl', view: 'anterior', side: 'right', level: 3, name: 'right lower zone, anterior', x: 0.31, y: 0.62 },
-  { id: 'a-ll', view: 'anterior', side: 'left', level: 3, name: 'left lower zone, anterior', x: 0.69, y: 0.62 },
-  { id: 'p-lu', view: 'posterior', side: 'left', level: 1, name: 'left upper zone, posterior', x: 0.37, y: 0.26 },
-  { id: 'p-ru', view: 'posterior', side: 'right', level: 1, name: 'right upper zone, posterior', x: 0.63, y: 0.26 },
-  { id: 'p-lm', view: 'posterior', side: 'left', level: 2, name: 'left middle zone, posterior', x: 0.41, y: 0.44 },
-  { id: 'p-rm', view: 'posterior', side: 'right', level: 2, name: 'right middle zone, posterior', x: 0.59, y: 0.44 },
-  { id: 'p-ll', view: 'posterior', side: 'left', level: 3, name: 'left lower zone (base), posterior', x: 0.33, y: 0.62 },
-  { id: 'p-rl', view: 'posterior', side: 'right', level: 3, name: 'right lower zone (base), posterior', x: 0.67, y: 0.62 },
+  { id: 'a-neck', view: 'anterior', side: 'midline', level: 0, name: 'trachea, front of the neck', under: 'trachea', x: 0.5, y: 0.09 },
+  { id: 'a-ru', view: 'anterior', side: 'right', level: 1, name: 'right upper zone, anterior', under: 'right upper lobe', x: 0.315, y: 0.276 },
+  { id: 'a-lu', view: 'anterior', side: 'left', level: 1, name: 'left upper zone, anterior', under: 'left upper lobe', x: 0.685, y: 0.276 },
+  { id: 'a-rm', view: 'anterior', side: 'right', level: 2, name: 'right middle zone, anterior', under: 'right middle lobe', x: 0.352, y: 0.412 },
+  { id: 'a-lm', view: 'anterior', side: 'left', level: 2, name: 'left middle zone, anterior', under: 'left upper lobe (its lingula)', x: 0.648, y: 0.412 },
+  { id: 'a-rl', view: 'anterior', side: 'right', level: 3, name: 'right lower zone, anterior', under: 'right lower lobe', x: 0.224, y: 0.496 },
+  { id: 'a-ll', view: 'anterior', side: 'left', level: 3, name: 'left lower zone, anterior', under: 'left lower lobe', x: 0.776, y: 0.496 },
+  { id: 'p-lu', view: 'posterior', side: 'left', level: 1, name: 'left upper zone, posterior', under: 'left upper lobe', x: 0.389, y: 0.178 },
+  { id: 'p-ru', view: 'posterior', side: 'right', level: 1, name: 'right upper zone, posterior', under: 'right upper lobe', x: 0.611, y: 0.178 },
+  { id: 'p-lm', view: 'posterior', side: 'left', level: 2, name: 'left middle zone, posterior', under: 'left lower lobe', x: 0.4, y: 0.315 },
+  { id: 'p-rm', view: 'posterior', side: 'right', level: 2, name: 'right middle zone, posterior', under: 'right lower lobe', x: 0.6, y: 0.315 },
+  { id: 'p-ll', view: 'posterior', side: 'left', level: 3, name: 'left lower zone (base), posterior', under: 'left lower lobe', x: 0.327, y: 0.483 },
+  { id: 'p-rl', view: 'posterior', side: 'right', level: 3, name: 'right lower zone (base), posterior', under: 'right lower lobe', x: 0.673, y: 0.483 },
 ];
 export const SITE_IDS = SITES.map((s) => s.id);
 export const sitesOf = (view: ChestView) => SITES.filter((s) => s.view === view);
@@ -561,6 +574,139 @@ export function partnerOf(id: string): AuscultationSite | null {
   const s = SITES.filter((x) => x.id === id)[0];
   if (!s || s.side === 'midline') return null;
   return SITES.filter((x) => x.view === s.view && x.level === s.level && x.side !== s.side && x.side !== 'midline')[0] ?? null;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Where the lungs and their lobes lie under the chest wall (for the torso diagram)
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * The torso diagram is 300 × 360 units and is drawn to ONE scale in both directions, 7.4 units to the centimetre of
+ * an average adult, with the jugular (suprasternal) notch at (150, 58). Positions below are given the way anatomy
+ * texts give them: centimetres out from the midline and centimetres below the notch (negative = above it).
+ */
+export const CHEST_DIAGRAM = { width: 300, height: 360, unitsPerCm: 7.4, notchX: 150, notchY: 58 } as const;
+
+type Cm = [number, number];
+
+/** A point given in cm (out from the midline towards the patient's `side`, down from the notch) in diagram units */
+export function chestPoint(view: ChestView, side: 'right' | 'left', outCm: number, downCm: number): [number, number] {
+  // from the front the patient's right is on the viewer's left; from behind it is on the viewer's right
+  const toViewerLeft = view === 'anterior' ? side === 'right' : side === 'left';
+  const k = CHEST_DIAGRAM.unitsPerCm;
+  return [CHEST_DIAGRAM.notchX + (toViewerLeft ? -1 : 1) * outCm * k, CHEST_DIAGRAM.notchY + downCm * k];
+}
+
+/**
+ * SURFACE MARKINGS OF THE LUNGS in quiet breathing, as standard anatomy texts give them (for example Gray's Anatomy
+ * and Moore's Clinically Oriented Anatomy). They vary with build and move down about two rib spaces in a deep breath.
+ *  - apex: about 2.5 cm above the inner third of the collar bone
+ *  - lower border: crosses the 6th rib in the midclavicular line and the 8th rib in the midaxillary line, and
+ *    reaches the 10th rib beside the spine (the level of the 10th thoracic spinous process)
+ *  - oblique fissure, both lungs: from beside the 3rd thoracic spinous process, round the chest across the 5th rib
+ *    in the midaxillary line, to the 6th rib at the midclavicular line
+ *  - horizontal fissure, right lung only: from the 4th costal cartilage at the breastbone, level, to meet the
+ *    oblique fissure at the 5th rib in the midaxillary line
+ *  - front of the left lung: turns outwards at the 4th costal cartilage to make room for the heart (the cardiac
+ *    notch); the tongue of upper lobe below the notch is the lingula
+ * So the upper lobes lie mainly at the front, the right middle lobe only at the front, and the lower lobes mainly
+ * at the back, reaching the front only at the outer base.
+ *
+ * In cm: the midclavicular line is taken as 9 cm out, and the inside of the rib cage at the midaxillary line as
+ * 13.4 cm out. Levels below the notch used here: 4th costal cartilage at the breastbone 10 · 5th rib in the
+ * midaxillary line 10.5 · 6th rib in the midclavicular line 17 · 8th rib in the midaxillary line 19 ·
+ * 3rd thoracic spinous process 2 · 10th thoracic spinous process 18.5.
+ */
+const APEX: Cm = [3.6, -3];
+/** outer border from the apex down to where the fissures meet it at the 5th rib, then on down to the base */
+const OUTER_UPPER: Cm[] = [APEX, [5.2, -2.2], [7, 0], [9, 2.1], [11.1, 4.9], [12.4, 7.7], [13.25, 10.5]];
+const OUTER_LOWER: Cm[] = [[13.25, 10.5], [13.4, 13], [13.45, 16], [13.4, 19]];
+const FISSURES_MEET: Cm = [13.25, 10.5];
+/** where the oblique fissure reaches the lower border at the front (6th rib, just inside the midclavicular line) */
+const OBLIQUE_FRONT_END: Cm = [8.3, 16.75];
+const BASE_FRONT_INNER: Cm[] = [[1, 14.3], [3, 14.8], [5, 15.4], OBLIQUE_FRONT_END];
+const BASE_FRONT_OUTER: Cm[] = [OBLIQUE_FRONT_END, [9, 17], [11.2, 18], [13.4, 19]];
+const FRONT_INNER_UPPER: Cm[] = [APEX, [2.2, -1], [1.2, 2], [0.8, 5], [0.9, 10]];
+const HORIZONTAL_FISSURE_INNER: Cm = [0.9, 10];
+const FRONT_INNER_MIDDLE: Cm[] = [HORIZONTAL_FISSURE_INNER, [0.95, 12], [1, 14.3]];
+/** the left lung's front border with the cardiac notch, down to the tip of the lingula */
+const FRONT_INNER_LEFT: Cm[] = [APEX, [2.2, -1], [1.2, 2], [0.8, 5], [1.2, 10], [3.2, 11.5], [4.3, 13.5], [4.4, 15.2]];
+const BASE_FRONT_LEFT: Cm[] = [[4.4, 15.2], [5, 15.45], OBLIQUE_FRONT_END];
+/** at the back: the border beside the spine, the top of the oblique fissure, and the base */
+const BACK_INNER_UPPER: Cm[] = [APEX, [2, -1.5], [1.6, 1], [1.6, 2]];
+const OBLIQUE_BACK_START: Cm = [1.6, 2];
+const BACK_INNER_LOWER: Cm[] = [OBLIQUE_BACK_START, [1.6, 10], [1.6, 18.5]];
+const BASE_BACK: Cm[] = [[1.6, 18.5], [7, 18.8], [13.4, 19]];
+
+/** A smooth line through the points (Catmull–Rom), as a list of closely spaced points; the end points are kept */
+function smoothLine(points: Cm[], steps = 6): Cm[] {
+  if (points.length < 3) return points.slice();
+  const out: Cm[] = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[Math.min(points.length - 1, i + 2)];
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps;
+      const f = (a: number, b: number, c: number, d: number) =>
+        0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+const backwards = (points: Cm[]) => points.slice().reverse();
+
+export type LobeId = 'right-upper' | 'right-middle' | 'right-lower' | 'left-upper' | 'left-lower';
+export const LOBE_NAMES: Record<LobeId, string> = {
+  'right-upper': 'right upper lobe', 'right-middle': 'right middle lobe', 'right-lower': 'right lower lobe',
+  'left-upper': 'left upper lobe', 'left-lower': 'left lower lobe',
+};
+
+export interface LobeRegion {
+  lobe: LobeId;
+  view: ChestView;
+  /** its outline on the torso diagram, in diagram units, as a closed polygon */
+  outline: [number, number][];
+}
+
+function lobeRegion(view: ChestView, lobe: LobeId, ...borders: Cm[][]): LobeRegion {
+  const side = lobe.indexOf('right') === 0 ? 'right' : 'left';
+  const outline: [number, number][] = [];
+  for (const border of borders) for (const p of border) outline.push(chestPoint(view, side, p[0], p[1]));
+  return { lobe, view, outline };
+}
+
+const outerUpper = smoothLine(OUTER_UPPER);
+const outerLower = smoothLine(OUTER_LOWER);
+const lowerFront = (lobe: LobeId) => lobeRegion('anterior', lobe, [FISSURES_MEET, OBLIQUE_FRONT_END], smoothLine(BASE_FRONT_OUTER), backwards(outerLower));
+const upperBack = (lobe: LobeId) => lobeRegion('posterior', lobe, smoothLine(BACK_INNER_UPPER), [OBLIQUE_BACK_START, FISSURES_MEET], backwards(outerUpper));
+const lowerBack = (lobe: LobeId) => lobeRegion('posterior', lobe, BACK_INNER_LOWER, smoothLine(BASE_BACK), backwards(outerLower), [FISSURES_MEET, OBLIQUE_BACK_START]);
+
+/** The lobes as they are outlined on the torso diagram: five from the front, four from the back (no middle lobe there) */
+export const LOBES: LobeRegion[] = [
+  lobeRegion('anterior', 'right-upper', smoothLine(FRONT_INNER_UPPER), [HORIZONTAL_FISSURE_INNER, FISSURES_MEET], backwards(outerUpper)),
+  lobeRegion('anterior', 'right-middle', FRONT_INNER_MIDDLE, smoothLine(BASE_FRONT_INNER), [OBLIQUE_FRONT_END, FISSURES_MEET], [FISSURES_MEET, HORIZONTAL_FISSURE_INNER]),
+  lowerFront('right-lower'),
+  lobeRegion('anterior', 'left-upper', smoothLine(FRONT_INNER_LEFT), smoothLine(BASE_FRONT_LEFT), [OBLIQUE_FRONT_END, FISSURES_MEET], backwards(outerUpper)),
+  lowerFront('left-lower'),
+  upperBack('left-upper'), lowerBack('left-lower'), upperBack('right-upper'), lowerBack('right-lower'),
+];
+export const lobesOf = (view: ChestView) => LOBES.filter((l) => l.view === view);
+
+/** The lobe whose outline contains a point of the diagram (diagram units), or null outside the lungs */
+export function lobeAt(view: ChestView, x: number, y: number): LobeId | null {
+  for (const region of lobesOf(view)) {
+    const o = region.outline;
+    let inside = false;
+    for (let i = 0, j = o.length - 1; i < o.length; j = i++) {
+      if ((o[i][1] > y) !== (o[j][1] > y) && x < ((o[j][0] - o[i][0]) * (y - o[i][1])) / (o[j][1] - o[i][1]) + o[i][0]) inside = !inside;
+    }
+    if (inside) return region.lobe;
+  }
+  return null;
 }
 
 export interface ExamReview {
