@@ -29,8 +29,8 @@ in `baseline/`. **Nothing listed as 🟡 or ⬜ counts as finished graphics.**
 
 ## 2D tool drawings: accuracy pass, 2026-12-27
 
-Every drawing, chart and animation in the 35 body-system tools was opened in a browser and checked by AI reviewers
-against standard references; what was wrong, misleading or too crude to teach from was redrawn. **This is not a clinical
+Every drawing, chart and animation in the 35 body-system tools, and the heart module's graphics, was opened in a browser
+and checked by AI reviewers against standard references; what was wrong, misleading or too crude to teach from was redrawn. **This is not a clinical
 review** — the points the reviewers could not settle are in `CLINICAL_REVIEW_QUEUE.md` ("Drawings and charts: AI
 accuracy pass").
 
@@ -47,5 +47,6 @@ accuracy pass").
 | Hormones | feedback line origin; DKA charts with axes; insulin time axis | — |
 | Immune | antibody classes with chains; cells drawn only when active | sepsis score tables (no drawings) |
 | Reproduction | fetal strip on standard paper; ovary and lining; lining stage at ovulation; fundal height (new) | hormone and pregnancy curve shapes |
+| Heart (CardioSim) | cut-open heart: pulmonary and aortic valve tags, ejection stream, atrial septum tags; monitor pacing spikes; SYNC markers on torsades | 12-lead, electrode lab, rhythm profiles, Wiggers and loop, conduction, activation, 17 segments, C-arm diagrams |
 
 "For Codex" items for visual polish of what exists are in `fix_list.md`.

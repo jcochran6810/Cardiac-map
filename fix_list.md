@@ -14,18 +14,21 @@ Add new items at the top of their group. Use the format:
 - [ ] 2026-12-27 — **Graphics accuracy pass: what only you can do** (work is on branch
   `claude/vibrant-hypatia-hk6xan`, not live until you say "end session"):
   1. **"100 % accurate" cannot be certified by software or AI.** The 3D body was rebuilt and the drawings in every
-     body-system tool were checked by AI against standard references and corrected, but no anatomist or clinician has
-     looked. Give `docs/full-body/CLINICAL_REVIEW_QUEUE.md` → "Drawings and charts: AI accuracy pass, 2026-12-27" and
+     body-system tool and in the heart module were checked by AI against standard references and corrected, but no
+     anatomist or clinician has looked. Give `docs/full-body/CLINICAL_REVIEW_QUEUE.md` → "Drawings and charts: AI accuracy pass, 2026-12-27" and
      → "Anatomy models (body atlas)" to your reviewers: they list every point the AI could not settle.
   2. **Look at the new graphics on your phone and tablet** after the next preview or end session: the 3D body (turn on
      Lungs, Brain, Skeleton; tap a lung lobe and the spinal cord), then one tool per system, for example Skin → Burn
      surface area, Nerves → Dermatome map, Lungs → Lung sounds, Digestive → Abdominal pain map, Kidneys → Nephron,
      Blood → Blood typing. Only emulated browsers were used.
-  3. **Know what the 3D lungs and spinal cord are:** they come from a second donor (the Visible Human Male, via the
+  3. **A labelling error in the live heart was found and fixed on the branch:** in the cut-open heart the valve you
+     see from the front was tagged "aortic valve"; it is the pulmonary valve. It goes live at end session. Until then
+     the live site still shows the old tag.
+  4. **Know what the 3D lungs and spinal cord are:** they come from a second donor (the Visible Human Male, via the
      Human Reference Atlas, CC BY 4.0) and were reshaped by software to fit this body, because the main dataset has
      neither. The app says so when you tap them. If you want lungs and a cord that belong to the same body, that needs
      a purchased or commissioned model (item 5 of the 2026-12-06 list below).
-  4. **Optional: let sessions read an open textbook.** The checks used the AI's knowledge of the references, not the
+  5. **Optional: let sessions read an open textbook.** The checks used the AI's knowledge of the references, not the
      books. To let a session open OpenStax Anatomy and Physiology: in a Claude Code session, open the cloud
      environment menu in the title bar → **Edit** → **Network access** → under **Allowed domains** add `openstax.org`
      (leave "Allow package managers" ticked).
@@ -143,6 +146,12 @@ Add new items at the top of their group. Use the format:
 
 ### For Codex (UI / graphics — set by Claude)
 
+- [ ] 2026-12-27 — **Small overlaps found by the graphics accuracy pass (keep behaviour):** on the 12-lead at 50 mm/s
+  the calibration pulse (correctly 10 mm wide) overruns its 7 mm margin into the start of the trace
+  (`heart-simulator/src/components/ecg/ECGRenderer.tsx`); on the bedside monitor the SYNC markers and tall pacing
+  spikes cross the "II ×1 <rhythm>" label (`src/components/monitor/MonitorDisplay.tsx`). Do not change sampling,
+  `narrowPeak` or `syncFindsRWave`.
+
 - [ ] 2026-12-06 — **Polish the ten new modules' screens and their 30 tools (keep behaviour and contracts):** every
   tool under `heart-simulator/src/systems/<system>/tools/*.tsx` (nervous, renal, digestive, muscular, skeletal,
   integumentary, endocrine, lymphatic-immune, reproductive, hematology-labs): several repeat the host's title and draft
@@ -258,6 +267,13 @@ Add new items at the top of their group. Use the format:
   (Header controls, search and scope focus return were reviewed during the merge.)
 
 ### Code
+
+- [ ] 2026-12-27 — **Cut-open heart: turn hidden parts into view.** Selecting a part in the sectioned view always turns
+  the camera to the front, so the aortic valve (behind the pulmonary outflow) and the fossa ovalis are ringed on the
+  wall in front of them (`heart-simulator/src/components/scene/HeartScene.tsx`, CameraRig). Give landmarks marked
+  `sectionHidden` their own camera angle. Also: the IVC and pulmonary-vein tags of the sectioned view sit off their
+  structures (`src/lib/anatomy/landmarks.ts`), and the activation legends for sinus rhythm and the RVOT PVC do not match
+  the drawn maps (`src/lib/anatomy/activation.ts`) — both need a clinician's answer first (review queue).
 
 - [ ] 2026-12-06 — **Whole-body expansion, still open** (see `docs/full-body/FULL_BODY_ROADMAP.md`,
   `SYSTEM_PARITY_MATRIX.md`, `CLINICAL_REVIEW_QUEUE.md`): all content is draft (AI-written, AI-checked; no clinician);

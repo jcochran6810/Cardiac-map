@@ -1374,6 +1374,31 @@ these points as ones they could not settle; a clinician should decide each:
 - Pregnancy timeline (M35): the new fundal-height drawing (pubic symphysis about week 12, umbilicus 20, xiphoid 36,
   about 1 cm per week from 20 to 36; 20 cm and 36 cm are teaching approximations); the term bands (ACOG 2013).
 
+**Heart module (CardioSim, released), same pass.** Checked and left unchanged: 12-lead paper and calibration, lead
+derivations, electrode sites and colours, every rhythm profile against its definition, the Wiggers curves and loop, the
+conduction and activation views, the 17-segment map, the C-arm diagrams and 24 of the 114 angiogram captions (the other
+90 were not viewed). Corrected: the valve seen from the front of the cut-open heart was tagged aortic and is the
+pulmonary valve (tags, the red ejection stream and the atrial septum tags moved); pacing spikes missing on the bedside
+monitor; SYNC markers drawn on torsades. For a cardiologist or anatomist:
+
+- Cut-open heart: confirm the two valves on the specimen (the visible one in the root of the lilac pulmonary trunk; the
+  aortic cusps behind the outflow tract beside the anterior mitral leaflet) and the new atrial septum and fossa ovalis
+  positions; the IVC and pulmonary vein tags sit off their structures (`lib/anatomy/landmarks.ts`).
+- Activation view (`lib/anatomy/activation.ts`): the sinus legend names the left atrial appendage as the latest atrial
+  region while the map lights the left atrial roof and left pulmonary veins last; the RVOT PVC legend's "latest" region
+  does not match the map.
+- Conduction view: the His-to-ventricle interval is drawn at about 12–18 ms (clinically 35–55 ms).
+- 17-segment map (`lib/anatomy/aha17.ts`): inferoseptal wall mapped to leads II, III, aVF.
+- Monitor and defibrillator (`lib/sim/defib.ts`, `DefibPanel.tsx`): the "2025 AHA" cardioversion energies (AF 200 J or
+  more, flutter 200 J, narrow regular and monomorphic VT 100 J); whether a real device marks some torsades complexes;
+  non-capturing pacing spikes are drawn at 2.2 mV even at 0 mA and captured ones at 1.27 mV; the rate readout averages
+  four beats (Mobitz II reads 64 for a true 60).
+- ECG profiles (`lib/ecg/profiles.ts`): the ASD findings name a crochetage notch that is not drawn.
+- Electrode lab (`components/ecg/TorsoModel.tsx`): the lead II and aVF lines run electrode to electrode, not along +60°
+  and +90°.
+- Cath images: `jr4-diagnostic-rca.jpg` ("LAO cranial") and `lm-rao-caudal.jpg` take their view names from the source
+  captions. S2 splitting is not modelled.
+
 ### Anatomy models (body atlas)
 
 From `review/AI_CHECK_anatomy_models.md` (automated orientation tests plus an AI read; **not an anatomical review**):
