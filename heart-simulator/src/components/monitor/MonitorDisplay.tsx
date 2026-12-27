@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { sim } from '@/lib/sim/simulation';
-import { useDefibStore, vitalsAt, plethAt, capnoAt, fmt, type Vitals } from '@/lib/sim/defib';
+import { useDefibStore, vitalsAt, plethAt, capnoAt, fmt, syncFindsRWave, type Vitals } from '@/lib/sim/defib';
 import { useBlind, useECGStore, useRateHidden } from '@/store/useECGStore';
 import { resolveProfile } from '@/lib/ecg/profiles';
-import { sampleTimes } from '@/lib/ecg/sweep';
+import { narrowPeak, sampleTimes } from '@/lib/ecg/sweep';
 import { useAppStore } from '@/store/useAppStore';
 
 const WINDOW = 6000; // ms across the screen
@@ -93,14 +93,18 @@ export default function MonitorDisplay({ large = false, channels = ALL_CHANNELS,
     resize();
 
     const xOf = (t: number) => ((((t % WINDOW) + WINDOW) % WINDOW) / WINDOW) * W;
+    const ecgAt = (t: number) => sim.engine.voltage('II', t);
+    /** y of an ECG voltage (mV) in the ECG row */
+    const ecgY = (mv: number) => {
+      const r = rows();
+      return r.ecg[0] + (r.ecg[1] - r.ecg[0]) * 0.6 - Math.max(-2.2, Math.min(2.6, mv)) * (r.ecg[1] - r.ecg[0]) * 0.36;
+    };
     const sample = (t: number, cache: { v?: Vitals; vt?: number }) => {
       if (!cache.v || Math.abs((cache.vt ?? 0) - t) > 400) { cache.v = vitalsAt(t); cache.vt = t; }
       const v = cache.v;
       const r = rows();
       const on = channelsRef.current;
-      const ecgMid = r.ecg[0] + (r.ecg[1] - r.ecg[0]) * 0.6;
-      const pxPerMv = (r.ecg[1] - r.ecg[0]) * 0.36;
-      const yE = ecgMid - (on.ecg ? Math.max(-2.2, Math.min(2.6, sim.engine.voltage('II', t))) : 0) * pxPerMv;
+      const yE = ecgY(on.ecg ? ecgAt(t) : 0);
       const pl = on.pleth ? plethAt(t, v.pulse) : 0;
       const yP = r.pleth[1] - 8 - pl * (r.pleth[1] - r.pleth[0] - 18);
       const c = on.co2 ? capnoAt(t, v.rr, v.etco2) : 0;
@@ -113,6 +117,7 @@ export default function MonitorDisplay({ large = false, channels = ALL_CHANNELS,
       const cache: { v?: Vitals; vt?: number } = {};
       let prev: number[] | null = null;
       let prevX = 0;
+      let prevT = t0;
       ctx.lineWidth = large ? 2.2 : 1.6;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round'; // each frame adds short separate segments; round ends keep the joins smooth
@@ -120,19 +125,24 @@ export default function MonitorDisplay({ large = false, channels = ALL_CHANNELS,
         const x = xOf(t);
         const cur = sample(t, cache);
         if (prev && x >= prevX) {
+          // a pacing spike is narrower than one step of this trace: the ECG line goes by its tip, so that every
+          // paced beat is drawn with its spike (and every spike without a beat is drawn as one)
+          const tip = channelsRef.current.ecg ? narrowPeak(ecgAt, prevT, t) : null;
           const cols = [COLORS.ecg, COLORS.pleth, COLORS.co2, COLORS.art];
           for (let k = 0; k < (channelsRef.current.art ? 4 : 3); k++) {
             ctx.strokeStyle = cols[k];
             ctx.beginPath();
             ctx.moveTo(prevX, prev[k]);
+            if (k === 0 && tip) ctx.lineTo(xOf(tip.t), ecgY(tip.v));
             ctx.lineTo(x, cur[k]);
             ctx.stroke();
           }
         }
         prev = cur;
         prevX = x;
+        prevT = t;
       }
-      // SYNC markers on each detected R wave
+      // SYNC markers on each detected R wave (none where the device finds no R wave to synchronize to)
       const s = useDefibStore.getState();
       if (s.sync && s.mode === 'manual') {
         const e = sim.engine;
@@ -141,7 +151,7 @@ export default function MonitorDisplay({ large = false, channels = ALL_CHANNELS,
         ctx.fillStyle = '#ffffff';
         while (i >= 0 && e.vent[i].t + 15 >= t0) {
           const v = e.vent[i];
-          if (v.t + 15 <= t1 && profile.rhythm !== 'vf') {
+          if (v.t + 15 <= t1 && syncFindsRWave(profile.rhythm)) {
             const x = xOf(v.t + 15);
             ctx.beginPath();
             ctx.moveTo(x - 4, r.ecg[0] + 8);

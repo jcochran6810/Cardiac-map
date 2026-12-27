@@ -36,6 +36,30 @@ export function sampleTimes(t0: number, t1: number, step: number): number[] {
 }
 
 /**
+ * The tip of anything narrower than a drawing step, between two samples of a trace: where the signal stands
+ * furthest above (or below) both samples, if that is more than `min` (mV, 1 mm of paper at the standard gain); null
+ * where the straight line between them already reaches as far. A pacing spike lasts 2–3 ms and the bedside monitor
+ * samples every 7 ms on a wide screen, over 20 ms on a phone: without this vertex most spikes fall between two
+ * samples, and a captured paced beat is drawn with no spike in front of it. Looks every `fine` ms (so within half
+ * that of the true tip).
+ */
+export function narrowPeak(f: (t: number) => number, t0: number, t1: number, fine = 1, min = 0.1): { t: number; v: number } | null {
+  if (t1 - t0 <= fine) return null;
+  const a = f(t0);
+  const b = f(t1);
+  const hi = Math.max(a, b);
+  const lo = Math.min(a, b);
+  let best: { t: number; v: number } | null = null;
+  let far = min;
+  for (let t = t0 + fine; t < t1; t += fine) {
+    const v = f(t);
+    const beyond = Math.max(v - hi, lo - v);
+    if (beyond > far) { far = beyond; best = { t, v }; }
+  }
+  return best;
+}
+
+/**
  * Device-pixel columns [d0, d1) a frame erases before drawing the trace from xu to xv (CSS px): the gap ahead of
  * the cursor, and on a new sweep the left edge too. It never reaches back over the trace already drawn — erasing
  * from behind the cursor nibbled a sliver off the newest trace every frame, so it came out thin and dashed.

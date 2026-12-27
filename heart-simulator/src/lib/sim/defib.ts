@@ -319,6 +319,16 @@ export function setEnergy(j: number) {
   set({ energy: j });
 }
 
+/**
+ * Whether SYNC has an R wave to time a shock to. VF has none, and in polymorphic VT (torsades) the complexes change
+ * from beat to beat and cannot be synchronized to reliably: the device marks no R waves and delivers no synchronized
+ * shock — the monitor draws its markers by the same rule, so the screen never shows a marker over every complex of a
+ * rhythm the device then reports it cannot synchronize to.
+ */
+export function syncFindsRWave(rhythm: ECGProfile['rhythm']): boolean {
+  return rhythm !== 'vf' && rhythm !== 'torsades';
+}
+
 export function toggleSync() {
   const s = get();
   set({ sync: !s.sync, pendingSyncSince: null });
@@ -822,7 +832,7 @@ export function tickDefib(t: number) {
     const i = e.lastVentIndex(t);
     const v = i >= 0 ? e.vent[i] : null;
     const rhythm = currentProfile().rhythm;
-    if (v && v.t >= s.pendingSyncSince && t >= v.t + 15 && rhythm !== 'vf' && rhythm !== 'torsades') {
+    if (v && v.t >= s.pendingSyncSince && t >= v.t + 15 && syncFindsRWave(rhythm)) {
       deliver(v.t + 15, true);
     } else if (t - s.pendingSyncSince > 3000) {
       set({ pendingSyncSince: null });

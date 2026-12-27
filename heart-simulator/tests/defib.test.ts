@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { scrubTo, sim } from '@/lib/sim/simulation';
 import { showRhythm } from '@/lib/rhythm';
 import * as D from '@/lib/sim/defib';
+import { resolveProfile } from '@/lib/ecg/profiles';
 import type { HemoSummary } from '@/lib/physiology/hemodynamics';
 import { useAppStore } from '@/store/useAppStore';
 import { useECGStore } from '@/store/useECGStore';
@@ -603,6 +604,26 @@ describe('what the trainer says follows the current guidelines', () => {
     D.giveDrug('magnesium');
     expect(logged().at(-1)).toMatch(/unsynchronized/);
     expect(logged().at(-1)).toMatch(/pulse or not/);
+  });
+
+  it('SYNC marks R waves only where it can deliver on one: none in VF or torsades (polymorphic VT is defibrillated)', () => {
+    // the monitor draws its SYNC markers by this rule, the device times its shock by it
+    for (const id of ['normal-sinus', 'atrial-fibrillation', 'atrial-flutter', 'avnrt', 'vt', 'third-degree-avb']) {
+      expect(D.syncFindsRWave(resolveProfile(id).rhythm), id).toBe(true);
+    }
+    for (const id of ['vf', 'torsades']) expect(D.syncFindsRWave(resolveProfile(id).rhythm), id).toBe(false);
+    // …and the device agrees with its markers: a synchronized shock held on torsades is never delivered
+    patient('torsades');
+    D.setMode('manual');
+    D.toggleSync();
+    D.charge();
+    run(7_000);
+    expect(defib().charge).toBe('charged');
+    D.shock();
+    run(4_000);
+    expect(defib().shocks).toBe(0);
+    expect(defib().message).toMatch(/could not find an R wave/);
+    expect(defib().message).toMatch(/polymorphic VT turn SYNC off and defibrillate/);
   });
 
   it('after ROSC: SpO2 90–98% and a MAP of at least 65 mmHg', () => {
